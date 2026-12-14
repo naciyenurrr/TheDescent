@@ -17,7 +17,7 @@ namespace TheDescent.Player
 
         private InputActionMap playerMap;
         private InputActionMap dialogueMap;
-        private InputAction move, look, sprint, jump, interact, pause, journal;
+        private InputAction move, look, sprint, jump, interact, pause, journal, hint;
         private InputAction dialogueContinue;
         private readonly InputAction[] choices = new InputAction[4];
 
@@ -29,6 +29,7 @@ namespace TheDescent.Player
         public event Action InteractPressed;
         public event Action PausePressed;
         public event Action JournalPressed;
+        public event Action HintPressed;
         public event Action DialogueContinuePressed;
         /// <summary>Argument: zero-based choice index.</summary>
         public event Action<int> DialogueChoicePressed;
@@ -53,6 +54,7 @@ namespace TheDescent.Player
             interact = playerMap.FindAction("Interact", true);
             pause = playerMap.FindAction("Pause", true);
             journal = playerMap.FindAction("Journal", true);
+            hint = playerMap.FindAction("Hint", true);
             dialogueContinue = dialogueMap.FindAction("Continue", true);
             for (int i = 0; i < choices.Length; i++) choices[i] = dialogueMap.FindAction($"Choice{i + 1}", true);
         }
@@ -63,6 +65,7 @@ namespace TheDescent.Player
             interact.performed += OnInteract;
             pause.performed += OnPause;
             journal.performed += OnJournal;
+            hint.performed += OnHint;
             dialogueContinue.performed += OnContinue;
             for (int i = 0; i < choices.Length; i++)
             {
@@ -79,6 +82,7 @@ namespace TheDescent.Player
             interact.performed -= OnInteract;
             pause.performed -= OnPause;
             journal.performed -= OnJournal;
+            hint.performed -= OnHint;
             dialogueContinue.performed -= OnContinue;
             playerMap.Disable();
             dialogueMap.Disable();
@@ -87,6 +91,7 @@ namespace TheDescent.Player
         private void OnInteract(InputAction.CallbackContext _) => InteractPressed?.Invoke();
         private void OnPause(InputAction.CallbackContext _) => PausePressed?.Invoke();
         private void OnJournal(InputAction.CallbackContext _) => JournalPressed?.Invoke();
+        private void OnHint(InputAction.CallbackContext _) => HintPressed?.Invoke();
         private void OnContinue(InputAction.CallbackContext _) => DialogueContinuePressed?.Invoke();
     }
 }

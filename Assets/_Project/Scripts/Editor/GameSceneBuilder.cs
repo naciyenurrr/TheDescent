@@ -464,7 +464,7 @@ namespace TheDescent.EditorTools
             {
                 Model("SM_CeilingLamp", lights, new Vector3(p.x, HallHeight - 0.6f, p.z), 0f, false);
                 // Downward spots: hard pools of cold light with darkness between them (the art bible).
-                Light l = SpotLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.8f, p.z), new Vector3(90, 0, 0), Palette.ColdLight, 45f, 16f, 120f, index % 3 == 0);
+                Light l = SpotLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.8f, p.z), new Vector3(90, 0, 0), Palette.ColdLight, 75f, 18f, 120f, index % 3 == 0);
                 var flicker = l.gameObject.AddComponent<FlickeringLight>();
                 flicker.Configure(index == 4 ? 0.5f : 0.08f, 6f, index == 4 ? 0.6f : 0.03f);
                 UnityEventTools.AddVoidPersistentListener(challenge.OnWrongAnswer, flicker.TriggerAlarmDefault);
@@ -510,7 +510,7 @@ namespace TheDescent.EditorTools
                 tmp.color = isPlayerCell ? Palette.Amber : Palette.Canvas * 0.7f; tmp.rectTransform.sizeDelta = new Vector2(1.2f, 0.6f);
 
                 Model("SM_Bed", cells, new Vector3(-15.45f, 0, zc + 0.4f), 0f);
-                Light cellLight = PointLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), Palette.ColdLight, isPlayerCell ? 9f : 3f, 6f, isPlayerCell);
+                Light cellLight = PointLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), Palette.ColdLight, isPlayerCell ? 14f : 6f, 7f, isPlayerCell);
                 cellLight.gameObject.AddComponent<FlickeringLight>().Configure(0.1f, 4f, isPlayerCell ? 0.02f : 0.1f);
             }
 
@@ -721,7 +721,7 @@ namespace TheDescent.EditorTools
             var bloom = profile.Add<Bloom>(true); bloom.intensity.Override(0.9f); bloom.threshold.Override(0.95f); bloom.scatter.Override(0.65f);
             var vignette = profile.Add<Vignette>(true); vignette.intensity.Override(0.38f); vignette.smoothness.Override(0.45f);
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.6f); color.contrast.Override(18f); color.saturation.Override(-28f);
+            color.postExposure.Override(0.95f); color.contrast.Override(18f); color.saturation.Override(-28f);
             color.colorFilter.Override(new Color(0.93f, 0.97f, 1.0f));
             var grain = profile.Add<FilmGrain>(true); grain.intensity.Override(0.28f); grain.response.Override(0.8f);
             var lift = profile.Add<LiftGammaGain>(true); lift.lift.Override(new Vector4(0.96f, 0.98f, 1.04f, -0.02f));
@@ -742,6 +742,49 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         //  UI
         // =====================================================================================
+        private static void BuildTutorial(Transform ui, PlayerInputReader input, Transform player, Color text, Color muted)
+        {
+            // Step tips: bottom-left card with an amber edge.
+            Image tip = Panel("TutorialTip", ui, new Vector2(0, 0), new Vector2(0, 0), new Vector2(48, 90), new Vector2(520, 230), new Color(0.04f, 0.05f, 0.07f, 0.82f));
+            Panel("Edge", tip.transform, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(4, 0), Palette.Amber);
+            TMP_Text tipText = Text("Text", tip.transform, "", 26, TextAlignmentOptions.MidlineLeft, Vector2.zero, Vector2.one, new Vector2(26, 10), new Vector2(-20, -10), text);
+
+            // Hint box (H): under the objective, top-left.
+            Image hint = Panel("HintBox", ui, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, -420), new Vector2(820, -250), new Color(0.04f, 0.05f, 0.07f, 0.88f));
+            Panel("Edge", hint.transform, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(4, 0), Palette.Amber);
+            TMP_Text hintText = Text("Text", hint.transform, "", 25, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(26, 16), new Vector2(-20, -16), text);
+
+            // Intro card: full-screen, shown once at the start.
+            Image introBg = Panel("Intro", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.015f, 0.02f, 0.9f));
+            Image card = Panel("Card", introBg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-760, -430), new Vector2(760, 430), new Color(0.07f, 0.08f, 0.1f, 0.98f));
+            Panel("Accent", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -4), Vector2.zero, Palette.Amber);
+            Text("Title", card.transform, "NASIL OYNANIR", 46, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -120), new Vector2(-60, -44), Palette.Amber).characterSpacing = 8;
+            Text("Story", card.transform,
+                "Soğuk bir hücrede uyanıyorsun. Kim olduğunu hatırlamıyorsun.\n" +
+                "<color=#8A9099>Bu binada yedi kat var ve tek çıkış yolu aşağıya inen asansör.</color>\n\n" +
+                "<color=#E0A33A>AMAÇ</color>\n" +
+                "Her katta ipucu topla, insanlarla konuş ve katın bekçisini geç. Bekçi seni onaylayınca asansör açılır ve bir alt kata inersin.\n" +
+                "<color=#8A9099>Sol üstteki <color=#E0A33A>HEDEF</color> yazısı sana sıradaki işi söyler. Takılırsan <color=#E0A33A>H</color> tuşuna bas.</color>",
+                27, TextAlignmentOptions.TopLeft, new Vector2(0, 0), new Vector2(0.55f, 1), new Vector2(60, 110), new Vector2(-20, -140), text);
+            Text("Controls", card.transform,
+                "<color=#E0A33A>KONTROLLER</color>\n" +
+                "<color=#E0A33A>W A S D</color><pos=32%>yürü\n" +
+                "<color=#E0A33A>Fare</color><pos=32%>etrafına bak\n" +
+                "<color=#E0A33A>Shift</color><pos=32%>koş (basılı tut)\n" +
+                "<color=#E0A33A>Space</color><pos=32%>zıpla\n" +
+                "<color=#E0A33A>E</color><pos=32%>incele / konuş / kullan\n" +
+                "<color=#E0A33A>1 2 3 4</color><pos=32%>konuşmada cevap seç\n" +
+                "<color=#E0A33A>Tab</color><pos=32%>defter (ipuçların)\n" +
+                "<color=#E0A33A>H</color><pos=32%>ipucu\n" +
+                "<color=#E0A33A>Esc</color><pos=32%>duraklat",
+                27, TextAlignmentOptions.TopLeft, new Vector2(0.58f, 0), new Vector2(1, 1), new Vector2(0, 110), new Vector2(-60, -140), text);
+            Text("Continue", card.transform, "Başlamak için  <color=#E0A33A>[E]</color>  veya  <color=#E0A33A>[Space]</color>", 28, TextAlignmentOptions.Bottom,
+                new Vector2(0, 0), new Vector2(1, 0), new Vector2(60, 36), new Vector2(-60, 90), muted);
+
+            ui.gameObject.AddComponent<TutorialGuide>().Configure(input, player, Group(introBg.gameObject),
+                Group(tip.gameObject), tipText, Group(hint.gameObject), hintText);
+        }
+
         private static void BuildUI(PlayerInputReader input, PlayerInteractor interactor)
         {
             var es = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(InputSystemUIInputModule));
@@ -773,7 +816,7 @@ namespace TheDescent.EditorTools
             var hudCtl = hud.gameObject.AddComponent<HUDController>();
             hudCtl.Configure(Group(hud.gameObject), floorLabel, objective, prompt, Group(promptBg.gameObject), note,
                 Group(note.gameObject), title, Group(title.gameObject), interactor);
-            Text("Controls", hud, "<color=#E0A33A>WASD</color> yürü   <color=#E0A33A>Shift</color> koş   <color=#E0A33A>E</color> etkileşim   <color=#E0A33A>Tab</color> defter   <color=#E0A33A>Esc</color> duraklat",
+            Text("Controls", hud, "<color=#E0A33A>WASD</color> yürü   <color=#E0A33A>Shift</color> koş   <color=#E0A33A>E</color> etkileşim   <color=#E0A33A>Tab</color> defter   <color=#E0A33A>H</color> ipucu   <color=#E0A33A>Esc</color> duraklat",
                 18, TextAlignmentOptions.BottomRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-1100, 24), new Vector2(-40, 60), muted);
 
             // ---- Dialogue ----
@@ -807,6 +850,9 @@ namespace TheDescent.EditorTools
             TMP_Text journalList = Text("List", journal.transform, "", 26, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(60, 70), new Vector2(-60, -130), text);
             Text("Hint", journal.transform, "[Tab] kapat", 22, TextAlignmentOptions.BottomRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-300, 20), new Vector2(-40, 56), muted);
             journalBg.gameObject.AddComponent<JournalUI>().Configure(Group(journalBg.gameObject), journalList, input);
+
+            // ---- Tutorial: intro card, step tips, hint box ----
+            BuildTutorial(ui, input, interactor.transform, text, muted);
 
             // ---- Pause ----
             Image pauseBg = Panel("Pause", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.03f, 0.04f, 0.85f));

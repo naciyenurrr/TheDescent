@@ -18,13 +18,30 @@ MonoBehaviour:
   objectives:
   - text: "H\xFCcreni incele: masadaki k\xE2\u011F\u0131d\u0131 oku."
     completeFlag: F7_READ_FORM
+    hint: "Uyand\u0131\u011F\u0131n h\xFCcrenin i\xE7indesin. Yata\u011F\u0131n yan\u0131ndaki
+      k\xFC\xE7\xFCk masaya y\xFCr\xFC: \xFCst\xFCnde beyaz bir k\xE2\u011F\u0131t
+      var. Yakla\u015F\u0131nca ekran\u0131n alt\u0131nda <color=#E0A33A>[E] K\xE2\u011F\u0131d\u0131
+      oku</color> yaz\u0131s\u0131 \xE7\u0131kar, E'ye bas."
   - text: "Di\u011Fer mahk\xFBmlardan bilgi topla."
     completeFlag: F7_MARA_WARNED
+    hint: "H\xFCcre kap\u0131n a\xE7\u0131k. D\u0131\u015Far\u0131 \xE7\u0131k ve
+      salonun <b>do\u011Fu</b> taraf\u0131ndaki ortak alana (masalar ve sandalyeler)
+      git. Orada dola\u015Fan ya\u015Fl\u0131 mahk\xFBm <b>17</b> ile konu\u015F:
+      \"Memur'u nas\u0131l ge\xE7erim?\" diye sor."
   - text: "Kay\u0131t Memuru'na kendini kaydettir."
     completeFlag: F7_REGISTERED
+    hint: "Kay\u0131t Memuru, salonun ortas\u0131nda, asans\xF6r\xFCn \xF6n\xFCndeki
+      masada oturuyor. Sana kim oldu\u011Funu soracak. Cevap k\xE2\u011F\u0131tta
+      yaz\u0131yordu; unuttuysan <color=#E0A33A>[Tab]</color> ile defterine bak.
+      Yanl\u0131\u015F cevap alarm \xE7ald\u0131r\u0131r, 3 yanl\u0131\u015Fta oyun
+      biter."
   - text: "Asans\xF6r\xFC \xE7a\u011F\u0131r ve a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F6
+    hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki k\xFC\xE7\xFCk
+      paneldeki lamba art\u0131k ye\u015Fil. Panele <color=#E0A33A>E</color> ile
+      bas, kap\u0131lar a\xE7\u0131l\u0131nca i\xE7eri gir ve kabindeki panelden
+      a\u015Fa\u011F\u0131 in."
   elevatorUnlockFlag: F7_REGISTERED
-  fogColor: {r: 0.07, g: 0.08, b: 0.1, a: 1}
-  fogDensity: 0.025
-  ambientColor: {r: 0.26, g: 0.27, b: 0.32, a: 1}
+  fogColor: {r: 0.1, g: 0.11, b: 0.14, a: 1}
+  fogDensity: 0.014
+  ambientColor: {r: 0.42, g: 0.43, b: 0.48, a: 1}

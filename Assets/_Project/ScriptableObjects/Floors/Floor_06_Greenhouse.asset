@@ -18,6 +18,7 @@ MonoBehaviour:
   objectives:
   - text: "Kat 6'y\u0131 ke\u015Ffet."
     completeFlag: F6_EXPLORED
+    hint: "Bu kat hen\xFCz yap\u0131m a\u015Famas\u0131nda."
   elevatorUnlockFlag: F6_UNLOCKED
   fogColor: {r: 0.05, g: 0.08, b: 0.06, a: 1}
   fogDensity: 0.05

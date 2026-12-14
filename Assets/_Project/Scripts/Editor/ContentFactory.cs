@@ -51,14 +51,18 @@ namespace TheDescent.EditorTools
 
             // ---------------- Floors ----------------
             c.floor7 = Floor("Floor_07_Registry", 7, "Kayıt Katı", "Burada herkes bir numaradır.", F7Registered,
-                new Color(0.07f, 0.08f, 0.1f), 0.025f, new Color(0.26f, 0.27f, 0.32f),
-                ("Hücreni incele: masadaki kâğıdı oku.", F7ReadForm),
-                ("Diğer mahkûmlardan bilgi topla.", F7MaraWarned),
-                ("Kayıt Memuru'na kendini kaydettir.", F7Registered),
-                ("Asansörü çağır ve aşağı in.", ArrivedF6));
+                new Color(0.1f, 0.11f, 0.14f), 0.014f, new Color(0.42f, 0.43f, 0.48f),
+                ("Hücreni incele: masadaki kâğıdı oku.", F7ReadForm,
+                 "Uyandığın hücrenin içindesin. Yatağın yanındaki küçük masaya yürü: üstünde beyaz bir kâğıt var. Yaklaşınca ekranın altında <color=#E0A33A>[E] Kâğıdı oku</color> yazısı çıkar, E'ye bas."),
+                ("Diğer mahkûmlardan bilgi topla.", F7MaraWarned,
+                 "Hücre kapın açık. Dışarı çık ve salonun <b>doğu</b> tarafındaki ortak alana (masalar ve sandalyeler) git. Orada dolaşan yaşlı mahkûm <b>17</b> ile konuş: \"Memur'u nasıl geçerim?\" diye sor."),
+                ("Kayıt Memuru'na kendini kaydettir.", F7Registered,
+                 "Kayıt Memuru, salonun ortasında, asansörün önündeki masada oturuyor. Sana kim olduğunu soracak. Cevap kâğıtta yazıyordu; unuttuysan <color=#E0A33A>[Tab]</color> ile defterine bak. Yanlış cevap alarm çaldırır, 3 yanlışta oyun biter."),
+                ("Asansörü çağır ve aşağı in.", ArrivedF6,
+                 "Asansör kapısının sağındaki küçük paneldeki lamba artık yeşil. Panele <color=#E0A33A>E</color> ile bas, kapılar açılınca içeri gir ve kabindeki panelden aşağı in."));
             c.floor6 = Floor("Floor_06_Greenhouse", 6, "Sera", "Toprak kokusu. Ama güneş yok.", "F6_UNLOCKED",
                 new Color(0.05f, 0.08f, 0.06f), 0.05f, new Color(0.08f, 0.12f, 0.09f),
-                ("Kat 6'yı keşfet.", "F6_EXPLORED"));
+                ("Kat 6'yı keşfet.", "F6_EXPLORED", "Bu kat henüz yapım aşamasında."));
 
             // ---------------- Mara (Denek 17), a long-time prisoner ----------------
             DialogueData maraRegistered = Dialogue("DLG_Mara_AfterRegistration",
@@ -145,13 +149,13 @@ namespace TheDescent.EditorTools
         }
 
         private static FloorData Floor(string asset, int number, string name, string subtitle, string unlockFlag,
-            Color fog, float density, Color ambient, params (string text, string flag)[] steps)
+            Color fog, float density, Color ambient, params (string text, string flag, string hint)[] steps)
         {
             var f = LoadOrCreate<FloorData>("Floors", asset);
             f.floorNumber = number; f.displayName = name; f.subtitle = subtitle; f.elevatorUnlockFlag = unlockFlag;
             f.fogColor = fog; f.fogDensity = density; f.ambientColor = ambient;
             f.objectives = new List<ObjectiveStep>();
-            foreach (var s in steps) f.objectives.Add(new ObjectiveStep { text = s.text, completeFlag = s.flag });
+            foreach (var s in steps) f.objectives.Add(new ObjectiveStep { text = s.text, completeFlag = s.flag, hint = s.hint });
             EditorUtility.SetDirty(f);
             return f;
         }

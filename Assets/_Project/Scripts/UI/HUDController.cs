@@ -28,6 +28,7 @@ namespace TheDescent.UI
 
         [SerializeField] private float notificationSeconds = 3.5f;
 
+        private static readonly System.Globalization.CultureInfo TurkishCulture = new System.Globalization.CultureInfo("tr-TR");
         private Coroutine notificationRoutine;
         private Coroutine titleRoutine;
 
@@ -96,12 +97,12 @@ namespace TheDescent.UI
 
         private void OnObjectiveChanged(string text)
         {
-            objectiveLabel.text = string.IsNullOrEmpty(text) ? string.Empty : $"<size=70%><color=#8A9099>HEDEF</color></size>\n{text}";
+            objectiveLabel.text = string.IsNullOrEmpty(text) ? string.Empty : $"<size=70%><color=#8A9099>HEDEF</color>   <color=#E0A33A>[H]</color><color=#8A9099> ipucu</color></size>\n{text}";
         }
 
         private void OnFloorChanged(FloorEntry floor)
         {
-            floorLabel.text = $"KAT {floor.data.floorNumber}  <color=#8A9099>·</color>  {floor.data.displayName.ToUpperInvariant()}";
+            floorLabel.text = $"KAT {floor.data.floorNumber}  <color=#8A9099>·</color>  {floor.data.displayName.ToUpper(TurkishCulture)}";
             if (titleRoutine != null) StopCoroutine(titleRoutine);
             floorTitleCard.text = $"<size=55%><color=#8A9099>KAT {floor.data.floorNumber}</color></size>\n{floor.data.displayName}\n<size=40%><color=#8A9099>{floor.data.subtitle}</color></size>";
             titleRoutine = StartCoroutine(FadeTitle());

@@ -12,6 +12,8 @@ namespace TheDescent.Core
         public static ObjectiveManager Instance { get; private set; }
 
         public string CurrentObjective { get; private set; } = string.Empty;
+        /// <summary>Hint text for the current objective (empty when the step has none).</summary>
+        public string CurrentHint { get; private set; } = string.Empty;
 
         public event Action<string> ObjectiveChanged;
 
@@ -36,6 +38,7 @@ namespace TheDescent.Core
         {
             FloorEntry floor = FloorManager.Instance != null ? FloorManager.Instance.Current : null;
             string text = string.Empty;
+            string hint = string.Empty;
             if (floor != null && floor.data != null)
             {
                 foreach (ObjectiveStep step in floor.data.objectives)
@@ -43,11 +46,13 @@ namespace TheDescent.Core
                     if (!ProgressionManager.Instance.HasFlag(step.completeFlag))
                     {
                         text = step.text;
+                        hint = step.hint;
                         break;
                     }
                 }
             }
 
+            CurrentHint = hint ?? string.Empty;
             if (text == CurrentObjective) return;
             CurrentObjective = text;
             ObjectiveChanged?.Invoke(text);

@@ -13,6 +13,8 @@ namespace TheDescent.Core
         [TextArea(1, 3)] public string text;
         [Tooltip("Flag that completes this step.")]
         public string completeFlag;
+        [Tooltip("Shown when the player presses H while this step is active: where to go, what to do.")]
+        [TextArea(2, 5)] public string hint;
     }
 
     /// <summary>
