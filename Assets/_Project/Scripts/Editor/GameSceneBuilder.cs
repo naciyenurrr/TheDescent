@@ -86,7 +86,8 @@ namespace TheDescent.EditorTools
             BuildShaft(shaft);
 
             GameObject floor7 = Group("Floor_07_Registry", world, new Vector3(0, FloorY(7), 0));
-            GameObject floor6 = Group("Floor_06_Greenhouse", world, new Vector3(0, FloorY(6), 0));
+            GameObject floor6 = Group("Floor_06_Surveillance", world, new Vector3(0, FloorY(6), 0));
+            GameObject floor5 = Group("Floor_05_Garden", world, new Vector3(0, FloorY(5), 0));
 
             // ---------------- player & camera ----------------
             InputActionAsset actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Input/DescentControls.inputactions");
@@ -102,13 +103,18 @@ namespace TheDescent.EditorTools
             // ---------------- floors ----------------
             Transform spawn7 = Group("PlayerSpawn", floor7.transform, spawn - floor7.transform.position).transform;
             BuildFloor7(floor7.transform, content, elevator, player.transform);
-            Transform spawn6 = Group("PlayerSpawn", floor6.transform, new Vector3(0, 0, -6)).transform;
-            BuildFloor6(floor6.transform, elevator);
+            Transform spawn6 = Group("PlayerSpawn", floor6.transform, new Vector3(0, 0, -5.6f)).transform;
+            spawn6.localRotation = Quaternion.Euler(0, 180f, 0);
+            BuildFloor6(floor6.transform, content, player.transform);
+            Transform spawn5 = Group("PlayerSpawn", floor5.transform, new Vector3(0, 0, -5.6f)).transform;
+            spawn5.localRotation = Quaternion.Euler(0, 180f, 0);
+            BuildFloor5(floor5.transform);
 
             floorManager.Configure(new List<FloorEntry>
             {
                 new FloorEntry { data = content.floor7, root = floor7, spawnPoint = spawn7 },
                 new FloorEntry { data = content.floor6, root = floor6, spawnPoint = spawn6 },
+                new FloorEntry { data = content.floor5, root = floor5, spawnPoint = spawn5 },
             }, 7);
 
             // ---------------- post-processing ----------------
@@ -121,12 +127,13 @@ namespace TheDescent.EditorTools
             // ---------------- UI ----------------
             BuildUI(input, interactor);
             BuildStealthUI(systems, player);
+            BuildKeypadUI();
 
             var ending = systems.AddComponent<FlagEndingTrigger>();
-            ending.Configure(ContentFactory.ArrivedF6, "BÖLÜM I — SON",
-                "Asansör altıncı katta durdu. Kapılar açıldığında nemli toprak kokusu yüzüne çarptı.\n\n" +
-                "Kayıt Memuru'nun son sözleri kulağında: \"Aşağıda seni hatırlayan biri var.\"\n\n" +
-                "<size=70%><color=#8A9099>Milestone 1 burada bitiyor. Kat 6–1 geliştirme aşamasında.</color></size>");
+            ending.Configure(ContentFactory.ArrivedF5, "BÖLÜM II — SON",
+                "Kameralar dünün görüntülerini oynatırken asansör seni beşinci kata taşıdı.\n\n" +
+                "Arşivdeki bantta kendi yüzün vardı. Kendi sesin: <i>\"Kayıt 42'ye izin verme.\"</i>\n\n" +
+                "<size=70%><color=#8A9099>Kat 5–1 geliştirme aşamasında.</color></size>");
 
             // ---------------- navigation ----------------
             BakeNavMesh(floor7);
@@ -198,6 +205,14 @@ namespace TheDescent.EditorTools
                 ["M_Suit_Registrar"] = Mat("M_Suit_Registrar", Palette.RegistrarSuit, 0.1f, 0.35f),
                 ["M_Plant"] = Mat("M_Plant", Palette.Moss, 0f, 0.2f),
                 ["M_Suit_Guard"] = Mat("M_Suit_Guard", new Color(0.13f, 0.15f, 0.18f), 0.1f, 0.3f),
+                ["M_Suit_Gozcu"] = Mat("M_Suit_Gozcu", new Color(0.62f, 0.62f, 0.6f), 0f, 0.15f),
+                ["M_Suit_Teo"] = Mat("M_Suit_Teo", new Color(0.33f, 0.36f, 0.3f), 0f, 0.1f),
+                ["M_Monitor"] = Mat("M_Monitor", new Color(0.05f, 0.08f, 0.15f), 0f, 0.8f, emission: new Color(0.18f, 0.32f, 0.85f) * 0.8f),
+                ["M_MonitorDim"] = Mat("M_MonitorDim", new Color(0.03f, 0.04f, 0.06f), 0f, 0.8f, emission: new Color(0.18f, 0.32f, 0.85f) * 0.25f),
+                ["M_TermScreen"] = Mat("M_TermScreen", new Color(0.02f, 0.06f, 0.03f), 0f, 0.8f, emission: new Color(0.35f, 1f, 0.55f) * 1.4f),
+                ["M_CamLED"] = Mat("M_CamLED", Color.black, 0f, 0.5f, emission: new Color(1f, 0.1f, 0.08f) * 4f),
+                ["M_LampRed"] = Mat("M_LampRed", Color.black, 0f, 0.5f, emission: new Color(1f, 0.15f, 0.1f) * 3f),
+                ["M_LampGreen"] = Mat("M_LampGreen", Color.black, 0f, 0.5f, emission: new Color(0.3f, 1f, 0.45f) * 3f),
             };
 
             // Point every FBX's Blender material slots at these URP materials.
@@ -314,7 +329,7 @@ namespace TheDescent.EditorTools
             controller.Configure(cabin.transform, cabinAudio, hum, A["SFX_AccessDenied"], A["SFX_ElevatorStart"], A["SFX_ElevatorArrive"], impulse);
 
             // A stop + landing doors for every built floor.
-            foreach (int f in new[] { 7, 6 })
+            foreach (int f in new[] { 7, 6, 5 })
             {
                 Transform stop = Group($"Stop_F{f}", root.transform, new Vector3(0, FloorY(f), 0)).transform;
                 ElevatorDoors doors = BuildLandingDoors(root.transform, f);
@@ -551,58 +566,262 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         //  FLOOR 6 — placeholder landing for milestone 1
         // =====================================================================================
-        private static void BuildFloor6(Transform f, ElevatorController elevator)
+        // =====================================================================================
+        //  FLOOR 6 — SURVEILLANCE ("Gözetim Katı")
+        //  Layout (local, +z = north, shaft at the origin):
+        //    vestibule (spawn)  x -5..5,   z -9..-3.4     → doors west (archive) and east (control room)
+        //    control room       x 3.4..14, z -9..3.4      → terminal, monitor wall, maintenance log
+        //    corridor           x -5..14,  z 3.6..7.4     → Teo hides in the nook west of the shaft
+        //    archive            x -14..-5, z -9..0        → locked until the camera loop is set
+        //    courtyard          x -14..14, z -26..-9      → tower with searchlight, 4 camera posts, Gözcü
+        // =====================================================================================
+        private static void BuildFloor6(Transform f, ContentFactory.Content content, Transform player)
+        {
+            float o = ShaftHalf + WallT;
+            const float RoomH = 4.5f, YardH = 8f;
+            Transform geo = Group("Geometry", f).transform;
+            Material wall = M["Concrete"], dark = M["ConcreteDark"], floorM = M["Floor"];
+
+            // ---- floor slabs (hole for the shaft) ----
+            BoxMinMax("Floor_S", geo, new Vector3(-14, -0.4f, -26), new Vector3(14, 0, -o), floorM);
+            BoxMinMax("Floor_W", geo, new Vector3(-14, -0.4f, -o), new Vector3(-o, 0, 7.4f), floorM);
+            BoxMinMax("Floor_E", geo, new Vector3(o, -0.4f, -o), new Vector3(14, 0, 7.4f), floorM);
+            BoxMinMax("Floor_N", geo, new Vector3(-o, -0.4f, o), new Vector3(o, 0, 7.4f), floorM);
+
+            // ---- outer walls ----
+            BoxMinMax("Wall_N", geo, new Vector3(-14.4f, 0, 7.4f), new Vector3(14.4f, RoomH, 7.8f), wall);
+            BoxMinMax("Wall_E_Rooms", geo, new Vector3(14, 0, -9), new Vector3(14.4f, RoomH, 7.4f), wall);
+            BoxMinMax("Wall_W_Archive", geo, new Vector3(-14.4f, 0, -9), new Vector3(-14, RoomH, 0.2f), wall);
+            BoxMinMax("Ceiling_Rooms", geo, new Vector3(-14.4f, RoomH, -9.2f), new Vector3(14.4f, RoomH + 0.4f, 7.8f), dark);
+
+            // ---- courtyard shell ----
+            BoxMinMax("Yard_S", geo, new Vector3(-14.4f, 0, -26.4f), new Vector3(14.4f, YardH, -26), wall);
+            BoxMinMax("Yard_W", geo, new Vector3(-14.4f, 0, -26), new Vector3(-14, YardH, -9.4f), wall);
+            BoxMinMax("Yard_E", geo, new Vector3(14, 0, -26), new Vector3(14.4f, YardH, -9.4f), wall);
+            BoxMinMax("Yard_Ceiling", geo, new Vector3(-14.4f, YardH, -26.4f), new Vector3(14.4f, YardH + 0.4f, -9.2f), dark);
+            // North wall of the yard = south wall of the rooms, with one opening from the vestibule.
+            BoxMinMax("Yard_N_W", geo, new Vector3(-14.4f, 0, -9.4f), new Vector3(-1.6f, YardH, -9f), wall);
+            BoxMinMax("Yard_N_E", geo, new Vector3(1.6f, 0, -9.4f), new Vector3(14.4f, YardH, -9f), wall);
+            BoxMinMax("Yard_N_Lintel", geo, new Vector3(-1.6f, 3f, -9.4f), new Vector3(1.6f, YardH, -9f), wall);
+            // Pilasters along the yard walls: rhythm, and something to read distance by in the dark.
+            for (float z = -24f; z <= -11f; z += 4.3f)
+            {
+                BoxMinMax("Rib_W", geo, new Vector3(-14, 0, z - 0.3f), new Vector3(-13.5f, YardH, z + 0.3f), wall);
+                BoxMinMax("Rib_E", geo, new Vector3(13.5f, 0, z - 0.3f), new Vector3(14, YardH, z + 0.3f), wall);
+            }
+
+            // ---- vestibule partitions ----
+            BoxMinMax("Vest_W_S", geo, new Vector3(-5.2f, 0, -9), new Vector3(-5, RoomH, -7.2f), wall);
+            BoxMinMax("Vest_W_N", geo, new Vector3(-5.2f, 0, -5.4f), new Vector3(-5, RoomH, 7.4f), wall); // continues as the corridor's west end
+            BoxMinMax("Vest_W_Lintel", geo, new Vector3(-5.2f, 2.8f, -7.2f), new Vector3(-5, RoomH, -5.4f), wall);
+            BoxMinMax("Vest_E_S", geo, new Vector3(5, 0, -9), new Vector3(5.2f, RoomH, -7.2f), wall);
+            BoxMinMax("Vest_E_N", geo, new Vector3(5, 0, -5.4f), new Vector3(5.2f, RoomH, -3.4f), wall);
+            BoxMinMax("Vest_E_Lintel", geo, new Vector3(5, 2.8f, -7.2f), new Vector3(5.2f, RoomH, -5.4f), wall);
+            BoxMinMax("Vest_N_W", geo, new Vector3(-5, 0, -3.6f), new Vector3(-o, RoomH, -3.4f), wall);
+            BoxMinMax("Vest_N_E", geo, new Vector3(o, 0, -3.6f), new Vector3(5, RoomH, -3.4f), wall);
+            // Archive north wall, control room / corridor wall
+            BoxMinMax("Archive_N", geo, new Vector3(-14, 0, 0), new Vector3(-5.2f, RoomH, 0.2f), wall);
+            BoxMinMax("Ctrl_N_W", geo, new Vector3(o, 0, 3.4f), new Vector3(9f, RoomH, 3.6f), wall);
+            BoxMinMax("Ctrl_N_E", geo, new Vector3(10.6f, 0, 3.4f), new Vector3(14, RoomH, 3.6f), wall);
+            BoxMinMax("Ctrl_N_Lintel", geo, new Vector3(9f, 2.8f, 3.4f), new Vector3(10.6f, RoomH, 3.6f), wall);
+            BoxMinMax("SafetyLine", geo, new Vector3(-3.2f, 0, -5.4f), new Vector3(3.2f, 0.01f, -5.2f), M["M_Amber"]);
+
+            Transform props = Group("Props", f).transform;
+            Transform lights = Group("Lights", f).transform;
+
+            // ---------------- signs ----------------
+            WorldText(f, "Sign_Floor", "KAT 6 — GÖZETİM", new Vector3(0, 3.6f, -8.95f), 0f, 5f, new Color(0.55f, 0.7f, 1f));
+            WorldText(f, "Sign_Ctrl", "KONTROL", new Vector3(4.95f, 3.2f, -6.3f), 90f, 3f, Palette.Canvas * 0.8f);
+            WorldText(f, "Sign_Archive", "ARŞİV", new Vector3(-4.95f, 3.2f, -6.3f), -90f, 3f, Palette.Canvas * 0.8f);
+            WorldText(f, "Sign_Quiet", "SESSİZ OL", new Vector3(0, 4.2f, -9.45f), 180f, 4f, new Color(0.8f, 0.25f, 0.2f));
+
+            // ---------------- control room ----------------
+            // Monitor wall: a grid of blue screens on the east wall (emissive, no extra lights needed).
+            for (int row = 0; row < 3; row++)
+                for (int col = 0; col < 5; col++)
+                {
+                    float z = -7.6f + col * 2.0f, y = 1.2f + row * 0.95f;
+                    BoxMinMax("MonitorFrame", props, new Vector3(13.75f, y - 0.42f, z - 0.9f), new Vector3(14f, y + 0.42f, z + 0.9f), M["M_Dark"]);
+                    BoxMinMax("Monitor", props, new Vector3(13.72f, y - 0.36f, z - 0.82f), new Vector3(13.75f, y + 0.36f, z + 0.82f),
+                        (row + col) % 4 == 1 ? M["M_MonitorDim"] : M["M_Monitor"]);
+                }
+            Model("SM_Table", props, new Vector3(12.2f, 0, -3.6f), 90f);
+            Model("SM_Chair", props, new Vector3(11.2f, 0, -3.4f), 270f);
+            Model("SM_Table", props, new Vector3(7.6f, 0, 1.6f), 0f);
+            Model("SM_Cabinet", props, new Vector3(4.2f, 0, 2.6f), 90f);
+            Model("SM_Cabinet", props, new Vector3(4.2f, 0, 1.9f), 90f);
+            Model("SM_Crate", props, new Vector3(6.2f, 0, -8.2f), 15f);
+
+            // Terminal: a console box on the desk with a green screen
+            BoxMinMax("TerminalBody", props, new Vector3(12.0f, 0.76f, -4.1f), new Vector3(12.6f, 1.1f, -3.1f), M["M_Dark"]);
+            BoxMinMax("TerminalScreen", props, new Vector3(12.05f, 1.1f, -4.0f), new Vector3(12.15f, 1.55f, -3.2f), M["M_TermScreen"]);
+            GameObject term = Group("CameraLoopTerminal", f, new Vector3(12.0f, 1.2f, -3.6f));
+            term.layer = LayerInteractable;
+            var termCol = term.AddComponent<BoxCollider>(); termCol.isTrigger = true; termCol.size = new Vector3(0.9f, 0.9f, 1.2f);
+            var terminal = term.AddComponent<CameraLoopTerminal>();
+            var entries = new List<CameraLoopTerminal.CameraEntry>();
+            foreach (var cam in ContentFactory.F6Cameras)
+                entries.Add(new CameraLoopTerminal.CameraEntry
+                {
+                    id = cam.id, code = cam.code, required = cam.required,
+                    rejectReason = cam.required ? "" : "SİNYAL YOK. Bu kamera kayıt dışı; döngü kurulamaz.",
+                });
+            AudioSource alarm = term.AddComponent<AudioSource>();
+            alarm.clip = A["SFX_Alarm"]; alarm.playOnAwake = false; alarm.spatialBlend = 0.3f; alarm.volume = 0.6f;
+            terminal.Configure(entries, ContentFactory.F6LoopSet, alarm);
+            PointLight("TerminalGlow", lights, new Vector3(11.6f, 1.6f, -3.6f), new Color(0.4f, 1f, 0.6f), 2f, 3f);
+
+            Inspect(f, "MaintenanceLog", new Vector3(7.6f, 0.85f, 1.6f), new Vector3(1.0f, 0.4f, 0.7f), "Defteri oku",
+                "BAKIM DEFTERİ", content.maintenanceLog.description, content.maintenanceLog, "F6_READ_LOG");
+            BoxMinMax("LogBook", props, new Vector3(7.35f, 0.765f, 1.4f), new Vector3(7.85f, 0.79f, 1.8f), M["M_Paper"]);
+
+            SpotLight("Ctrl_Lamp", lights, new Vector3(11f, RoomH - 0.3f, -4f), new Vector3(90, 0, 0), new Color(0.6f, 0.7f, 1f), 30f, 10f, 110f, true);
+            SpotLight("Ctrl_Lamp2", lights, new Vector3(7.5f, RoomH - 0.3f, 1f), new Vector3(90, 0, 0), Palette.ColdLight, 16f, 8f, 110f, false);
+            PointLight("MonitorWash", lights, new Vector3(12.6f, 2.2f, -3.6f), new Color(0.35f, 0.5f, 1f), 5f, 8f);
+
+            // ---------------- maintenance corridor + Teo's nook ----------------
+            for (int i = 0; i < 9; i++) Model("SM_Pipe", props, new Vector3(-4f + i * 2f, 3.9f, 7.1f), 0f, false);
+            Model("SM_Crate", props, new Vector3(12.8f, 0, 6.4f), 10f);
+            Model("SM_Crate", props, new Vector3(-4.3f, 0, 6.6f), -15f);
+            Model("SM_Bed", props, new Vector3(-4.6f, 0, -1.6f), 0f); // Teo sleeps behind the shaft
+            SpotLight("Corridor_Lamp1", lights, new Vector3(9.8f, RoomH - 0.3f, 5.5f), new Vector3(90, 0, 0), Palette.ColdLight, 14f, 8f, 120f, false);
+            SpotLight("Corridor_Lamp2", lights, new Vector3(2f, RoomH - 0.3f, 5.5f), new Vector3(90, 0, 0), Palette.ColdLight, 10f, 8f, 120f, false)
+                .gameObject.AddComponent<FlickeringLight>().Configure(0.3f, 5f, 0.2f);
+            PointLight("Nook_Candle", lights, new Vector3(-4.2f, 0.9f, 1.6f), Palette.Amber, 6f, 5.5f);
+
+            Transform npcs = Group("NPCs", f).transform;
+            GameObject teo = Character("NPC_Teo_29", npcs, new Vector3(-4.2f, 0, 2.4f), 10f, M["M_Suit_Teo"], 0.98f, 16f);
+            AddNpcBody(teo, false);
+            var teoTalk = teo.AddComponent<NPCDialogue>();
+            teoTalk.Configure("Teo (29)", teo.transform.Find("TalkPoint"));
+            teoTalk.Conversations.AddRange(content.teo);
+
+            // ---------------- archive ----------------
+            for (int row = 0; row < 3; row++)
+                for (int i = 0; i < 6; i++)
+                    Model("SM_Cabinet", props, new Vector3(-13.3f + i * 0.6f, 0, -7.8f + row * 2.8f), 0f);
+            Model("SM_Table", props, new Vector3(-8f, 0, -1.6f), 0f);
+            BoxMinMax("ArchiveMonitor", props, new Vector3(-8.5f, 0.76f, -1.4f), new Vector3(-7.5f, 1.5f, -1.3f), M["M_Dark"]);
+            BoxMinMax("ArchiveScreen", props, new Vector3(-8.42f, 0.82f, -1.43f), new Vector3(-7.58f, 1.44f, -1.4f), M["M_Monitor"]);
+            Inspect(f, "Tape39", new Vector3(-8f, 1.1f, -1.7f), new Vector3(1.2f, 0.8f, 0.6f), "Kaydı izle",
+                "ARŞİV — İNİŞ 39", content.tape39.description, content.tape39, ContentFactory.F6SawTapes);
+            BoxMinMax("TapeBox", props, new Vector3(-12.4f, 1.0f, -2.2f), new Vector3(-12.0f, 1.1f, -1.9f), M["M_Rust"]);
+            Model("SM_Table", props, new Vector3(-12.2f, 0, -2.0f), 90f);
+            Inspect(f, "Tape40", new Vector3(-12.2f, 1.0f, -2.0f), new Vector3(0.8f, 0.5f, 0.8f), "Kaseti incele",
+                "ARŞİV — İNİŞ 40", content.tape40.description, content.tape40, "F6_SAW_TAPE40");
+            SpotLight("Archive_Lamp", lights, new Vector3(-9.5f, RoomH - 0.3f, -3.5f), new Vector3(90, 0, 0), Palette.ColdLight, 18f, 9f, 120f, false)
+                .gameObject.AddComponent<FlickeringLight>().Configure(0.15f, 4f, 0.08f);
+            PointLight("ArchiveScreenGlow", lights, new Vector3(-8f, 1.3f, -2.2f), new Color(0.35f, 0.5f, 1f), 3f, 4f);
+
+            // Archive door: heavy steel panel in the vestibule's west doorway, red lamp until the loop is set.
+            GameObject doorRoot = Group("ArchiveDoor", f, new Vector3(-5.1f, 0, -6.3f));
+            GameObject panel = Box("Panel", doorRoot.transform, new Vector3(0, 1.4f, 0), new Vector3(0.14f, 2.8f, 1.85f), M["M_Steel"], false);
+            GameObject lamp = Box("Lamp", doorRoot.transform, new Vector3(0.12f, 3.05f, 0), new Vector3(0.06f, 0.14f, 0.3f), M["M_LampRed"], false);
+            AudioSource doorAudio = doorRoot.AddComponent<AudioSource>();
+            doorAudio.spatialBlend = 1f; doorAudio.playOnAwake = false; doorAudio.minDistance = 2f; doorAudio.maxDistance = 20f;
+            var door = doorRoot.AddComponent<SlidingDoor>();
+            door.Configure(panel.transform, new Vector3(0, 0, 1.9f), doorAudio, A["SFX_DoorSlide"], lamp.GetComponent<Renderer>(), M["M_LampGreen"]);
+
+            // ---------------- courtyard ----------------
+            // Tower: concrete core, a steel cab on top, a rotating searchlight.
+            BoxMinMax("Tower", geo, new Vector3(-1.5f, 0, -19f), new Vector3(1.5f, 6.2f, -16f), wall);
+            BoxMinMax("TowerCab", geo, new Vector3(-1.9f, 6.2f, -19.4f), new Vector3(1.9f, 7.2f, -15.6f), M["M_Steel"]);
+            BoxMinMax("TowerSlit", props, new Vector3(-1.92f, 6.5f, -18.8f), new Vector3(1.92f, 6.8f, -16.2f), M["M_Monitor"]);
+            GameObject pivot = Group("SearchlightPivot", f, new Vector3(0, 7.6f, -17.5f));
+            Light search = SpotLight("Searchlight", pivot.transform, new Vector3(0, 0, 0.6f), new Vector3(38, 0, 0), new Color(0.85f, 0.9f, 1f), 160f, 22f, 28f, true);
+            var rot = pivot.AddComponent<Rotator>();
+            rot.Configure(new Vector3(0, 22f, 0), search);
+
+            // Low concrete barriers: something to weave between, and the guard's route goes around them.
+            BoxMinMax("Barrier_1", geo, new Vector3(-9f, 0, -15.5f), new Vector3(-6.5f, 1.0f, -15f), wall);
+            BoxMinMax("Barrier_2", geo, new Vector3(6.5f, 0, -20.5f), new Vector3(9f, 1.0f, -20f), wall);
+            Model("SM_Crate", props, new Vector3(-10.5f, 0, -19.5f), 20f);
+            Model("SM_Crate", props, new Vector3(10.8f, 0, -13.2f), -10f);
+            Model("SM_Crate", props, new Vector3(4.5f, 0, -24.8f), 40f);
+
+            // Camera posts with the loop codes. LED + red glow make them findable in the dark.
+            Vector3[] postPos = { new Vector3(-12.6f, 0, -11f), new Vector3(-12.6f, 0, -24.6f), new Vector3(12.6f, 0, -24.6f), new Vector3(0f, 0, -25.4f) };
+            float[] postYaw = { 120f, 45f, -45f, 0f };
+            for (int i = 0; i < ContentFactory.F6Cameras.Length; i++)
+            {
+                var cam = ContentFactory.F6Cameras[i];
+                Transform post = Group("CameraPost_" + cam.id, f, postPos[i]).transform;
+                post.localRotation = Quaternion.Euler(0, postYaw[i], 0);
+                Box("Pole", post, new Vector3(0, 1.75f, 0), new Vector3(0.18f, 3.5f, 0.18f), M["M_Steel"]);
+                Box("Head", post, new Vector3(0, 3.55f, 0.25f), new Vector3(0.35f, 0.3f, 0.6f), M["M_Dark"], false);
+                Box("LED", post, new Vector3(0.1f, 3.62f, 0.56f), new Vector3(0.06f, 0.06f, 0.02f), M["M_CamLED"], false);
+                Box("Plate", post, new Vector3(0, 1.45f, 0.1f), new Vector3(0.5f, 0.35f, 0.03f), M["M_Paper"], false);
+                var label = new GameObject("PlateText");
+                label.transform.SetParent(post, false);
+                label.transform.localPosition = new Vector3(0, 1.45f, 0.125f);
+                label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                var tmp = label.AddComponent<TextMeshPro>();
+                tmp.font = UIFont; tmp.text = cam.id; tmp.fontSize = 1.6f; tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Palette.Ink; tmp.rectTransform.sizeDelta = new Vector2(0.5f, 0.3f);
+                PointLight("CamGlow_" + cam.id, lights, postPos[i] + new Vector3(0, 3.2f, 0), new Color(1f, 0.2f, 0.15f), 2.5f, 3.5f);
+                Inspect(post, "Plate_Interact", new Vector3(0, 1.45f, 0.3f), new Vector3(0.9f, 0.8f, 0.6f), "Plakayı oku",
+                    $"KAMERA {cam.id}", $"DÖNGÜ KODU\n<size=150%><b>{cam.code}</b></size>\n\n<size=80%>Konum: {cam.where}</size>",
+                    content.cameraCodes[i], "F6_READ_" + cam.id);
+            }
+
+            var yardLamps = new[] { new Vector3(-8f, 0, -12f), new Vector3(8f, 0, -23f), new Vector3(8f, 0, -12f), new Vector3(-8f, 0, -23f) };
+            var yardFlickers = new List<FlickeringLight>();
+            for (int i = 0; i < yardLamps.Length; i++)
+            {
+                Light l = SpotLight("Yard_Lamp_" + i, lights, yardLamps[i] + Vector3.up * (YardH - 0.4f), new Vector3(90, 0, 0), new Color(0.55f, 0.65f, 1f), 65f, 13f, 110f, i < 2);
+                var fl = l.gameObject.AddComponent<FlickeringLight>(); fl.Configure(0.08f, 5f, 0.03f);
+                yardFlickers.Add(fl);
+            }
+            SpotLight("Vest_Lamp", lights, new Vector3(0, RoomH - 0.3f, -6.5f), new Vector3(90, 0, 0), Palette.ColdLight, 30f, 9f, 120f, true);
+
+            // ---------------- the guardian: Gözcü (blind, hunts by ear) ----------------
+            GuardConfig gozcu = GuardAsset("Guard_Gozcu", c =>
+            {
+                c.displayName = "Gözcü";
+                c.viewDistance = 0f; c.peripheralDistance = 1.6f;
+                c.hearing = 1.8f; c.hearingThreshold = 0.1f; c.noiseSuspicion = 0.55f; c.suspicionDecay = 0.12f;
+                c.patrolSpeed = 1.1f; c.investigateSpeed = 1.9f; c.chaseSpeed = 3.8f; c.waitAtPoint = 3f;
+                c.loseSightTime = 4f; c.searchDuration = 14f; c.searchRadius = 5f; c.captureDistance = 1.2f;
+                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 2.6f;
+            });
+            GuardAI gozcuAI = Guard("Gozcu", f, new Vector3(-6f, 0, -12.5f), 90f, gozcu,
+                new[] { new Vector3(-6f, 0, -12.5f), new Vector3(6f, 0, -12.5f), new Vector3(7.5f, 0, -22.8f), new Vector3(-7.5f, 0, -22.8f) },
+                M["M_Suit_Gozcu"]);
+            gozcuAI.transform.localScale = Vector3.one * 1.08f;
+            gozcuAI.SetIdleSound(A["SFX_GozcuClick"]);
+
+            // ---------------- story reactions ----------------
+            var onLoop = Group("OnLoopSet", f).AddComponent<FlagReaction>();
+            onLoop.Configure(ContentFactory.F6LoopSet);
+            UnityEventTools.AddVoidPersistentListener(onLoop.OnSet, door.Open);
+            UnityEventTools.AddVoidPersistentListener(onLoop.OnSet, rot.StopGreen);
+            foreach (FlickeringLight fl in yardFlickers) UnityEventTools.AddVoidPersistentListener(terminal.OnAlarm, fl.TriggerAlarmDefault);
+            _ = player;
+        }
+
+        /// <summary>Kat 5 placeholder: the landing only, so the elevator has somewhere to arrive.</summary>
+        private static void BuildFloor5(Transform f)
         {
             float o = ShaftHalf + WallT;
             Transform geo = Group("Geometry", f).transform;
-            BoxMinMax("Floor", geo, new Vector3(-8, -0.4f, -14), new Vector3(8, 0, -o), M["Floor"]);
-            BoxMinMax("Ceiling", geo, new Vector3(-8.4f, 5f, -14.4f), new Vector3(8.4f, 5.4f, -o), M["ConcreteDark"]);
-            BoxMinMax("Wall_W", geo, new Vector3(-8.4f, 0, -14.4f), new Vector3(-8, 5f, -o), M["Concrete"]);
-            BoxMinMax("Wall_E", geo, new Vector3(8, 0, -14.4f), new Vector3(8.4f, 5f, -o), M["Concrete"]);
-            BoxMinMax("Wall_S", geo, new Vector3(-8, 0, -14.4f), new Vector3(8, 5f, -14), M["Concrete"]);
-            BoxMinMax("Wall_N_L", geo, new Vector3(-8, 0, -o), new Vector3(-o, 5f, -o + 0.4f), M["Concrete"]);
-            BoxMinMax("Wall_N_R", geo, new Vector3(o, 0, -o), new Vector3(8, 5f, -o + 0.4f), M["Concrete"]);
-            // Planter beds: the "greenhouse" with no sun
-            for (int i = 0; i < 3; i++)
-            {
-                float x = -5f + i * 5f;
-                BoxMinMax("Planter", geo, new Vector3(x - 1.2f, 0, -12.5f), new Vector3(x + 1.2f, 0.6f, -9f), M["M_Wood"]);
-                for (int k = 0; k < 6; k++)
-                {
-                    GameObject plant = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                    plant.name = "Plant";
-                    plant.transform.SetParent(geo, false);
-                    plant.transform.localPosition = new Vector3(x - 0.8f + (k % 3) * 0.8f, 0.9f, -12f + (k / 3) * 2f);
-                    plant.transform.localScale = new Vector3(0.35f, 0.4f + 0.1f * k % 3, 0.35f);
-                    plant.GetComponent<Renderer>().sharedMaterial = M["M_Plant"];
-                    Object.DestroyImmediate(plant.GetComponent<Collider>());
-                }
-            }
-            var sign = new GameObject("Sign");
-            sign.transform.SetParent(f, false);
-            sign.transform.localPosition = new Vector3(0, 3.6f, -13.9f);
-            var tmp = sign.AddComponent<TextMeshPro>();
-            tmp.font = UIFont; tmp.text = "KAT 6 — SERA"; tmp.fontSize = 6; tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = Palette.Moss * 1.6f; tmp.rectTransform.sizeDelta = new Vector2(10, 2);
-            sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            BoxMinMax("Floor", geo, new Vector3(-6, -0.4f, -12), new Vector3(6, 0, -o), M["Floor"]);
+            BoxMinMax("Ceiling", geo, new Vector3(-6.4f, 4.5f, -12.4f), new Vector3(6.4f, 4.9f, -o), M["ConcreteDark"]);
+            BoxMinMax("Wall_W", geo, new Vector3(-6.4f, 0, -12.4f), new Vector3(-6, 4.5f, -o), M["Concrete"]);
+            BoxMinMax("Wall_E", geo, new Vector3(6, 0, -12.4f), new Vector3(6.4f, 4.5f, -o), M["Concrete"]);
+            BoxMinMax("Wall_S", geo, new Vector3(-6, 0, -12.4f), new Vector3(6, 4.5f, -12), M["Concrete"]);
+            WorldText(f, "Sign", "KAT 5 — BAHÇE", new Vector3(0, 3.2f, -11.95f), 180f, 5f, Palette.Moss * 1.6f);
+            SpotLight("Lamp", Group("Lights", f).transform, new Vector3(0, 4.2f, -7f), new Vector3(90, 0, 0), new Color(0.75f, 0.95f, 0.75f), 30f, 9f, 120f, false);
+        }
 
-            Transform lights = Group("Lights", f).transform;
-            for (int i = 0; i < 3; i++)
-            {
-                Light l = PointLight("GrowLight_" + i, lights, new Vector3(-5f + i * 5f, 4f, -10.5f), new Color(0.7f, 0.4f, 0.9f), 14f, 8f, i == 1);
-                l.gameObject.AddComponent<FlickeringLight>().Configure(0.12f, 3f, 0.04f);
-            }
-
-            // Test patrol for the guard AI (Floor 6 is rebuilt per the design document in the next phase).
-            GuardConfig standard = GuardAsset("Guard_Standart", c =>
-            {
-                c.displayName = "Gardiyan";
-                c.viewDistance = 12f; c.viewAngle = 95f; c.secondsToDetect = 1.2f;
-                c.hearing = 1f; c.patrolSpeed = 1.3f; c.chaseSpeed = 4.2f;
-            });
-            Guard("Guard_F6", f, new Vector3(-6.5f, 0, -5f), 90f, standard,
-                new[] { new Vector3(-6.5f, 0, -5f), new Vector3(6.5f, 0, -5f), new Vector3(6.5f, 0, -13.2f), new Vector3(-6.5f, 0, -13.2f) },
-                M["M_Suit_Guard"]);
+        private static void WorldText(Transform parent, string name, string text, Vector3 localPos, float yaw, float size, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            var tmp = go.AddComponent<TextMeshPro>();
+            tmp.font = UIFont; tmp.text = text; tmp.fontSize = size; tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = color; tmp.rectTransform.sizeDelta = new Vector2(text.Length * size * 0.12f + 1f, size * 0.25f + 0.4f);
         }
 
         // =====================================================================================
@@ -963,6 +1182,43 @@ namespace TheDescent.EditorTools
             fadeLabel.fontStyle = FontStyles.Italic;
             systems.AddComponent<CaptureManager>().Configure(Group(fadeImg.gameObject), fadeLabel,
                 player.GetComponentInChildren<ProceduralHumanoidAnimator>());
+        }
+
+        /// <summary>Terminal code entry: status column on the left, keypad on the right.</summary>
+        private static void BuildKeypadUI()
+        {
+            Transform ui = Object.FindFirstObjectByType<Canvas>().transform;
+            Color text = new Color(0.88f, 0.87f, 0.84f);
+            Color green = new Color(0.45f, 1f, 0.6f);
+            Image bg = Panel("Keypad", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.8f));
+            // Keep it under the pause menu: place right after the inspect panel.
+            Transform inspect = ui.Find("Inspect");
+            if (inspect != null) bg.transform.SetSiblingIndex(inspect.GetSiblingIndex() + 1);
+            Image screen = Panel("Screen", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-760, -380), new Vector2(760, 380), new Color(0.02f, 0.05f, 0.03f, 0.97f));
+            Panel("Accent", screen.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -3), Vector2.zero, green * 0.8f);
+            Text("Title", screen.transform, "KAMERA DÖNGÜ TERMİNALİ", 34, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(50, -90), new Vector2(-50, -30), green).characterSpacing = 6;
+            TMP_Text status = Text("Status", screen.transform, "", 30, TextAlignmentOptions.TopLeft, new Vector2(0, 0), new Vector2(0.5f, 1), new Vector2(50, 160), new Vector2(-20, -120), green);
+            TMP_Text feedback = Text("Feedback", screen.transform, "", 26, TextAlignmentOptions.BottomLeft, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(50, 40), new Vector2(-20, 170), text);
+            TMP_Text entry = Text("Entry", screen.transform, "", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(40, -210), new Vector2(-50, -120), green);
+            entry.characterSpacing = 10;
+
+            var digits = new Button[10];
+            // 3×3 grid of 1-9, then 0 under the middle column.
+            for (int d = 1; d <= 9; d++)
+            {
+                int r = (d - 1) / 3, col = (d - 1) % 3;
+                float x = 120 + col * 150, y = -260 - r * 110;
+                digits[d] = Button("Key" + d, screen.transform, d.ToString(), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(x, y - 95), new Vector2(x + 135, y), 40);
+            }
+            digits[0] = Button("Key0", screen.transform, "0", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(270, -685), new Vector2(405, -590), 40);
+            Button clear = Button("Clear", screen.transform, "Sil", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(120, -685), new Vector2(255, -590), 30);
+            Button enter = Button("Enter", screen.transform, "Gir", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(420, -685), new Vector2(555, -590), 30);
+            Button close = Button("Close", screen.transform, "Kapat [Esc]", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-290, -95), new Vector2(-40, -35), 24);
+            Text("Help", screen.transform, "klavye: rakamlar · Enter · Backspace", 20, TextAlignmentOptions.Center, new Vector2(0.5f, 1), new Vector2(1, 1), new Vector2(40, -250), new Vector2(-50, -215), new Color(0.54f, 0.56f, 0.6f));
+
+            AudioSource beep = bg.gameObject.AddComponent<AudioSource>();
+            beep.clip = A["SFX_KeypadBeep"]; beep.playOnAwake = false; beep.spatialBlend = 0f; beep.volume = 0.5f;
+            bg.gameObject.AddComponent<KeypadUI>().Configure(Group(bg.gameObject), status, entry, feedback, digits, clear, enter, close, beep);
         }
 
         private static Sprite whiteSprite;

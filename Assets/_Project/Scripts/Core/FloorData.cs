@@ -36,6 +36,9 @@ namespace TheDescent.Core
         [Tooltip("When this flag is set, the elevator on this floor unlocks.")]
         public string elevatorUnlockFlag;
 
+        [Tooltip("Shown when the player tries the elevator before the floor's condition is met.")]
+        public string elevatorLockedMessage = "ERİŞİM REDDEDİLDİ.";
+
         [Header("Atmosphere")]
         public Color fogColor = new Color(0.08f, 0.09f, 0.12f);
         [Range(0f, 0.2f)] public float fogDensity = 0.035f;

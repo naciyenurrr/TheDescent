@@ -34,6 +34,11 @@ namespace TheDescent.AI
         public float hearing = 1f;
         [Tooltip("Noises quieter than this (after the multiplier) are ignored.")]
         [Range(0f, 1f)] public float hearingThreshold = 0.12f;
+        [Tooltip("0 = a noise only makes the guard investigate. >0 = every noise adds loudness × this to suspicion, " +
+                 "so repeated noise can start a chase without sight (blind guardians).")]
+        public float noiseSuspicion = 0f;
+        [Tooltip("Seconds between the guard's idle sound (clicks, breathing). 0 = silent.")]
+        public float idleSoundInterval = 0f;
 
         [Header("Movement (m/s)")]
         public float patrolSpeed = 1.4f;

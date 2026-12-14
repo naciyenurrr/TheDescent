@@ -39,6 +39,7 @@ namespace TheDescent.UI
         {
             GameStateManager gsm = GameStateManager.Instance;
             if (SettingsMenu.Instance != null && SettingsMenu.Instance.IsOpen) { SettingsMenu.Instance.Close(); return; }
+            if (KeypadUI.IsOpen) return; // the keypad closes itself on Esc
             if (gsm.State == GameState.Paused) Resume();
             else if (gsm.State == GameState.Playing || gsm.State == GameState.Dialogue)
             {

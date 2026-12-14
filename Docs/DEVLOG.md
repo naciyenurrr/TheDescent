@@ -116,3 +116,65 @@ Build'de NavMeshAgent, NavMeshSurface'ten önce uyanabiliyordu. Ajan artık kapa
 - Gardiyan şimdilik yer tutucu Kat 6'da test devriyesi yapıyor. Oyunda Kat 6'ya inince bölüm sonu
   kartı çıktığı için oyuncu bu gardiyanla henüz karşılaşmıyor. Kat 6 bir sonraki fazda tasarıma göre yeniden yapılacak.
 - Gardiyanın kendine ait ses kayıtları yok; mevcut ses efektleri kullanılıyor.
+
+## Faz 4 — Kat 6: Gözetim Katı (14.12.2026)
+
+**Mekân** (`GameSceneBuilder.BuildFloor6`)
+- Asansör girişi (güvenli doğma noktası).
+- Kamera kontrol odası: 15 monitörlük duvar, terminal, bakım defteri.
+- Bakım koridoru ve şaftın arkasında Teo'nun mumlu köşesi.
+- Kilitli kayıt arşivi.
+- Kule avlusu, 8 m yüksekliğinde: dönen projektörlü kule, alçak beton bariyerler, kırmızı ışıklı 4 kamera direği.
+- Kat 5 için yalnızca asansör inişi (yer tutucu). Bölüm sonu kartı artık Kat 5'e varınca çıkıyor.
+
+**Hikâye** (`ContentFactory.BuildFloor6Content`)
+- Teo (Denek 29), eski teknisyen. İlk karşılaşmada kasıtlı olarak yanlış bir liste veriyor: K1, K3, K4.
+- Kontrol odasındaki bakım defterini Teo yazmış ("K1 bozuk, kapıyı K2 görüyor"). Oyuncu defterle
+  yüzleşirse Teo yalanını itiraf ediyor (`F6_TEO_TRUTH`).
+- Arşivde iki kayıt var: "İniş 39" (oyuncu kameraya "Kayıt 42'ye izin verme" diyor) ve "İniş 40"
+  (Teo'nun listesine güvenip alarmı çaldırdığı önceki deneme).
+
+**Bekçi: Gözcü** (`Guard_Gozcu.asset`)
+- Kör: görüş mesafesi 0, sadece 1,6 m'den dokunarak algılıyor. Duyması keskin (×1,8).
+- Her duyduğu ses şüpheyi artırıyor (`noiseSuspicion`); yeterince ses duyarsa sesin peşinden kovalıyor.
+- Her 2,6 saniyede bir dil şıklatıyor, kovalarken daha sık. Ses prosedürel üretildi: `SFX_GozcuClick.wav`.
+  Oyuncu onun yerini bu sesten anlıyor.
+
+**Bulmaca: kamera döngüsü** (`CameraLoopTerminal` + `KeypadUI`)
+- Direklerdeki 3 haneli kodlar terminale giriliyor. Klavye de fare de çalışıyor.
+- Gereken kamera K2, K3 ve K4. K1'in kodu ya da bilinmeyen bir kod alarm çaldırıyor:
+  terminal 8 saniye kilitleniyor ve 45 m yarıçaplı bir ses yayılıyor, Gözcü terminale geliyor.
+- Döngü kurulunca arşiv kapısı açılıyor, projektör duruyor ve yeşile dönüyor, asansör çalışıyor.
+- Her kameranın durumu ayrı bir bayrak olarak tutuluyor (`F6_LOOP_K2`...), kayıt sistemine hazır.
+
+**Asansör düzeltmesi:** varıştan sonra kapılar açık kalıyordu ve oyuncu, katın koşulunu yerine getirmeden
+kabinden aşağı inebiliyordu. `RequestDescent` artık katın kilidini kontrol ediyor. Kilit mesajı
+FloorData'dan okunuyor.
+
+**Testler** (`AgentScripts/PlaytestF6.cs`, Kat 7'den gerçek asansörle inerek)
+| Senaryo | Sonuç |
+|---|---|
+| Kat 7 → Kat 6 inişi, bölüm sonu kartı çıkmıyor | GEÇTİ |
+| Döngü kurulmadan kabin paneli | reddedildi, GEÇTİ |
+| Teo diyaloğu, ipucu ve hedefin ilerlemesi | GEÇTİ |
+| Eğilerek atılan adım 3 m'de duyulmuyor; yürüyüş adımı duyuluyor, araştırma ve dokunarak yakalama | GEÇTİ |
+| 4 kod ve defter toplanıyor | GEÇTİ |
+| K1 kodu alarm çaldırıyor; Gözcü avludan terminale gelip yakalıyor | GEÇTİ |
+| Defterle yüzleşince Teo doğruyu söylüyor | GEÇTİ |
+| Bilinmeyen kod alarm; doğru 3 kodla döngü kuruluyor, kapı açılıyor, projektör duruyor | GEÇTİ |
+| Arşiv kaydı izleniyor, Kat 5'e iniliyor, bölüm sonu kartı çıkıyor | GEÇTİ |
+
+**Görsel düzeltmeler (ekran görüntüsü kontrolünden sonra):**
+- Tuş takımında çakışan düğmeler düzeltildi.
+- Aşırı parlak monitörler kısıldı.
+- Avluya 2 lamba eklendi; Teo'nun köşesi aydınlatıldı.
+
+**Build (TheDescent_20261214_2018):**
+- Gerçek ayarlarla 60 FPS, p99 17,0 ms, GC 0 KB, süreç CPU'su tek çekirdeğin %89'u. Player.log temiz.
+- Sınırsız benchmark ~650 FPS ve GPU 0,38 ms gösterdi. Önceki ölçüm 0,85 ms idi.
+  Bu farkın nedenini açıklayamıyorum, iyileşme olarak saymıyorum.
+
+**Bilinen sınırlar**
+- Gözcü aynı insansı modeli kullanıyor ve göğsünde mahkûm yaması duruyor; özel model yok.
+- Kodlar sabit, her oyunda aynı. Teo'nun yalanını yakalamak oyuncuya bırakıldı.
+- İnsan eliyle (klavyeyle) oynanış testi yapılmadı. Yollar ve zorluk insan testinde ayarlanmalı.

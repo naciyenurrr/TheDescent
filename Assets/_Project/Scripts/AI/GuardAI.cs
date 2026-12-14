@@ -37,6 +37,8 @@ namespace TheDescent.AI
         [SerializeField] private AudioSource voice;
         [SerializeField] private AudioClip suspiciousClip;
         [SerializeField] private AudioClip alertClip;
+        [SerializeField] private AudioClip idleClip;
+        private float nextIdleSound;
 
         private NavMeshAgent agent;
         private ProceduralHumanoidAnimator body;
@@ -62,6 +64,9 @@ namespace TheDescent.AI
         public bool CanSeePlayerNow { get; private set; }
         public float DistanceToPlayer { get; private set; } = 999f;
         public GuardConfig Config => config;
+
+        /// <summary>A recurring sound that tells the player where the guard is (e.g. a blind guardian's clicks).</summary>
+        public void SetIdleSound(AudioClip clip) => idleClip = clip;
 
         public event Action<GuardState> StateChanged;
 
@@ -128,6 +133,7 @@ namespace TheDescent.AI
             if (!playing) return;
 
             DistanceToPlayer = Vector3.Distance(transform.position, player.position);
+            TickIdleSound();
             float interval = DistanceToPlayer < 15f ? 0.1f : DistanceToPlayer < 35f ? 0.25f : 0.5f;
             if (Time.time < nextThink) return;
             float dt = Mathf.Min(Time.time - lastThink, 0.5f);
@@ -162,8 +168,9 @@ namespace TheDescent.AI
 
         private bool CanSee()
         {
-            if (config.viewDistance <= 0f) return false; // blind guardian
             if (Time.time < CaptureManager.GraceUntil) return false; // just respawned
+            // Blind guardian: no sight, but it can feel someone within arm's reach.
+            if (config.viewDistance <= 0f) return DistanceToPlayer <= config.peripheralDistance;
             Vector3 eye = transform.position + Vector3.up * config.eyeHeight;
             Vector3 chest = player.position + Vector3.up * (playerController.IsCrouching ? 0.7f : 1.2f);
             Vector3 toPlayer = chest - eye;
@@ -213,6 +220,13 @@ namespace TheDescent.AI
 
             if (State == GuardState.Chase)
             {
+                if (heardNoise)
+                {
+                    // Chasing by ear: every new noise refreshes the trail.
+                    heardNoise = false;
+                    lastKnownPosition = noisePosition;
+                    lastSeenTime = Time.time;
+                }
                 if (CanSeePlayerNow)
                 {
                     agent.SetDestination(player.position);
@@ -235,7 +249,12 @@ namespace TheDescent.AI
             {
                 heardNoise = false;
                 lastKnownPosition = noisePosition;
-                Suspicion = Mathf.Max(Suspicion, Mathf.Min(0.6f, noiseLoudness));
+                if (config.noiseSuspicion > 0f)
+                {
+                    Suspicion = Mathf.Min(1f, Suspicion + noiseLoudness * config.noiseSuspicion);
+                    if (Suspicion >= 1f) { lastSeenTime = Time.time; EnterChase(); return; }
+                }
+                else Suspicion = Mathf.Max(Suspicion, Mathf.Min(0.6f, noiseLoudness));
                 EnterInvestigate(noisePosition, noiseLoudness > 0.6f);
                 return;
             }
@@ -401,6 +420,16 @@ namespace TheDescent.AI
         {
             Vector3 d = player.position - transform.position; d.y = 0f;
             if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
+        }
+
+        private void TickIdleSound()
+        {
+            if (idleClip == null || config.idleSoundInterval <= 0f || voice == null || Time.time < nextIdleSound) return;
+            bool hunting = State == GuardState.Chase || State == GuardState.Investigate || State == GuardState.Search;
+            float interval = config.idleSoundInterval * (hunting ? 0.45f : 1f); // clicks faster while hunting
+            nextIdleSound = Time.time + interval * UnityEngine.Random.Range(0.8f, 1.2f);
+            voice.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
+            voice.PlayOneShot(idleClip, 0.8f);
         }
 
         private void Say(AudioClip clip, float volume)

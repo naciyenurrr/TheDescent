@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1bac9354b5b497048934cd3bbac5a759, type: 3}
-  m_Name: Floor_06_Greenhouse
+  m_Name: Floor_05_Garden
   m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Core.FloorData
-  floorNumber: 6
-  displayName: Sera
-  subtitle: "Toprak kokusu. Ama g\xFCne\u015F yok."
+  floorNumber: 5
+  displayName: "Bah\xE7e"
+  subtitle: "Revir ve sera. Burada her \u015Fey b\xFCy\xFCr."
   objectives:
-  - text: "Kat 6'y\u0131 ke\u015Ffet."
-    completeFlag: F6_EXPLORED
+  - text: "Kat 5'i ke\u015Ffet."
+    completeFlag: F5_EXPLORED
     hint: "Bu kat hen\xFCz yap\u0131m a\u015Famas\u0131nda."
-  elevatorUnlockFlag: F6_UNLOCKED
+  elevatorUnlockFlag: F5_UNLOCKED
+  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
   fogColor: {r: 0.05, g: 0.08, b: 0.06, a: 1}
-  fogDensity: 0.05
-  ambientColor: {r: 0.08, g: 0.12, b: 0.09, a: 1}
+  fogDensity: 0.03
+  ambientColor: {r: 0.25, g: 0.32, b: 0.26, a: 1}

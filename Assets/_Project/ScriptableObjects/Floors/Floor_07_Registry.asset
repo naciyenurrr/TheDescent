@@ -42,6 +42,7 @@ MonoBehaviour:
       bas, kap\u0131lar a\xE7\u0131l\u0131nca i\xE7eri gir ve kabindeki panelden
       a\u015Fa\u011F\u0131 in."
   elevatorUnlockFlag: F7_REGISTERED
+  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
   fogColor: {r: 0.1, g: 0.11, b: 0.14, a: 1}
   fogDensity: 0.014
   ambientColor: {r: 0.42, g: 0.43, b: 0.48, a: 1}

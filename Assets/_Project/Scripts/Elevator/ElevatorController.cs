@@ -85,6 +85,13 @@ namespace TheDescent.Elevator
 
         public ElevatorStop GetStop(int floor) => stops.Find(s => s.floorNumber == floor);
 
+        private static string LockedMessage(int floor)
+        {
+            FloorEntry entry = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(floor) : null;
+            string msg = entry != null && entry.data != null ? entry.data.elevatorLockedMessage : null;
+            return string.IsNullOrEmpty(msg) ? "ERİŞİM REDDEDİLDİ." : msg;
+        }
+
         public bool IsFloorUnlocked(int floor)
         {
             FloorEntry entry = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(floor) : null;
@@ -100,7 +107,7 @@ namespace TheDescent.Elevator
             if (!IsFloorUnlocked(floor))
             {
                 Play(lockedClip);
-                HUDController.Notify("ERİŞİM REDDEDİLDİ — Kayıt onayı yok.");
+                HUDController.Notify(LockedMessage(floor));
                 return;
             }
             GetStop(floor)?.doors.Open();
@@ -119,6 +126,13 @@ namespace TheDescent.Elevator
             if (next == null)
             {
                 HUDController.Notify("Bu kattan aşağısı yok.");
+                return;
+            }
+            // The doors stay open after arriving, so the cabin itself must also respect the floor's condition.
+            if (!IsFloorUnlocked(CurrentFloor))
+            {
+                Play(lockedClip);
+                HUDController.Notify(LockedMessage(CurrentFloor));
                 return;
             }
             StartCoroutine(Ride(player, next));

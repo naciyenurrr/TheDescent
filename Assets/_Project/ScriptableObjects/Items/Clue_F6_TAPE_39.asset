@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F6_TAPE_39
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F6_TAPE_39
+  floor: 6
+  title: "Ar\u015Fiv Kayd\u0131: \u0130ni\u015F 39"
+  description: "Ekranda bu kat\u0131n avlusu. Tarih damgas\u0131 kaz\u0131nm\u0131\u015F;
+    k\xF6\u015Fede yaln\u0131zca <b>\u0130N\u0130\u015E 39</b> yaz\u0131yor.\nG\xF6r\xFCnt\xFCdeki
+    mahk\xFBm sensin: ayn\u0131 y\xFCr\xFCy\xFC\u015F, sol elindeki ayn\u0131 yara
+    izi.\nKameraya d\xF6n\xFCyorsun ve dudaklar\u0131n tek bir \u015Fey s\xF6yl\xFCyor:
+    <b>\"Kay\u0131t 42'ye izin verme.\"</b>"

@@ -25,10 +25,28 @@ namespace TheDescent.EditorTools
         public const string F7WrongAnswer = "F7_WRONG_ANSWER";
         public const string ArrivedF6 = "ARRIVED_F6";
 
+        public const string F6MetTeo = "F6_MET_TEO";
+        public const string F6TeoTruth = "F6_TEO_TRUTH";
+        public const string F6LoopSet = "F6_LOOP_SET";
+        public const string F6SawTapes = "F6_SAW_TAPES";
+        public const string ArrivedF5 = "ARRIVED_F5";
+
+        /// <summary>Camera loop codes (written on the posts, checked by the terminal).</summary>
+        public static readonly (string id, string code, bool required, string where)[] F6Cameras =
+        {
+            ("K1", "418", false, "avlunun kuzeybatı köşesi"),
+            ("K2", "952", true,  "avlunun güneybatı köşesi"),
+            ("K3", "207", true,  "avlunun güneydoğu köşesi"),
+            ("K4", "663", true,  "kulenin arkası, güney duvarı"),
+        };
+
         public class Content
         {
             public ClueData intakeForm, rules, maraWarning, scratches;
-            public FloorData floor7, floor6;
+            public FloorData floor7, floor6, floor5;
+            public ClueData teoList, maintenanceLog, tape39, tape40;
+            public ClueData[] cameraCodes;
+            public List<ConditionalDialogue> teo = new List<ConditionalDialogue>();
             public List<ConditionalDialogue> mara = new List<ConditionalDialogue>();
             public List<ConditionalDialogue> registrar = new List<ConditionalDialogue>();
             public List<ClueData> allClues = new List<ClueData>();
@@ -60,9 +78,7 @@ namespace TheDescent.EditorTools
                  "Kayıt Memuru, salonun ortasında, asansörün önündeki masada oturuyor. Sana kim olduğunu soracak. Cevap kâğıtta yazıyordu; unuttuysan <color=#E0A33A>[Tab]</color> ile defterine bak. Yanlış cevap alarm çaldırır, 3 yanlışta oyun biter."),
                 ("Asansörü çağır ve aşağı in.", ArrivedF6,
                  "Asansör kapısının sağındaki küçük paneldeki lamba artık yeşil. Panele <color=#E0A33A>E</color> ile bas, kapılar açılınca içeri gir ve kabindeki panelden aşağı in."));
-            c.floor6 = Floor("Floor_06_Greenhouse", 6, "Sera", "Toprak kokusu. Ama güneş yok.", "F6_UNLOCKED",
-                new Color(0.05f, 0.08f, 0.06f), 0.05f, new Color(0.08f, 0.12f, 0.09f),
-                ("Kat 6'yı keşfet.", "F6_EXPLORED", "Bu kat henüz yapım aşamasında."));
+            BuildFloor6Content(c);
 
             // ---------------- Mara (Denek 17), a long-time prisoner ----------------
             DialogueData maraRegistered = Dialogue("DLG_Mara_AfterRegistration",
@@ -123,6 +139,86 @@ namespace TheDescent.EditorTools
 
             AssetDatabase.SaveAssets();
             return c;
+        }
+
+        // =====================================================================================
+        //  FLOOR 6 — SURVEILLANCE ("Gözetim Katı")
+        //  Teo (Denek 29), the blind guardian Gözcü, the camera-loop terminal, the archive tapes.
+        // =====================================================================================
+        private static void BuildFloor6Content(Content c)
+        {
+            // ---------------- clues ----------------
+            c.cameraCodes = new ClueData[F6Cameras.Length];
+            for (int i = 0; i < F6Cameras.Length; i++)
+            {
+                var cam = F6Cameras[i];
+                c.cameraCodes[i] = Clue($"F6_CAM_{cam.id}", $"Kamera {cam.id} Kodu", 6,
+                    $"Kamera direğine kazınmış plaka ({cam.where}):\nKAMERA {cam.id} — DÖNGÜ KODU <b>{cam.code}</b>");
+            }
+            c.teoList = Clue("F6_TEO_LIST", "Teo'nun Kamera Listesi", 6,
+                "Teo'ya göre arşiv kapısını üç kamera görüyor: <b>K1, K3, K4</b>.\nÜçünün kodunu kontrol odasındaki terminale girersen kameralar tekrar moduna geçer ve kapı açılır.\n\"Yanlış kod girersen alarm çalar. O zaman O gelir.\"");
+            c.maintenanceLog = Clue("F6_MAINT_LOG", "Bakım Defteri", 6,
+                "Kontrol odasındaki defter, son sayfa:\n\"K1 — lens kırık, 3 haftadır sinyal yok. Arşiv kapısı geçici olarak <b>K2</b>'ye devredildi.\"\nAltında imza: <b>Teknisyen 29</b>.");
+            c.tape39 = Clue("F6_TAPE_39", "Arşiv Kaydı: İniş 39", 6,
+                "Ekranda bu katın avlusu. Tarih damgası kazınmış; köşede yalnızca <b>İNİŞ 39</b> yazıyor.\n" +
+                "Görüntüdeki mahkûm sensin: aynı yürüyüş, sol elindeki aynı yara izi.\n" +
+                "Kameraya dönüyorsun ve dudakların tek bir şey söylüyor: <b>\"Kayıt 42'ye izin verme.\"</b>");
+            c.tape40 = Clue("F6_TAPE_40", "Arşiv Kaydı: İniş 40", 6,
+                "Aynı avlu, başka bir gece. Teo'yla konuşuyorsun; o sana bir kamera listesi veriyor.\n" +
+                "Terminale yanlış kodu giriyorsun. Alarm. Görüntü karlanıyor.\nBantta son bir ses: \"Bu sefer kendini hatırla.\"");
+            c.allClues.AddRange(c.cameraCodes);
+            c.allClues.AddRange(new[] { c.teoList, c.maintenanceLog, c.tape39, c.tape40 });
+
+            // ---------------- floor ----------------
+            c.floor6 = Floor("Floor_06_Surveillance", 6, "Gözetim Katı", "Kameralar seni yıllardır izliyor.", F6LoopSet,
+                new Color(0.04f, 0.06f, 0.1f), 0.018f, new Color(0.3f, 0.34f, 0.44f),
+                ("Bu katta birinin saklandığını duydun. Onu bul.", F6MetTeo,
+                 "Asansörden çıkınca <b>sağdaki</b> kapıdan kontrol odasına gir, oradan kuzeydeki <b>bakım koridoruna</b> geç. Koridorun dibinde biri saklanıyor."),
+                ("Arşiv kapısını gören kameraları döngüye al.", F6LoopSet,
+                 "Kodlar avludaki <b>kamera direklerinde</b> yazılı. Avluda kör bekçi <b>Gözcü</b> dolaşıyor: seni görmez ama duyar. <color=#E0A33A>[C]</color> ile eğil, koşma. " +
+                 "Kodları kontrol odasındaki terminale gir. Teo'nun listesine körü körüne güvenme: kontrol odasındaki <b>bakım defterini</b> oku."),
+                ("Arşivdeki kayıtları izle.", F6SawTapes,
+                 "Arşiv, asansörün <b>solundaki</b> kapı. Döngü kurulunca kilidi açıldı. İçerideki monitöre bak."),
+                ("Asansörle aşağı in.", ArrivedF5,
+                 "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
+            c.floor6.elevatorLockedMessage = "ERİŞİM REDDEDİLDİ — Kameralar asansörü izliyor. Önce döngüyü kur.";
+            EditorUtility.SetDirty(c.floor6);
+
+            c.floor5 = Floor("Floor_05_Garden", 5, "Bahçe", "Revir ve sera. Burada her şey büyür.", "F5_UNLOCKED",
+                new Color(0.05f, 0.08f, 0.06f), 0.03f, new Color(0.25f, 0.32f, 0.26f),
+                ("Kat 5'i keşfet.", "F5_EXPLORED", "Bu kat henüz yapım aşamasında."));
+
+            // ---------------- Teo (Denek 29): paranoid former technician ----------------
+            DialogueData teoAfterLoop = Dialogue("DLG_Teo_AfterLoop",
+                N("start", "Kameralar tekrarda. Şu an ekranlarda dünün koridoru dönüyor. Kimse seni görmüyor... bir süreliğine.", "s2"),
+                N("s2", "Arşive bak. Gördüğüne inanma. Ya da inan. Burada ikisi de aynı kapıya çıkıyor.", ""));
+
+            DialogueData teoConfront = Dialogue("DLG_Teo_Confront",
+                N("start", "Yine mi sen? Kodları buldun mu? Eğil, diyorum, eğil!", null,
+                    ChCond("Bakım defterine göre K1 üç haftadır bozuk. İmza: Teknisyen 29.", "truth", new[] { c.maintenanceLog }),
+                    Ch("Neden bana yardım ediyorsun?", "why"),
+                    Ch("Sonra konuşuruz.", "bye")),
+                N("truth", "(Uzun bir sessizlik. Tık... tık... uzaktan Gözcü'nün sesi.) ...Demek okuyorsun. İyi.", "truth2"),
+                N("truth2", "Evet, defteri ben yazdım. K1 kör. Kapıyı K2 görüyor. Seni denemem gerekiyordu. Geçen sefer listeye körü körüne güvendin ve...", "truth3"),
+                N("truth3", "Boş ver. Doğru liste: <b>K2, K3, K4</b>. Bu sefer işe yarasın.", "",
+                    onEnter: new[] { SetFlag(F6TeoTruth) }),
+                N("why", "Yardım mı? (Gülüyor.) Burada kimse kimseye yardım etmez. Ben sadece sonunu görmek istiyorum. Bu sefer farklı mı bitecek?", ""),
+                N("bye", "Sessiz ol. O hep dinliyor.", ""));
+
+            DialogueData teoFirst = Dialogue("DLG_Teo_First",
+                N("start", "Şşşt! Eğil! (Fısıltıyla) Duyuyor musun? Tık... tık... Gözcü. Kör ama her adımını duyar.", null,
+                    Ch("Sen kimsin?", "who"),
+                    Ch("Gözcü ne?", "gozcu"),
+                    Ch("Buradan nasıl aşağı inerim?", "down")),
+                N("who", "Yirmi dokuz. Eskiden bu kameraları ben kurardım. Şimdi onlar beni izliyor. Sen... yüzün tanıdık. Daha önce burada mıydın?", "down"),
+                N("gozcu", "Avludaki bekçi. Gözleri yok, kulakları var. Koşarsan tüm avlu duyar. Eğilirsen dibinden geçebilirsin. Yakalarsa uyandığında yine asansörün önündesin. Ama her seferinde biraz daha az şey hatırlarsın.", "down"),
+                N("down", "Asansörü kameralar izliyor, döngüye almadan inemezsin. Önce arşiv kapısını gören kameraları tekrar moduna al.", "list"),
+                N("list", "Kapıyı üç kamera görüyor: <b>K1, K3 ve K4</b>. Kodları direklerde yazar. Kontrol odasındaki terminale gir. Yanlış kod girersen alarm çalar... ve O gelir.", "",
+                    onEnter: new[] { GiveClue(c.teoList), SetFlag(F6MetTeo) }));
+
+            c.teo.Add(Cond("Döngüden sonra", teoAfterLoop, required: new[] { F6LoopSet }));
+            c.teo.Add(Cond("Tanıştıktan sonra", teoConfront, required: new[] { F6MetTeo }));
+            c.teo.Add(Cond("İlk karşılaşma", teoFirst));
         }
 
         // ================= helpers =================

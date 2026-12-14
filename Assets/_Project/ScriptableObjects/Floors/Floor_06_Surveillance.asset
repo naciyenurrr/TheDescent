@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bac9354b5b497048934cd3bbac5a759, type: 3}
+  m_Name: Floor_06_Surveillance
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Core.FloorData
+  floorNumber: 6
+  displayName: "G\xF6zetim Kat\u0131"
+  subtitle: "Kameralar seni y\u0131llard\u0131r izliyor."
+  objectives:
+  - text: "Bu katta birinin sakland\u0131\u011F\u0131n\u0131 duydun. Onu bul."
+    completeFlag: F6_MET_TEO
+    hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>sa\u011Fdaki</b> kap\u0131dan kontrol
+      odas\u0131na gir, oradan kuzeydeki <b>bak\u0131m koridoruna</b> ge\xE7. Koridorun
+      dibinde biri saklan\u0131yor."
+  - text: "Ar\u015Fiv kap\u0131s\u0131n\u0131 g\xF6ren kameralar\u0131 d\xF6ng\xFCye
+      al."
+    completeFlag: F6_LOOP_SET
+    hint: "Kodlar avludaki <b>kamera direklerinde</b> yaz\u0131l\u0131. Avluda k\xF6r
+      bek\xE7i <b>G\xF6zc\xFC</b> dola\u015F\u0131yor: seni g\xF6rmez ama duyar.
+      <color=#E0A33A>[C]</color> ile e\u011Fil, ko\u015Fma. Kodlar\u0131 kontrol
+      odas\u0131ndaki terminale gir. Teo'nun listesine k\xF6r\xFC k\xF6r\xFCne g\xFCvenme:
+      kontrol odas\u0131ndaki <b>bak\u0131m defterini</b> oku."
+  - text: "Ar\u015Fivdeki kay\u0131tlar\u0131 izle."
+    completeFlag: F6_SAW_TAPES
+    hint: "Ar\u015Fiv, asans\xF6r\xFCn <b>solundaki</b> kap\u0131. D\xF6ng\xFC kurulunca
+      kilidi a\xE7\u0131ld\u0131. \u0130\xE7erideki monit\xF6re bak."
+  - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
+    completeFlag: ARRIVED_F5
+    hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
+      \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+  elevatorUnlockFlag: F6_LOOP_SET
+  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130 \u2014 Kameralar
+    asans\xF6r\xFC izliyor. \xD6nce d\xF6ng\xFCy\xFC kur."
+  fogColor: {r: 0.04, g: 0.06, b: 0.1, a: 1}
+  fogDensity: 0.018
+  ambientColor: {r: 0.3, g: 0.34, b: 0.44, a: 1}
