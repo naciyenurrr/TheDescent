@@ -36,6 +36,17 @@ namespace TheDescent.Animation
 
         public bool IsTalking { get; set; }
         public bool IsAlert { get; set; }
+        /// <summary>0 standing .. 1 crouched. Set every frame by the owner (player controller).</summary>
+        public float Crouch { get; set; }
+        /// <summary>Hands raised, kneeling: caught by a guard.</summary>
+        public bool IsCaptured { get; set; }
+
+        private float reachTimer;
+        private float captureBlend;
+        private const float ReachDuration = 0.6f;
+
+        /// <summary>Short right-arm reach: pressing a button, picking up a paper, opening a door.</summary>
+        public void Reach() => reachTimer = ReachDuration;
         public float Slouch { get => slouch; set => slouch = value; }
 
         private Vector3 lastPosition;
@@ -98,11 +109,16 @@ namespace TheDescent.Animation
             float leg = legSwing * moveBlend * (1f + 0.5f * runBlend);
             float arm = armSwing * moveBlend * (1f + 0.7f * runBlend);
 
+            captureBlend = Mathf.MoveTowards(captureBlend, IsCaptured ? 1f : 0f, dt * 3f);
+            float crouch = Mathf.Max(Crouch, captureBlend * 0.8f);
+            if (crouch > 0f) leg *= 1f - 0.4f * crouch; // shorter steps when crouched
+
             // Legs swing in opposite directions; knees bend on the back-swing.
-            SetRot(thighL, s * leg, 0, 0);
-            SetRot(thighR, -s * leg, 0, 0);
-            SetRot(shinL, Mathf.Max(0f, -c) * leg * 1.2f, 0, 0);
-            SetRot(shinR, Mathf.Max(0f, c) * leg * 1.2f, 0, 0);
+            // Crouch: thighs forward (negative X), shins back (positive X).
+            SetRot(thighL, s * leg - 55f * crouch, 0, 0);
+            SetRot(thighR, -s * leg - 55f * crouch, 0, 0);
+            SetRot(shinL, Mathf.Max(0f, -c) * leg * 1.2f + 95f * crouch, 0, 0);
+            SetRot(shinR, Mathf.Max(0f, c) * leg * 1.2f + 95f * crouch, 0, 0);
 
             // Idle breathing.
             float t = Time.time + idleSeed;
@@ -111,18 +127,26 @@ namespace TheDescent.Animation
             // Arms swing opposite to legs; talking adds a slow hand gesture, alert raises the arms.
             float talk = IsTalking ? Mathf.Sin(t * 2.3f) * 12f : 0f;
             float alertLift = IsAlert ? -25f : 0f;
-            SetRot(upperArmL, -s * arm + alertLift, 0, 4f + breath);
-            SetRot(upperArmR, s * arm + alertLift + talk, 0, -4f - breath);
-            SetRot(forearmL, -(15f + 25f * runBlend + (IsAlert ? 40f : 0f)), 0, 0);
-            SetRot(forearmR, -(15f + 25f * runBlend + (IsAlert ? 40f : 0f) + Mathf.Abs(talk) * 2f), 0, 0);
+            // Reach: a quick arc forward and back (sin over the timer).
+            float reach = 0f;
+            if (reachTimer > 0f)
+            {
+                reachTimer -= dt;
+                reach = Mathf.Sin((1f - reachTimer / ReachDuration) * Mathf.PI);
+            }
+            float handsUp = captureBlend;
+            SetRot(upperArmL, Mathf.Lerp(-s * arm + alertLift, -165f, handsUp), 0, 4f + breath + 10f * handsUp);
+            SetRot(upperArmR, Mathf.Lerp(s * arm + alertLift + talk - 75f * reach, -165f, handsUp), 0, -4f - breath - 10f * handsUp);
+            SetRot(forearmL, Mathf.Lerp(-(15f + 25f * runBlend + (IsAlert ? 40f : 0f)), -10f, handsUp), 0, 0);
+            SetRot(forearmR, Mathf.Lerp(-(15f + 25f * runBlend + (IsAlert ? 40f : 0f) + Mathf.Abs(talk) * 2f) + 10f * reach, -10f, handsUp), 0, 0);
 
             // Torso: lean into running, bob with each step, slouch for personality.
-            float lean = 4f * moveBlend + 8f * runBlend + slouch;
+            float lean = 4f * moveBlend + 8f * runBlend + slouch + 18f * crouch - 10f * handsUp;
             SetRot(spine, lean + breath, Mathf.Sin(phase) * 4f * moveBlend, 0);
             if (head != null) SetRot(head, -lean * 0.5f + (IsTalking ? Mathf.Sin(t * 3.1f) * 3f : 0f), 0, 0);
 
             if (hips != null)
-                hips.localPosition = hipsRestLocal + Vector3.up * (Mathf.Abs(s) * 0.035f * moveBlend - 0.02f * runBlend);
+                hips.localPosition = hipsRestLocal + Vector3.up * (Mathf.Abs(s) * 0.035f * moveBlend - 0.02f * runBlend - 0.3f * crouch);
         }
 
         private static void SetRot(Transform joint, float x, float y, float z)

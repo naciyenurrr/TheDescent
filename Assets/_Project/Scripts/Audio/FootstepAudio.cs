@@ -22,6 +22,19 @@ namespace TheDescent.Audio
 
         public void Configure(AudioClip[] stepClips, float vol) { clips = stepClips; volume = vol; }
 
+        /// <summary>Multiplier set by other components (e.g. 0.35 while crouching).</summary>
+        public float VolumeScale { get; set; } = 1f;
+        /// <summary>Raised on every footstep (the player's noise emitter listens to this).</summary>
+        public event System.Action Stepped;
+
+        /// <summary>Play one step sample immediately (landing, scuffs).</summary>
+        public void PlayStep(float volumeMultiplier, float pitch)
+        {
+            if (clips == null || clips.Length == 0) return;
+            source.pitch = pitch;
+            source.PlayOneShot(clips[Random.Range(0, clips.Length)], volume * volumeMultiplier);
+        }
+
         private void Awake()
         {
             source = GetComponent<AudioSource>();
@@ -45,7 +58,8 @@ namespace TheDescent.Audio
             if (i == lastClip) i = (i + 1) % clips.Length; // avoid the same sample twice
             lastClip = i;
             source.pitch = Random.Range(pitchRange.x, pitchRange.y);
-            source.PlayOneShot(clips[i], volume);
+            source.PlayOneShot(clips[i], volume * VolumeScale);
+            Stepped?.Invoke();
         }
     }
 }

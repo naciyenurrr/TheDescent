@@ -29,7 +29,13 @@ namespace TheDescent.CameraSystem
         [SerializeField] private float minPitch = -35f;
         [SerializeField] private float maxPitch = 60f;
 
+        [Header("Crouch")]
+        [Tooltip("How far the camera target drops when fully crouched.")]
+        [SerializeField] private float crouchDrop = 0.55f;
+        [SerializeField] private TheDescent.Player.PlayerController player;
+
         private float yaw;
+        private float baseTargetHeight;
         private float pitch = 10f;
 
         public float Sensitivity { get => mouseSensitivity; set => mouseSensitivity = value; }
@@ -38,6 +44,8 @@ namespace TheDescent.CameraSystem
         private void Start()
         {
             yaw = transform.eulerAngles.y;
+            baseTargetHeight = cameraTarget.localPosition.y;
+            if (player == null) player = GetComponent<TheDescent.Player.PlayerController>();
         }
 
         // LateUpdate: runs after the player has moved this frame, so the camera never lags a frame behind.
@@ -55,6 +63,14 @@ namespace TheDescent.CameraSystem
 
             // World-space rotation so the body's rotation does not drag the camera around.
             cameraTarget.rotation = Quaternion.Euler(pitch, yaw, 0f);
+
+            // Lower the shoulder point while crouching (CrouchBlend is already smoothed).
+            if (player != null)
+            {
+                Vector3 lp = cameraTarget.localPosition;
+                lp.y = baseTargetHeight - crouchDrop * player.CrouchBlend;
+                cameraTarget.localPosition = lp;
+            }
         }
 
         /// <summary>Points the camera in a direction instantly (after teleporting / cutscenes).</summary>

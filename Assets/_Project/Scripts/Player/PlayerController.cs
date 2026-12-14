@@ -1,22 +1,20 @@
+using System;
 using TheDescent.Core;
 using UnityEngine;
 
 namespace TheDescent.Player
 {
     /// <summary>
-    /// Third-person movement using Unity's CharacterController.
-    ///
-    /// How it works, every frame:
-    /// 1. Read WASD and turn it into a direction relative to where the CAMERA looks
-    ///    (pressing W always walks "into the screen").
-    /// 2. Smoothly accelerate towards walk or run speed (no instant start/stop = feels natural).
-    /// 3. Rotate the body towards the movement direction.
-    /// 4. Apply gravity and jumping on the vertical axis.
-    /// 5. CharacterController.Move handles collisions with walls, steps and slopes.
+    /// Third-person movement on a CharacterController: camera-relative walking, running,
+    /// crouching (quieter, slower, lower), jumping, gravity, and separate acceleration and braking
+    /// so the body has weight but still stops promptly.
+    /// Other systems read its state (speed, crouch, grounded) or listen to <see cref="Landed"/>.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
+        public static PlayerController Instance { get; private set; }
+
         [Header("References")]
         [SerializeField] private PlayerInputReader input;
         [Tooltip("Usually the main camera. Movement is relative to its forward direction.")]
@@ -25,10 +23,18 @@ namespace TheDescent.Player
         [Header("Speeds (m/s)")]
         [SerializeField] private float walkSpeed = 2.4f;
         [SerializeField] private float runSpeed = 5.2f;
-        [Tooltip("How fast we reach the target speed. Higher = snappier.")]
-        [SerializeField] private float acceleration = 12f;
+        [SerializeField] private float crouchSpeed = 1.3f;
+        [Tooltip("Speeding up (m/s²) — lower = heavier start.")]
+        [SerializeField] private float acceleration = 14f;
+        [Tooltip("Slowing down (m/s²) — higher than acceleration so the player stops where intended.")]
+        [SerializeField] private float deceleration = 22f;
         [Tooltip("Degrees per second the body turns towards the movement direction.")]
         [SerializeField] private float turnSpeed = 720f;
+
+        [Header("Crouch")]
+        [SerializeField] private float standingHeight = 1.8f;
+        [SerializeField] private float crouchHeight = 1.15f;
+        [SerializeField] private float crouchTransitionSpeed = 6f;
 
         [Header("Jump & gravity")]
         [SerializeField] private bool jumpEnabled = true;
@@ -40,21 +46,54 @@ namespace TheDescent.Player
         private CharacterController controller;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
+        private bool wasGrounded = true;
+        private float lowestAirVelocity;
+        private float crouchBlend;
+        private readonly Collider[] headroomHits = new Collider[4];
 
-        /// <summary>Current horizontal speed in m/s (used by footsteps / noise).</summary>
         public float CurrentSpeed => horizontalVelocity.magnitude;
-        public bool IsRunning => CurrentSpeed > walkSpeed + 0.2f;
+        public bool IsRunning => !IsCrouching && CurrentSpeed > walkSpeed + 0.2f;
         public bool IsGrounded => controller.isGrounded;
+        public bool IsCrouching { get; private set; }
+        /// <summary>0 standing .. 1 fully crouched (smoothed, for camera and animation).</summary>
+        public float CrouchBlend => crouchBlend;
         public float RunSpeed => runSpeed;
+        public float WalkSpeed => walkSpeed;
+
+        /// <summary>Raised on touching the ground after a fall. Argument: impact speed (m/s).</summary>
+        public event Action<float> Landed;
 
         public Transform CameraTransform { get => cameraTransform; set => cameraTransform = value; }
         public PlayerInputReader Input { get => input; set => input = value; }
 
         private void Awake()
         {
+            Instance = this;
             controller = GetComponent<CharacterController>();
             if (input == null) input = GetComponent<PlayerInputReader>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+            standingHeight = controller.height;
+        }
+
+        private void OnEnable() { if (input != null) input.CrouchPressed += ToggleCrouch; }
+        private void OnDisable() { if (input != null) input.CrouchPressed -= ToggleCrouch; }
+        private void OnDestroy() { if (Instance == this) Instance = null; }
+
+        private void ToggleCrouch()
+        {
+            if (GameStateManager.Instance != null && !GameStateManager.Instance.IsPlaying) return;
+            if (IsCrouching && !HasHeadroom()) return; // can't stand up under a pipe
+            IsCrouching = !IsCrouching;
+        }
+
+        /// <summary>Is there room above us to stand up?</summary>
+        private bool HasHeadroom()
+        {
+            Vector3 bottom = transform.position + Vector3.up * (controller.radius + 0.05f);
+            Vector3 top = transform.position + Vector3.up * (standingHeight - controller.radius);
+            int n = Physics.OverlapCapsuleNonAlloc(bottom + Vector3.up * crouchHeight * 0.5f, top, controller.radius * 0.9f,
+                headroomHits, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore);
+            return n == 0;
         }
 
         private void Update()
@@ -68,10 +107,15 @@ namespace TheDescent.Player
             Vector3 desiredDirection = camForward * moveInput.y + camRight * moveInput.x;
             if (desiredDirection.sqrMagnitude > 1f) desiredDirection.Normalize();
 
-            // 2. Accelerate towards the target speed.
-            float targetSpeed = canControl && input.SprintHeld ? runSpeed : walkSpeed;
+            // Sprinting stands the player up (if there is room).
+            if (canControl && IsCrouching && input.SprintHeld && moveInput.sqrMagnitude > 0.1f && HasHeadroom()) IsCrouching = false;
+
+            // 2. Accelerate / brake towards the target speed.
+            float targetSpeed = IsCrouching ? crouchSpeed : (canControl && input.SprintHeld ? runSpeed : walkSpeed);
             Vector3 targetVelocity = desiredDirection * targetSpeed;
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, acceleration * targetSpeed * Time.deltaTime);
+            bool braking = targetVelocity.sqrMagnitude < horizontalVelocity.sqrMagnitude;
+            float rate = braking ? deceleration : acceleration;
+            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
 
             // 3. Turn the body to face where we are going.
             if (desiredDirection.sqrMagnitude > 0.01f)
@@ -80,21 +124,34 @@ namespace TheDescent.Player
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
             }
 
-            // 4. Gravity and jump.
-            if (controller.isGrounded)
+            // 4. Crouch height (capsule shrinks from the top, feet stay on the floor).
+            crouchBlend = Mathf.MoveTowards(crouchBlend, IsCrouching ? 1f : 0f, crouchTransitionSpeed * Time.deltaTime);
+            float h = Mathf.Lerp(standingHeight, crouchHeight, crouchBlend);
+            if (!Mathf.Approximately(controller.height, h))
             {
+                controller.height = h;
+                controller.center = new Vector3(0f, h * 0.5f, 0f);
+            }
+
+            // 5. Gravity, jump, landing.
+            bool grounded = controller.isGrounded;
+            if (grounded)
+            {
+                if (!wasGrounded && lowestAirVelocity < -4f) Landed?.Invoke(-lowestAirVelocity);
+                lowestAirVelocity = 0f;
                 if (verticalVelocity < 0f) verticalVelocity = groundedStickForce;
-                if (canControl && jumpEnabled && input.JumpPressedThisFrame)
+                if (canControl && jumpEnabled && !IsCrouching && input.JumpPressedThisFrame)
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity); // v = sqrt(2gh)
             }
+            else lowestAirVelocity = Mathf.Min(lowestAirVelocity, verticalVelocity);
+            wasGrounded = grounded;
             verticalVelocity += gravity * Time.deltaTime;
 
-            // 5. Move with collision.
+            // 6. Move with collision.
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime;
             controller.Move(motion);
         }
 
-        /// <summary>Instantly moves the player (CharacterController must be disabled to teleport).</summary>
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             controller.enabled = false;
@@ -102,15 +159,25 @@ namespace TheDescent.Player
             controller.enabled = true;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
+            lowestAirVelocity = 0f;
+            wasGrounded = true;
         }
 
-        /// <summary>Freeze physics while riding the elevator (we are parented to the cabin).</summary>
         public void SetRiding(bool riding)
         {
             controller.enabled = !riding;
             enabled = !riding;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
+        }
+
+        /// <summary>Stand up immediately (respawn, cutscenes).</summary>
+        public void ResetPosture()
+        {
+            IsCrouching = false;
+            crouchBlend = 0f;
+            controller.height = standingHeight;
+            controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
         }
     }
 }

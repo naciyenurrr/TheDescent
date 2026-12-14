@@ -39,6 +39,8 @@ namespace TheDescent.Interaction
 
         /// <summary>Raised when the focused interactable changes (null = nothing).</summary>
         public event Action<IInteractable> FocusChanged;
+        /// <summary>Raised after a successful interaction (animation, sound, statistics).</summary>
+        public event Action<IInteractable> Interacted;
 
         public void Configure(PlayerInputReader reader, Transform cam, Transform eye, LayerMask interactables, LayerMask blockers)
         {
@@ -107,6 +109,7 @@ namespace TheDescent.Interaction
             if (Focused == null || !Focused.CanInteract(this)) return;
             IInteractable target = Focused;
             target.Interact(this);
+            Interacted?.Invoke(target);
             nextScan = 0f; // refresh prompt immediately (text may have changed)
         }
     }

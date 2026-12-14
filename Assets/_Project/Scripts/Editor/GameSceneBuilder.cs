@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TheDescent.AI;
 using TheDescent.Animation;
 using TheDescent.Audio;
 using TheDescent.CameraSystem;
@@ -119,6 +120,7 @@ namespace TheDescent.EditorTools
 
             // ---------------- UI ----------------
             BuildUI(input, interactor);
+            BuildStealthUI(systems, player);
 
             var ending = systems.AddComponent<FlagEndingTrigger>();
             ending.Configure(ContentFactory.ArrivedF6, "BÖLÜM I — SON",
@@ -195,6 +197,7 @@ namespace TheDescent.EditorTools
                 ["M_Suit_Player"] = Mat("M_Suit_Player", Palette.PlayerSuit, 0f, 0.15f),
                 ["M_Suit_Registrar"] = Mat("M_Suit_Registrar", Palette.RegistrarSuit, 0.1f, 0.35f),
                 ["M_Plant"] = Mat("M_Plant", Palette.Moss, 0f, 0.2f),
+                ["M_Suit_Guard"] = Mat("M_Suit_Guard", new Color(0.13f, 0.15f, 0.18f), 0.1f, 0.3f),
             };
 
             // Point every FBX's Blender material slots at these URP materials.
@@ -589,6 +592,17 @@ namespace TheDescent.EditorTools
                 Light l = PointLight("GrowLight_" + i, lights, new Vector3(-5f + i * 5f, 4f, -10.5f), new Color(0.7f, 0.4f, 0.9f), 14f, 8f, i == 1);
                 l.gameObject.AddComponent<FlickeringLight>().Configure(0.12f, 3f, 0.04f);
             }
+
+            // Test patrol for the guard AI (Floor 6 is rebuilt per the design document in the next phase).
+            GuardConfig standard = GuardAsset("Guard_Standart", c =>
+            {
+                c.displayName = "Gardiyan";
+                c.viewDistance = 12f; c.viewAngle = 95f; c.secondsToDetect = 1.2f;
+                c.hearing = 1f; c.patrolSpeed = 1.3f; c.chaseSpeed = 4.2f;
+            });
+            Guard("Guard_F6", f, new Vector3(-6.5f, 0, -5f), 90f, standard,
+                new[] { new Vector3(-6.5f, 0, -5f), new Vector3(6.5f, 0, -5f), new Vector3(6.5f, 0, -13.2f), new Vector3(-6.5f, 0, -13.2f) },
+                M["M_Suit_Guard"]);
         }
 
         // =====================================================================================
@@ -668,7 +682,10 @@ namespace TheDescent.EditorTools
 
             AudioSource steps = player.AddComponent<AudioSource>();
             steps.spatialBlend = 0.5f; steps.playOnAwake = false;
-            player.AddComponent<FootstepAudio>().Configure(Steps(), 0.45f);
+            var footsteps = player.AddComponent<FootstepAudio>();
+            footsteps.Configure(Steps(), 0.45f);
+            player.AddComponent<PlayerNoise>().Configure(controller, footsteps);
+            player.AddComponent<PlayerPresentation>().Configure(controller, interactor, model.GetComponent<ProceduralHumanoidAnimator>());
             return (player, input, interactor, target);
         }
 
@@ -856,7 +873,7 @@ namespace TheDescent.EditorTools
             var hudCtl = hud.gameObject.AddComponent<HUDController>();
             hudCtl.Configure(Group(hud.gameObject), floorLabel, objective, prompt, Group(promptBg.gameObject), note,
                 Group(note.gameObject), title, Group(title.gameObject), interactor);
-            Text("Controls", hud, "<color=#E0A33A>WASD</color> yürü   <color=#E0A33A>Shift</color> koş   <color=#E0A33A>E</color> etkileşim   <color=#E0A33A>Tab</color> defter   <color=#E0A33A>H</color> ipucu   <color=#E0A33A>Esc</color> duraklat",
+            Text("Controls", hud, "<color=#E0A33A>WASD</color> yürü   <color=#E0A33A>Shift</color> koş   <color=#E0A33A>C</color> eğil   <color=#E0A33A>E</color> etkileşim   <color=#E0A33A>Tab</color> defter   <color=#E0A33A>H</color> ipucu   <color=#E0A33A>Esc</color> duraklat",
                 18, TextAlignmentOptions.BottomRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-1100, 24), new Vector2(-40, 60), muted);
 
             // ---- Dialogue ----
@@ -918,6 +935,99 @@ namespace TheDescent.EditorTools
             Button oRestart = Button("Restart", overlay.transform, "Yeniden başla", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-460, -300), new Vector2(-20, -230));
             Button oQuit = Button("Quit", overlay.transform, "Oyundan çık", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(20, -300), new Vector2(460, -230));
             overlay.gameObject.AddComponent<ScreenOverlayUI>().Configure(Group(overlay.gameObject), oTitle, oBody, oRestart, oQuit);
+        }
+
+        /// <summary>Detection meter (top centre) and the capture fade. Drawn above the HUD, below menus.</summary>
+        private static void BuildStealthUI(GameObject systems, GameObject player)
+        {
+            Transform ui = Object.FindFirstObjectByType<Canvas>().transform;
+            Transform hud = ui.Find("HUD");
+            Color text = new Color(0.88f, 0.87f, 0.84f);
+
+            RectTransform threat = Rect("Threat", hud, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-180, -120), new Vector2(180, -40));
+            TMP_Text state = Text("State", threat, "", 22, TextAlignmentOptions.Bottom, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -34), Vector2.zero, text);
+            state.characterSpacing = 6;
+            Panel("Track", threat, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -8), new Vector2(0, -2), new Color(0, 0, 0, 0.55f));
+            Image fill = Panel("Fill", threat, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -8), new Vector2(0, -2), Palette.Amber);
+            fill.sprite = WhiteSprite();
+            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillAmount = 0f;
+            TMP_Text posture = Text("Posture", threat, "", 18, TextAlignmentOptions.Top, new Vector2(0, 0), new Vector2(1, 0), new Vector2(-100, -20), new Vector2(100, 14), new Color(0.6f, 0.62f, 0.66f));
+            var threatGroup = Group(threat.gameObject);
+            threatGroup.alpha = 0f;
+            threat.gameObject.AddComponent<ThreatHUD>().Configure(threatGroup, fill, state, posture);
+
+            // Capture fade sits just above the HUD (sibling right after it), under dialogue and menus.
+            Image fadeImg = Panel("CaptureFade", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 1));
+            fadeImg.transform.SetSiblingIndex(hud.GetSiblingIndex() + 1);
+            TMP_Text fadeLabel = Text("Line", fadeImg.transform, "", 34, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-800, -80), new Vector2(800, 80), text);
+            fadeLabel.fontStyle = FontStyles.Italic;
+            systems.AddComponent<CaptureManager>().Configure(Group(fadeImg.gameObject), fadeLabel,
+                player.GetComponentInChildren<ProceduralHumanoidAnimator>());
+        }
+
+        private static Sprite whiteSprite;
+        /// <summary>Filled images need a sprite; Unity's built-in UI sprite is enough.</summary>
+        private static Sprite WhiteSprite()
+        {
+            if (whiteSprite == null) whiteSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            return whiteSprite;
+        }
+
+        // =====================================================================================
+        //  GUARDS
+        // =====================================================================================
+        private const string GuardFolder = "Assets/_Project/Data/Guards";
+
+        /// <summary>Create or update a guard tuning asset (kept on disk so designers can tweak it).</summary>
+        public static GuardConfig GuardAsset(string file, System.Action<GuardConfig> setup)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Data")) AssetDatabase.CreateFolder("Assets/_Project", "Data");
+            if (!AssetDatabase.IsValidFolder(GuardFolder)) AssetDatabase.CreateFolder("Assets/_Project/Data", "Guards");
+            string path = $"{GuardFolder}/{file}.asset";
+            var cfg = AssetDatabase.LoadAssetAtPath<GuardConfig>(path);
+            if (cfg == null)
+            {
+                cfg = ScriptableObject.CreateInstance<GuardConfig>();
+                setup(cfg);
+                AssetDatabase.CreateAsset(cfg, path);
+            }
+            else
+            {
+                setup(cfg);
+                EditorUtility.SetDirty(cfg);
+            }
+            return cfg;
+        }
+
+        /// <summary>A guard: humanoid body in a dark uniform, NavMeshAgent, torch, voice, patrol route.</summary>
+        private static GuardAI Guard(string name, Transform parent, Vector3 pos, float yaw, GuardConfig cfg, Vector3[] route, Material uniform)
+        {
+            GameObject g = Character(name, parent, pos, yaw, uniform, 1.06f, -2f);
+            var capsule = g.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0, 0.95f, 0); capsule.height = 1.9f; capsule.radius = 0.3f;
+            var agent = g.AddComponent<NavMeshAgent>();
+            agent.radius = 0.35f; agent.height = 1.9f; agent.speed = cfg.patrolSpeed; agent.angularSpeed = 360f; agent.acceleration = 10f;
+            agent.stoppingDistance = 0.4f; agent.autoBraking = true;
+            agent.enabled = false; // enabled in GuardAI.Start, after the NavMesh is registered
+
+            AudioSource steps = g.AddComponent<AudioSource>();
+            steps.spatialBlend = 1f; steps.minDistance = 2f; steps.maxDistance = 20f; steps.playOnAwake = false;
+            g.AddComponent<FootstepAudio>().Configure(Steps(), 0.55f);
+
+            Light torch = null;
+            if (cfg.torch)
+            {
+                torch = SpotLight("Torch", g.transform, new Vector3(0.15f, 1.45f, 0.25f), new Vector3(12f, 0, 0), cfg.torchColor, 18f, cfg.viewDistance, cfg.viewAngle, false);
+                torch.shadows = LightShadows.None;
+            }
+
+            var routeRoot = Group(name + "_Route", parent).transform;
+            var points = new Transform[route.Length];
+            for (int i = 0; i < route.Length; i++) points[i] = Group("P" + i, routeRoot, route[i]).transform;
+
+            var ai = g.AddComponent<GuardAI>();
+            ai.Configure(cfg, points, 1 << LayerEnvironment, torch, steps, A["SFX_Voice_2"], A["SFX_Voice_3"]);
+            return ai;
         }
 
         // =====================================================================================
