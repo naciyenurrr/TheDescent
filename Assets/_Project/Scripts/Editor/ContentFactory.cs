@@ -51,7 +51,7 @@ namespace TheDescent.EditorTools
 
             // ---------------- Floors ----------------
             c.floor7 = Floor("Floor_07_Registry", 7, "Kayıt Katı", "Burada herkes bir numaradır.", F7Registered,
-                new Color(0.07f, 0.08f, 0.1f), 0.03f, new Color(0.13f, 0.14f, 0.17f),
+                new Color(0.07f, 0.08f, 0.1f), 0.025f, new Color(0.26f, 0.27f, 0.32f),
                 ("Hücreni incele: masadaki kâğıdı oku.", F7ReadForm),
                 ("Diğer mahkûmlardan bilgi topla.", F7MaraWarned),
                 ("Kayıt Memuru'na kendini kaydettir.", F7Registered),

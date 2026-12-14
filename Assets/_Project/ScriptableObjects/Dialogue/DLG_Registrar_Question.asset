@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Registrar_Question
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "S\u0131radaki. (Kalemi k\xE2\u011F\u0131da de\u011Fmeden bekliyor.) A\u015Fa\u011F\u0131
+      inmek isteyen kaydolur. Kay\u0131ts\u0131z olan bu katta kal\u0131r."
+    choices: []
+    nextNodeId: q
+    onEnter: []
+  - id: q
+    speaker: 
+    text: "S\xF6yle bana. Sen kimsin?"
+    choices:
+    - text: "Benim ad\u0131m Ada."
+      nextNodeId: wrong_name
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 3
+        value: F7_WRONG_ANSWER
+        clue: {fileID: 0}
+    - text: Ben Denek 17'yim.
+      nextNodeId: wrong_17
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 3
+        value: F7_WRONG_ANSWER
+        clue: {fileID: 0}
+    - text: Ben Denek 41'im.
+      nextNodeId: right
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues:
+        - {fileID: 11400000, guid: 0ef006cc6427c4e4fad464c77bfec358, type: 2}
+      hideIfUnavailable: 0
+      actions: []
+    - text: "Hat\u0131rlam\u0131yorum."
+      nextNodeId: dontknow
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: wrong_name
+    speaker: 
+    text: "\u0130sim. (Kalem ucu k\u0131r\u0131l\u0131yor.) Bu binaya isimler girmez.
+      RET."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: wrong_17
+    speaker: 
+    text: "Denek 17 kay\u0131tl\u0131 ve hayatta. Sen o de\u011Filsin. RET."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: dontknow
+    speaker: 
+    text: "Hat\u0131rlamak gerekmez. Bilmek gerekir. Git, \xF6\u011Fren, sonra gel."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: right
+    speaker: 
+    text: "K\u0131rk bir. (Uzun bir sessizlik. Kalem nihayet k\xE2\u011F\u0131da
+      de\u011Fiyor.) Kay\u0131t... yenilendi."
+    choices: []
+    nextNodeId: right2
+    onEnter: []
+  - id: right2
+    speaker: 
+    text: "Asans\xF6r seni ta\u015F\u0131yacak, 41. A\u015Fa\u011F\u0131da seni hat\u0131rlayan
+      biri var."
+    choices: []
+    nextNodeId: 
+    onEnter:
+    - type: 0
+      value: F7_REGISTERED
+      clue: {fileID: 0}

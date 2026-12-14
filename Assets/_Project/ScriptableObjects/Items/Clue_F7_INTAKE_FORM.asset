@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F7_INTAKE_FORM
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F7_INTAKE_FORM
+  floor: 7
+  title: Kabul Formu
+  description: "TES\u0130S KABUL FORMU\nDenek No: 41\n\u0130sim: \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588
+    (silinmi\u015F)\nDurum: YEN\u0130DEN KAYIT\nFoto\u011Fraf: yok\n\nKenara el yaz\u0131s\u0131yla:
+    \"Bu sefer kendini hat\u0131rla.\""

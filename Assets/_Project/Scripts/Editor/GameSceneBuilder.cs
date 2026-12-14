@@ -56,6 +56,9 @@ namespace TheDescent.EditorTools
         public static void Build()
         {
             EnsureLayers("Environment", "Interactable", "Player", "NPC");
+            if (!AssetDatabase.IsValidFolder("Assets/_Project/Scenes/Game"))
+                AssetDatabase.CreateFolder("Assets/_Project/Scenes", "Game");
+            ConfigureRenderer();
             CreateMaterials();
             LoadAudio();
             ContentFactory.Content content = ContentFactory.CreateAll();
@@ -134,6 +137,20 @@ namespace TheDescent.EditorTools
             AddSceneToBuild(ScenePath);
             AssetDatabase.SaveAssets();
             Debug.Log("[TheDescent] Game scene built: " + ScenePath);
+        }
+
+        /// <summary>
+        /// Forward+ removes URP's "4 lights per object" limit: big floor slabs are lit by every
+        /// nearby lamp instead of only the four closest ones.
+        /// </summary>
+        private static void ConfigureRenderer()
+        {
+            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+            if (data != null && data.renderingMode != RenderingMode.ForwardPlus)
+            {
+                data.renderingMode = RenderingMode.ForwardPlus;
+                EditorUtility.SetDirty(data);
+            }
         }
 
         // =====================================================================================
@@ -222,7 +239,7 @@ namespace TheDescent.EditorTools
                 label.transform.SetParent(seg, false);
                 label.transform.position = new Vector3(0, fy + DoorHeight + 0.55f, -outer - 0.02f);
                 var tmp = label.AddComponent<TextMeshPro>();
-                tmp.font = Font; tmp.text = f.ToString(); tmp.fontSize = 9; tmp.alignment = TextAlignmentOptions.Center;
+                tmp.font = UIFont; tmp.text = f.ToString(); tmp.fontSize = 9; tmp.alignment = TextAlignmentOptions.Center;
                 tmp.color = Palette.Amber; tmp.rectTransform.sizeDelta = new Vector2(2, 1.2f);
             }
 
@@ -236,7 +253,7 @@ namespace TheDescent.EditorTools
 
             // Dim work lights down the shaft so the descent reads visually.
             for (int f = 7; f >= 1; f--)
-                PointLight($"ShaftLight_F{f}", shaft, new Vector3(2.6f, FloorY(f) - 5f, 2.6f), Palette.Amber, 1.6f, 9f);
+                PointLight($"ShaftLight_F{f}", shaft, new Vector3(2.6f, FloorY(f) - 5f, 2.6f), Palette.Amber, 12f, 10f);
         }
 
         // =====================================================================================
@@ -248,7 +265,7 @@ namespace TheDescent.EditorTools
             ElevatorController controller = root.AddComponent<ElevatorController>();
 
             GameObject cabin = Group("Cabin", root.transform, new Vector3(0, FloorY(7), 0));
-            Model("SM_ElevatorCabin", cabin.transform, Vector3.zero, 0f, false);
+            Model("SM_ElevatorCabin", cabin.transform, Vector3.zero, 180f, false); // model front faces +Z; opening must face the landing (-Z)
             Material inv = null; // colliders only
             _ = inv;
             // Colliders: floor, back, sides, roof. The front (-Z) stays open.
@@ -267,13 +284,13 @@ namespace TheDescent.EditorTools
             trig.AddComponent<ElevatorCabinTrigger>().Configure(controller);
 
             // Control panel inside, right-hand wall near the door
-            GameObject panel = Model("SM_ElevatorControlPanel", cabin.transform, new Vector3(1.95f, 1.3f, -1.2f), 0f, false, LayerInteractable);
+            GameObject panel = Model("SM_ElevatorControlPanel", cabin.transform, new Vector3(1.95f, 1.3f, -1.2f), 180f, false, LayerInteractable);
             panel.name = "CabinPanel";
             var pc = panel.AddComponent<BoxCollider>(); pc.isTrigger = true; pc.size = new Vector3(0.4f, 0.8f, 0.6f);
             panel.AddComponent<ElevatorCabinPanel>();
 
             // Cabin light travels with the cabin
-            PointLight("CabinLight", cabin.transform, new Vector3(0, 3.0f, 0), Palette.ColdLight, 1.8f, 6f);
+            PointLight("CabinLight", cabin.transform, new Vector3(0, 3.0f, 0), Palette.ColdLight, 8f, 7f);
 
             AudioSource cabinAudio = cabin.AddComponent<AudioSource>();
             cabinAudio.spatialBlend = 1f; cabinAudio.playOnAwake = false; cabinAudio.minDistance = 3f; cabinAudio.maxDistance = 30f;
@@ -302,8 +319,8 @@ namespace TheDescent.EditorTools
         {
             float z = -(ShaftHalf + WallT) - 0.06f;
             GameObject group = Group($"LandingDoors_F{floor}", parent, new Vector3(0, FloorY(floor), z));
-            GameObject left = Model("SM_ElevatorDoor", group.transform, new Vector3(-0.7f, 0, 0), 0f, true);
-            GameObject right = Model("SM_ElevatorDoor", group.transform, new Vector3(0.7f, 0, 0), 0f, true);
+            GameObject left = Model("SM_ElevatorDoor", group.transform, new Vector3(-0.7f, 0, 0), 180f, true);
+            GameObject right = Model("SM_ElevatorDoor", group.transform, new Vector3(0.7f, 0, 0), 180f, true);
             left.name = "Left"; right.name = "Right";
             AudioSource src = group.AddComponent<AudioSource>();
             src.spatialBlend = 1f; src.playOnAwake = false; src.minDistance = 2f; src.maxDistance = 25f;
@@ -311,13 +328,13 @@ namespace TheDescent.EditorTools
             doors.Configure(left.transform, right.transform, src, A["SFX_DoorSlide"]);
 
             // Call panel to the right of the doors, on the shaft wall
-            GameObject call = Model("SM_ElevatorCallPanel", parent, new Vector3(2.15f, FloorY(floor) + 1.4f, z + 0.02f), 0f, false, LayerInteractable);
+            GameObject call = Model("SM_ElevatorCallPanel", parent, new Vector3(2.15f, FloorY(floor) + 1.4f, z + 0.02f), 180f, false, LayerInteractable);
             call.name = $"CallPanel_F{floor}";
             var cc = call.AddComponent<BoxCollider>(); cc.isTrigger = true; cc.size = new Vector3(0.5f, 0.7f, 0.4f);
             Renderer lamp = null;
             foreach (Renderer r in call.GetComponentsInChildren<Renderer>()) lamp = r;
             call.AddComponent<ElevatorCallPanel>().Configure(floor, lamp);
-            PointLight("CallPanelGlow", call.transform, new Vector3(0, 0.3f, -0.4f), Palette.Amber, 0.6f, 2.5f);
+            PointLight("CallPanelGlow", call.transform, new Vector3(0, 0.3f, -0.4f), Palette.Amber, 1.5f, 2.5f);
             return doors;
         }
 
@@ -378,7 +395,7 @@ namespace TheDescent.EditorTools
             Model("SM_Crate", props, new Vector3(14.6f, 0, 5.9f), -20f);
             Model("SM_Crate", props, new Vector3(13.9f, 1f, 7.2f), 35f);
             Model("SM_Crate", props, new Vector3(-13.5f, 0, 8.3f), 5f);
-            for (int i = 0; i < 5; i++) Model("SM_Cabinet", props, new Vector3(-8f + i * 0.55f, 0, 9.4f), 0f);
+            for (int i = 0; i < 5; i++) Model("SM_Cabinet", props, new Vector3(-8f + i * 0.55f, 0, 9.4f), 180f);
             // Pipes along the north wall and ceiling
             for (int i = 0; i < 16; i++)
             {
@@ -425,7 +442,7 @@ namespace TheDescent.EditorTools
             var regTalk = registrar.AddComponent<NPCDialogue>();
             regTalk.Configure("Kayıt Memuru", registrar.transform.Find("TalkPoint"));
             regTalk.Conversations.AddRange(content.registrar);
-            SpotLight("RegistrarKey", f, new Vector3(0, 4.6f, -8.6f), new Vector3(55, 0, 0), Palette.Amber, 6f, 9f, 50f);
+            SpotLight("RegistrarKey", f, new Vector3(0, 4.6f, -8.6f), new Vector3(55, 0, 0), Palette.Amber, 30f, 12f, 50f);
 
             // ---------------- guardian challenge consequences ----------------
             var challenge = Group("GuardianChallenge", f).AddComponent<GuardianChallenge>();
@@ -446,13 +463,14 @@ namespace TheDescent.EditorTools
             foreach (Vector3 p in lampSpots)
             {
                 Model("SM_CeilingLamp", lights, new Vector3(p.x, HallHeight - 0.6f, p.z), 0f, false);
-                Light l = PointLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.9f, p.z), Palette.ColdLight, 2.2f, 10f, index % 3 == 0);
+                // Downward spots: hard pools of cold light with darkness between them (the art bible).
+                Light l = SpotLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.8f, p.z), new Vector3(90, 0, 0), Palette.ColdLight, 45f, 16f, 120f, index % 3 == 0);
                 var flicker = l.gameObject.AddComponent<FlickeringLight>();
                 flicker.Configure(index == 4 ? 0.5f : 0.08f, 6f, index == 4 ? 0.6f : 0.03f);
                 UnityEventTools.AddVoidPersistentListener(challenge.OnWrongAnswer, flicker.TriggerAlarmDefault);
                 index++;
             }
-            PointLight("LandingGlow", lights, new Vector3(0, 3.8f, -4.5f), Palette.Amber, 1.6f, 6f);
+            PointLight("LandingGlow", lights, new Vector3(0, 3.8f, -4.5f), Palette.Amber, 10f, 9f);
         }
 
         private static void BuildCells(Transform f, Transform geo, ContentFactory.Content content)
@@ -478,8 +496,8 @@ namespace TheDescent.EditorTools
                 int number = numbers[i];
                 bool isPlayerCell = number == 41;
                 // Cell door hinged at the doorway edge; only the player's door stands open.
-                float yaw = isPlayerCell ? 100f : 0f;
-                GameObject door = Model("SM_CellDoor", cells, new Vector3(front + 0.1f, 0, zc - 0.6f), -90f + yaw, true);
+                float yaw = isPlayerCell ? 190f : 90f; // door extends along local -X from its hinge
+                GameObject door = Model("SM_CellDoor", cells, new Vector3(front + 0.1f, 0, zc - 0.6f), yaw, true);
                 door.name = $"CellDoor_{number}";
 
                 // Number plate above the doorway
@@ -488,11 +506,11 @@ namespace TheDescent.EditorTools
                 plate.transform.position = new Vector3(front + 0.22f, 2.75f, zc);
                 plate.transform.rotation = Quaternion.Euler(0, 90f, 0);
                 var tmp = plate.AddComponent<TextMeshPro>();
-                tmp.font = Font; tmp.text = number.ToString(); tmp.fontSize = 4.5f; tmp.alignment = TextAlignmentOptions.Center;
+                tmp.font = UIFont; tmp.text = number.ToString(); tmp.fontSize = 4.5f; tmp.alignment = TextAlignmentOptions.Center;
                 tmp.color = isPlayerCell ? Palette.Amber : Palette.Canvas * 0.7f; tmp.rectTransform.sizeDelta = new Vector2(1.2f, 0.6f);
 
                 Model("SM_Bed", cells, new Vector3(-15.45f, 0, zc + 0.4f), 0f);
-                Light cellLight = PointLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), Palette.ColdLight, isPlayerCell ? 1.3f : 0.5f, 5f, isPlayerCell);
+                Light cellLight = PointLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), Palette.ColdLight, isPlayerCell ? 9f : 3f, 6f, isPlayerCell);
                 cellLight.gameObject.AddComponent<FlickeringLight>().Configure(0.1f, 4f, isPlayerCell ? 0.02f : 0.1f);
             }
 
@@ -549,14 +567,14 @@ namespace TheDescent.EditorTools
             sign.transform.SetParent(f, false);
             sign.transform.localPosition = new Vector3(0, 3.6f, -13.9f);
             var tmp = sign.AddComponent<TextMeshPro>();
-            tmp.font = Font; tmp.text = "KAT 6 — SERA"; tmp.fontSize = 6; tmp.alignment = TextAlignmentOptions.Center;
+            tmp.font = UIFont; tmp.text = "KAT 6 — SERA"; tmp.fontSize = 6; tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = Palette.Moss * 1.6f; tmp.rectTransform.sizeDelta = new Vector2(10, 2);
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
 
             Transform lights = Group("Lights", f).transform;
             for (int i = 0; i < 3; i++)
             {
-                Light l = PointLight("GrowLight_" + i, lights, new Vector3(-5f + i * 5f, 4f, -10.5f), new Color(0.7f, 0.4f, 0.9f), 2.2f, 7f, i == 1);
+                Light l = PointLight("GrowLight_" + i, lights, new Vector3(-5f + i * 5f, 4f, -10.5f), new Color(0.7f, 0.4f, 0.9f), 14f, 8f, i == 1);
                 l.gameObject.AddComponent<FlickeringLight>().Configure(0.12f, 3f, 0.04f);
             }
         }
@@ -573,6 +591,7 @@ namespace TheDescent.EditorTools
             model.name = "Model";
             model.transform.localScale = Vector3.one * scale;
             ReplaceMaterial(model, "M_Suit", suit);
+            NormalizeRig(model);
             var anim = model.AddComponent<ProceduralHumanoidAnimator>();
             anim.Slouch = slouch;
             Group("TalkPoint", root.transform, new Vector3(0, 1.5f * scale, 0));
@@ -626,6 +645,7 @@ namespace TheDescent.EditorTools
             GameObject model = Model("Assets/_Project/Art/Characters/CH_Humanoid.fbx", player.transform, Vector3.zero, 0f, false, LayerPlayer);
             model.name = "Model";
             ReplaceMaterial(model, "M_Suit", M["M_Suit_Player"]);
+            NormalizeRig(model);
             model.AddComponent<ProceduralHumanoidAnimator>();
 
             Transform target = Group("CameraTarget", player.transform, new Vector3(0, 1.55f, 0)).transform;
@@ -701,7 +721,7 @@ namespace TheDescent.EditorTools
             var bloom = profile.Add<Bloom>(true); bloom.intensity.Override(0.9f); bloom.threshold.Override(0.95f); bloom.scatter.Override(0.65f);
             var vignette = profile.Add<Vignette>(true); vignette.intensity.Override(0.38f); vignette.smoothness.Override(0.45f);
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.35f); color.contrast.Override(18f); color.saturation.Override(-28f);
+            color.postExposure.Override(0.6f); color.contrast.Override(18f); color.saturation.Override(-28f);
             color.colorFilter.Override(new Color(0.93f, 0.97f, 1.0f));
             var grain = profile.Add<FilmGrain>(true); grain.intensity.Override(0.28f); grain.response.Override(0.8f);
             var lift = profile.Add<LiftGammaGain>(true); lift.lift.Override(new Vector4(0.96f, 0.98f, 1.04f, -0.02f));

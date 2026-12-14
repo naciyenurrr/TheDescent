@@ -177,7 +177,7 @@ namespace TheDescent.EditorTools
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = mat;
             go.layer = LayerEnvironment;
-            if (isStatic) GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.NavigationStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+            if (isStatic) GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic |StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
             return go;
         }
 
@@ -201,6 +201,45 @@ namespace TheDescent.EditorTools
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l;
             if (addCollider) AddBoundsCollider(go);
             return go;
+        }
+
+        /// <summary>
+        /// The Blender character arrives with 90° rotations baked into some joints (an FBX axis
+        /// conversion artefact). Procedural animation needs every joint to rest at identity rotation,
+        /// so this rebuilds the hierarchy: each joint becomes a clean, unrotated transform at the same
+        /// world position, and the visible mesh hangs under it keeping its exact original pose.
+        /// </summary>
+        private static readonly Dictionary<string, string> JointParents = new Dictionary<string, string>
+        {
+            ["Spine"] = "Hips", ["Neck"] = "Spine", ["Head"] = "Neck",
+            ["UpperArm_L"] = "Spine", ["Forearm_L"] = "UpperArm_L",
+            ["UpperArm_R"] = "Spine", ["Forearm_R"] = "UpperArm_R",
+            ["Thigh_L"] = "Hips", ["Shin_L"] = "Thigh_L",
+            ["Thigh_R"] = "Hips", ["Shin_R"] = "Thigh_R",
+        };
+
+        /// <summary>
+        /// The character FBX contains flat, unparented body parts whose origins sit on the joints
+        /// (exporting a parented hierarchy from Blender produced broken transforms).
+        /// This rebuilds the joint hierarchy (Hips > Spine > UpperArm > Forearm ...) in Unity,
+        /// keeping every part's world pose, so each joint rests at identity rotation.
+        /// </summary>
+        public static void NormalizeRig(GameObject model)
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(model))
+                PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+
+            var byName = new Dictionary<string, Transform>();
+            foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == model.transform) continue;
+                string baseName = t.name.Split('.')[0];  // "Hips.001" -> "Hips"
+                t.name = baseName;
+                byName[baseName] = t;
+            }
+            foreach (var kv in JointParents)
+                if (byName.TryGetValue(kv.Key, out Transform child) && byName.TryGetValue(kv.Value, out Transform parent))
+                    child.SetParent(parent, true);
         }
 
         /// <summary>One BoxCollider that wraps all renderers (simple and cheap for props).</summary>
@@ -244,7 +283,7 @@ namespace TheDescent.EditorTools
         }
 
         // ------------------------------------------------------------------ UI
-        public static TMP_FontAsset Font => TMP_Settings.defaultFontAsset;
+        public static TMP_FontAsset UIFont => TMP_Settings.defaultFontAsset;
 
         public static RectTransform Rect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
         {
@@ -269,7 +308,7 @@ namespace TheDescent.EditorTools
         {
             RectTransform rt = Rect(name, parent, anchorMin, anchorMax, offsetMin, offsetMax);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = Font;
+            t.font = UIFont;
             t.text = text;
             t.fontSize = size;
             t.alignment = align;
