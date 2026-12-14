@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using TheDescent.Core;
 using TheDescent.Player;
@@ -99,6 +99,7 @@ namespace TheDescent.UI
         private IEnumerator OpenIntroNextFrame()
         {
             yield return null; // let every manager finish Start first
+            if (PerformanceMonitor.BenchmarkMode) yield break; // measuring: no intro card
             introOpen = true;
             introOpenedAt = Time.unscaledTime;
             SetGroup(introGroup, true);

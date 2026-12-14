@@ -15,11 +15,12 @@ namespace TheDescent.UI
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private Button settingsButton;
         [SerializeField] private PlayerInputReader input;
 
-        public void Configure(CanvasGroup group, Button resume, Button restart, Button quit, PlayerInputReader reader)
+        public void Configure(CanvasGroup group, Button resume, Button restart, Button quit, Button settings, PlayerInputReader reader)
         {
-            panel = group; resumeButton = resume; restartButton = restart; quitButton = quit; input = reader;
+            panel = group; resumeButton = resume; restartButton = restart; quitButton = quit; settingsButton = settings; input = reader;
         }
 
         private void Start()
@@ -28,6 +29,7 @@ namespace TheDescent.UI
             resumeButton.onClick.AddListener(Resume);
             restartButton.onClick.AddListener(Restart);
             quitButton.onClick.AddListener(Quit);
+            if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
             SetVisible(false);
         }
 
@@ -36,6 +38,7 @@ namespace TheDescent.UI
         private void Toggle()
         {
             GameStateManager gsm = GameStateManager.Instance;
+            if (SettingsMenu.Instance != null && SettingsMenu.Instance.IsOpen) { SettingsMenu.Instance.Close(); return; }
             if (gsm.State == GameState.Paused) Resume();
             else if (gsm.State == GameState.Playing || gsm.State == GameState.Dialogue)
             {
@@ -64,6 +67,13 @@ namespace TheDescent.UI
 #else
             Application.Quit();
 #endif
+        }
+
+        private void OpenSettings()
+        {
+            if (SettingsMenu.Instance == null) return;
+            SetVisible(false);
+            SettingsMenu.Instance.Open(() => SetVisible(true));
         }
 
         private void SetVisible(bool visible)

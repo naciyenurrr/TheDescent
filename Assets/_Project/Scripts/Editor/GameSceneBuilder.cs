@@ -59,6 +59,8 @@ namespace TheDescent.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/_Project/Scenes/Game"))
                 AssetDatabase.CreateFolder("Assets/_Project/Scenes", "Game");
             ConfigureRenderer();
+            GraphicsSetup.Setup();
+            SceneOptimizer.PrepareModelImports();
             CreateMaterials();
             LoadAudio();
             ContentFactory.Content content = ContentFactory.CreateAll();
@@ -111,6 +113,10 @@ namespace TheDescent.EditorTools
             // ---------------- post-processing ----------------
             BuildVolume();
 
+            // ---------------- performance & graphics options ----------------
+            systems.AddComponent<LightBudget>().Configure(cam.transform);
+            systems.AddComponent<GraphicsSettingsManager>().Configure(Object.FindFirstObjectByType<Volume>(), cam);
+
             // ---------------- UI ----------------
             BuildUI(input, interactor);
 
@@ -132,7 +138,12 @@ namespace TheDescent.EditorTools
             RenderSettings.fogColor = content.floor7.fogColor;
             RenderSettings.fogDensity = content.floor7.fogDensity;
 
+            // ---------------- static batching, shadow casters, occlusion ----------------
+            SceneOptimizer.Optimize();
+
             System.IO.Directory.CreateDirectory("Assets/_Project/Scenes/Game");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            SceneOptimizer.BakeOcclusion();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuild(ScenePath);
             AssetDatabase.SaveAssets();
@@ -464,7 +475,7 @@ namespace TheDescent.EditorTools
             {
                 Model("SM_CeilingLamp", lights, new Vector3(p.x, HallHeight - 0.6f, p.z), 0f, false);
                 // Downward spots: hard pools of cold light with darkness between them (the art bible).
-                Light l = SpotLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.8f, p.z), new Vector3(90, 0, 0), Palette.ColdLight, 75f, 18f, 120f, index % 3 == 0);
+                Light l = SpotLight("Lamp_" + index, lights, new Vector3(p.x, HallHeight - 0.8f, p.z), new Vector3(90, 0, 0), Palette.ColdLight, 75f, 18f, 120f, true); // LightBudget lets only the nearest few cast shadows
                 var flicker = l.gameObject.AddComponent<FlickeringLight>();
                 flicker.Configure(index == 4 ? 0.5f : 0.08f, 6f, index == 4 ? 0.6f : 0.03f);
                 UnityEventTools.AddVoidPersistentListener(challenge.OnWrongAnswer, flicker.TriggerAlarmDefault);
@@ -510,7 +521,8 @@ namespace TheDescent.EditorTools
                 tmp.color = isPlayerCell ? Palette.Amber : Palette.Canvas * 0.7f; tmp.rectTransform.sizeDelta = new Vector2(1.2f, 0.6f);
 
                 Model("SM_Bed", cells, new Vector3(-15.45f, 0, zc + 0.4f), 0f);
-                Light cellLight = PointLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), Palette.ColdLight, isPlayerCell ? 14f : 6f, 7f, isPlayerCell);
+                // Downward spot instead of a point light: spot shadows cost 1 shadow map, point shadows cost 6.
+                Light cellLight = SpotLight($"CellLight_{number}", cells, new Vector3(-14f, 2.9f, zc), new Vector3(90, 0, 0), Palette.ColdLight, isPlayerCell ? 22f : 9f, 7f, 150f, isPlayerCell);
                 cellLight.gameObject.AddComponent<FlickeringLight>().Configure(0.1f, 4f, isPlayerCell ? 0.02f : 0.1f);
             }
 
@@ -607,6 +619,7 @@ namespace TheDescent.EditorTools
                 var agent = npc.AddComponent<NavMeshAgent>();
                 agent.radius = 0.35f; agent.height = 1.8f; agent.speed = 1.1f; agent.angularSpeed = 300f; agent.acceleration = 6f;
                 agent.stoppingDistance = 0.3f;
+                agent.enabled = false; // enabled in PrisonerBehaviour.Start, after the NavMesh is registered
                 AudioSource steps = npc.AddComponent<AudioSource>();
                 steps.spatialBlend = 1f; steps.minDistance = 1.5f; steps.maxDistance = 15f; steps.playOnAwake = false;
                 npc.AddComponent<FootstepAudio>().Configure(Steps(), 0.35f);
@@ -679,6 +692,7 @@ namespace TheDescent.EditorTools
             vcam.Follow = followTarget;
             vcam.Lens.FieldOfView = 58f;
             vcam.Lens.NearClipPlane = 0.08f;
+            vcam.Lens.FarClipPlane = 120f; // fog hides everything beyond ~60 m anyway
             var follow = vcamGo.AddComponent<CinemachineThirdPersonFollow>();
             follow.ShoulderOffset = new Vector3(0.45f, 0.15f, 0f);
             follow.VerticalArmLength = 0.1f;
@@ -742,6 +756,32 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         //  UI
         // =====================================================================================
+        private static void BuildSettings(Transform ui, Color text, Color muted)
+        {
+            Image bg = Panel("Settings", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.03f, 0.04f, 0.92f));
+            Image card = Panel("Card", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-640, -440), new Vector2(640, 440), new Color(0.07f, 0.08f, 0.1f, 0.98f));
+            Panel("Accent", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -4), Vector2.zero, Palette.Amber);
+            Text("Title", card.transform, "AYARLAR  <size=55%><color=#8A9099>grafik</color></size>", 44, TextAlignmentOptions.TopLeft,
+                new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -110), new Vector2(-60, -40), Palette.Amber).characterSpacing = 6;
+
+            var views = new List<SettingsMenu.RowView>();
+            for (int i = 0; i < 8; i++)
+            {
+                float top = -140 - i * 74;
+                RectTransform row = Rect($"Row{i}", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, top - 62), new Vector2(-60, top));
+                if (i % 2 == 0) Panel("Stripe", row, Vector2.zero, Vector2.one, new Vector2(-16, 0), new Vector2(16, 0), new Color(1, 1, 1, 0.025f));
+                TMP_Text label = Text("Label", row, "", 28, TextAlignmentOptions.MidlineLeft, Vector2.zero, new Vector2(0.5f, 1), Vector2.zero, Vector2.zero, text);
+                Button prev = Button("Prev", row, "<", new Vector2(0.52f, 0.5f), new Vector2(0.52f, 0.5f), new Vector2(0, -26), new Vector2(56, 26), 28);
+                TMP_Text value = Text("Value", row, "", 28, TextAlignmentOptions.Center, new Vector2(0.52f, 0), new Vector2(1, 1), new Vector2(64, 0), new Vector2(-64, 0), Palette.Amber);
+                Button next = Button("Next", row, ">", new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-56, -26), new Vector2(0, 26), 28);
+                views.Add(new SettingsMenu.RowView { label = label, value = value, previous = prev, next = next });
+            }
+            Button apply = Button("Apply", card.transform, "Uygula", new Vector2(1, 0), new Vector2(1, 0), new Vector2(-560, 40), new Vector2(-320, 104));
+            Button back = Button("Back", card.transform, "Geri", new Vector2(1, 0), new Vector2(1, 0), new Vector2(-300, 40), new Vector2(-60, 104));
+            Text("Hint", card.transform, "<color=#E0A33A>Esc</color> geri", 22, TextAlignmentOptions.BottomLeft, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(60, 50), new Vector2(0, 90), muted);
+            bg.gameObject.AddComponent<SettingsMenu>().Configure(Group(bg.gameObject), views, apply, back);
+        }
+
         private static void BuildTutorial(Transform ui, PlayerInputReader input, Transform player, Color text, Color muted)
         {
             // Step tips: bottom-left card with an amber edge.
@@ -858,9 +898,17 @@ namespace TheDescent.EditorTools
             Image pauseBg = Panel("Pause", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.03f, 0.04f, 0.85f));
             Text("Title", pauseBg.transform, "DURAKLATILDI", 64, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-600, 160), new Vector2(600, 280), text).characterSpacing = 10;
             Button resume = Button("Resume", pauseBg.transform, "Devam et", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, 40), new Vector2(220, 110));
-            Button restart = Button("Restart", pauseBg.transform, "Yeniden başla", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -50), new Vector2(220, 20));
-            Button quit = Button("Quit", pauseBg.transform, "Oyundan çık", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -140), new Vector2(220, -70));
-            pauseBg.gameObject.AddComponent<PauseMenu>().Configure(Group(pauseBg.gameObject), resume, restart, quit, input);
+            Button settings = Button("Settings", pauseBg.transform, "Ayarlar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -50), new Vector2(220, 20));
+            Button restart = Button("Restart", pauseBg.transform, "Yeniden başla", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -140), new Vector2(220, -70));
+            Button quit = Button("Quit", pauseBg.transform, "Oyundan çık", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -230), new Vector2(220, -160));
+            pauseBg.gameObject.AddComponent<PauseMenu>().Configure(Group(pauseBg.gameObject), resume, restart, quit, settings, input);
+
+            // ---- Settings ----
+            BuildSettings(ui, text, muted);
+
+            // ---- Performance overlay (F3) ----
+            TMP_Text perf = Text("PerfOverlay", ui, "", 20, TextAlignmentOptions.TopRight, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-900, -110), new Vector2(-30, -20), new Color(0.6f, 0.95f, 0.6f));
+            ui.gameObject.AddComponent<PerformanceMonitor>().Configure(perf);
 
             // ---- Overlay (game over / ending) ----
             Image overlay = Panel("Overlay", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.01f, 0.015f, 0.97f));

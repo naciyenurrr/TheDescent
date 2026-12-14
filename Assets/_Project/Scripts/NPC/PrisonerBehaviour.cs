@@ -43,7 +43,18 @@ namespace TheDescent.NPC
             agent.updateRotation = true;
         }
 
-        private void Start() => EnterIdle();
+        private void Start()
+        {
+            // The agent starts disabled (set by the scene builder): in a build, OnEnable order is not
+            // guaranteed, so an enabled agent can wake before its floor's NavMeshSurface has registered
+            // the NavMesh ("Failed to create agent"). By Start every surface is registered.
+            if (!agent.enabled)
+            {
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) transform.position = hit.position;
+                agent.enabled = true;
+            }
+            EnterIdle();
+        }
 
         private void Update()
         {

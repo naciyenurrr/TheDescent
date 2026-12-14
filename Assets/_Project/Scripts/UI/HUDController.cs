@@ -30,6 +30,8 @@ namespace TheDescent.UI
 
         private static readonly System.Globalization.CultureInfo TurkishCulture = new System.Globalization.CultureInfo("tr-TR");
         private Coroutine notificationRoutine;
+        private string lastPrompt;
+        private float nextPromptRefresh;
         private Coroutine titleRoutine;
 
         public void Configure(CanvasGroup rootGroup, TMP_Text floor, TMP_Text objective, TMP_Text prompt, CanvasGroup promptG,
@@ -84,15 +86,21 @@ namespace TheDescent.UI
                 promptGroup.alpha = 0f;
                 return;
             }
-            promptLabel.text = $"<color=#E0A33A>[E]</color>  {target.Prompt}";
+            lastPrompt = target.Prompt;
+            promptLabel.text = $"<color=#E0A33A>[E]</color>  {lastPrompt}";
             promptGroup.alpha = 1f;
         }
 
         private void LateUpdate()
         {
             // Prompt text can change while focused (e.g. a lock expires), so refresh while visible.
-            if (promptGroup.alpha > 0f && interactor.Focused != null)
-                promptLabel.text = $"<color=#E0A33A>[E]</color>  {interactor.Focused.Prompt}";
+            // Checked 4x per second and only rebuilt when the text really changed (no per-frame garbage).
+            if (promptGroup.alpha <= 0f || interactor.Focused == null || Time.unscaledTime < nextPromptRefresh) return;
+            nextPromptRefresh = Time.unscaledTime + 0.25f;
+            string p = interactor.Focused.Prompt;
+            if (p == lastPrompt) return;
+            lastPrompt = p;
+            promptLabel.text = $"<color=#E0A33A>[E]</color>  {p}";
         }
 
         private void OnObjectiveChanged(string text)
