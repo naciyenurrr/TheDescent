@@ -47,8 +47,8 @@ görülüyor. Pişirilmiş veri oluşuyor ve oyun etkilenmiyor.
 ### Ölçüm sonuçları — Windows build (RTX 4060 Laptop, i7-13700H, 1920×1080, 144 Hz ekran)
 | Ölçüm | Önce | Sonra |
 |---|---|---|
-| Normal oyunda FPS | sınırsız (~230+) | **60 sabit** (p99 16,9 ms, takılma yok) |
-| Süreç işlemci kullanımı | ~287% (≈3 çekirdek) | **~80% (≈0,8 çekirdek, toplam CPU'nun %4'ü)** |
+| Normal oyunda FPS | sınırsız (editörde ~230), ilk build'de 144 (VSync sınırı yok saydı) | **60 sabit** (p99 16,9 ms, takılma yok) |
+| Süreç işlemci kullanımı | ~287% (≈3 çekirdek, ilk build, 144 FPS) | **~80% (≈0,8 çekirdek, toplam CPU'nun %4'ü)** |
 | GPU süresi/kare, Yüksek | ölçülmedi | 0,8 ms (sınırsız modda), 60 FPS'te 2,7 ms |
 | GPU süresi/kare, Düşük / Ultra | – | 0,3–0,4 ms / 0,85 ms |
 | GC ayırma/kare | ~10 KB (editör) | **0 KB** (build) |
