@@ -85,6 +85,18 @@ namespace TheDescent.Elevator
 
         public ElevatorStop GetStop(int floor) => stops.Find(s => s.floorNumber == floor);
 
+        /// <summary>Loading a save: park the cabin at <paramref name="floor"/> with its doors closed.</summary>
+        public void RestoreAt(int floor)
+        {
+            ElevatorStop stop = GetStop(floor);
+            if (stop == null) return;
+            StopAllCoroutines();
+            CurrentFloor = floor;
+            cabin.position = stop.stopPoint.position;
+            State = ElevatorState.Parked;
+            PlayerInside = false;
+        }
+
         private static string LockedMessage(int floor)
         {
             FloorEntry entry = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(floor) : null;

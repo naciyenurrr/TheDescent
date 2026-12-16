@@ -81,6 +81,8 @@ namespace TheDescent.AI
             if (floor.spawnPoint != null) SetCheckpoint(floor.spawnPoint.position, floor.spawnPoint.rotation);
         }
 
+        public void RestoreCount(int count) => captureCount = count;
+
         public void SetCheckpoint(Vector3 position, Quaternion rotation)
         {
             checkpointPosition = position;

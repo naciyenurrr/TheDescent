@@ -66,6 +66,21 @@ namespace TheDescent.Core
         public void ResetCounter(string id) => counters.Remove(id);
 
         /// <summary>Used by the save system to restore progress.</summary>
+        public IReadOnlyDictionary<string, int> Counters => counters;
+
+        /// <summary>Raised once after a save was restored (listeners re-sync with the loaded flags).</summary>
+        public event Action Restored;
+
+        /// <summary>Replace all flags and counters with saved ones, then raise <see cref="Restored"/>.
+        /// FlagChanged is NOT raised per flag: one-shot reactions (alarms, notifications) must not replay.</summary>
+        public void Restore(IEnumerable<string> savedFlags, IEnumerable<KeyValuePair<string, int>> savedCounters)
+        {
+            LoadFlags(savedFlags);
+            counters.Clear();
+            foreach (var kv in savedCounters) counters[kv.Key] = kv.Value;
+            Restored?.Invoke();
+        }
+
         public void LoadFlags(IEnumerable<string> savedFlags)
         {
             flags.Clear();

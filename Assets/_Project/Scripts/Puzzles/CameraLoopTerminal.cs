@@ -89,7 +89,7 @@ namespace TheDescent.Puzzles
             sb.Append($"Döngüdeki kamera: {LoopedCount}/{RequiredCount}\n\n");
             foreach (CameraEntry c in cameras)
             {
-                if (IsLooped(c)) sb.Append($"<color=#6FD49A>{c.id}  ▶ TEKRAR</color>\n");
+                if (IsLooped(c)) sb.Append($"<color=#6FD49A>{c.id}  » TEKRAR</color>\n");
                 else sb.Append($"<color=#C24A3A>{c.id}  ● CANLI</color>\n");
             }
             return sb.ToString();

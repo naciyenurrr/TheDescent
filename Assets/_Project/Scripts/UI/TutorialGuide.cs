@@ -85,7 +85,19 @@ namespace TheDescent.UI
             input.HintPressed += OnHint;
             input.DialogueContinuePressed += OnContinue;
             lastPlayerPos = player.position;
-            StartCoroutine(OpenIntroNextFrame());
+        }
+
+        /// <summary>New game: show the intro card, then the step tips.</summary>
+        public void Begin() => StartCoroutine(OpenIntroNextFrame());
+
+        /// <summary>Continuing a save: the player has seen the tutorial already.</summary>
+        public void Skip()
+        {
+            introOpen = false;
+            tipActive = false;
+            tipIndex = tips.Length;
+            SetGroup(introGroup, false);
+            SetGroup(tipGroup, false);
         }
 
         private void OnDestroy()
@@ -113,6 +125,7 @@ namespace TheDescent.UI
             introOpen = false;
             SetGroup(introGroup, false);
             GameStateManager.Instance.SetState(GameState.Playing);
+            if (SaveManager.Instance != null) SaveManager.Instance.MarkTutorialDone();
             tipIndex = 0;
             ShowTip();
         }

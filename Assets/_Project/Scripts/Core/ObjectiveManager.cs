@@ -22,12 +22,14 @@ namespace TheDescent.Core
         private void OnEnable()
         {
             if (ProgressionManager.Instance != null) ProgressionManager.Instance.FlagChanged += OnFlagChanged;
+            if (ProgressionManager.Instance != null) ProgressionManager.Instance.Restored += Refresh;
             if (FloorManager.Instance != null) FloorManager.Instance.FloorChanged += OnFloorChanged;
         }
 
         private void OnDisable()
         {
             if (ProgressionManager.Instance != null) ProgressionManager.Instance.FlagChanged -= OnFlagChanged;
+            if (ProgressionManager.Instance != null) ProgressionManager.Instance.Restored -= Refresh;
             if (FloorManager.Instance != null) FloorManager.Instance.FloorChanged -= OnFloorChanged;
         }
 

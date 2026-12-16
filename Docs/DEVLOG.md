@@ -178,3 +178,72 @@ FloorData'dan okunuyor.
 - Gözcü aynı insansı modeli kullanıyor ve göğsünde mahkûm yaması duruyor; özel model yok.
 - Kodlar sabit, her oyunda aynı. Teo'nun yalanını yakalamak oyuncuya bırakıldı.
 - İnsan eliyle (klavyeyle) oynanış testi yapılmadı. Yollar ve zorluk insan testinde ayarlanmalı.
+
+## Aşama 5 — Kayıt/yükleme, ana menü, ses ayarları (16.12.2026)
+
+**Kayıt sistemi** (`Core/SaveManager.cs`)
+- Tek kayıt yuvası: `%USERPROFILE%\AppData\LocalLow\TheDescent\The Descent\save_slot1.json`.
+- Otomatik kayıt: bayrak değişince, ipucu bulununca (0,75 s birleştirme), oyundan çıkarken.
+  Asansör hareket ederken, yakalanma sırasında, bölüm sonunda ya da menüdeyken kaydetmez.
+- Yazma güvenliği: önce `.tmp`'ye yazılır, sonra yerine konur; bir önceki kayıt `.bak` olarak saklanır.
+  Ana dosya bozuksa yedekten yüklenir. Daha yeni bir sürüme ait kayıt okunmaz, menüde hata gösterilir.
+- Kaydedilenler: kat, bayraklar, sayaçlar, ipuçları, yakalanma sayısı, eğitimin görülüp görülmediği,
+  oynama süresi, kayıt anındaki hedef.
+- Yükleme: kat ve asansör o kata alınır, oyuncu katın asansör önünde başlar.
+  `ProgressionManager.Restore` bayrakları sessizce yükler (alarm gibi tek seferlik tepkiler tekrar çalmaz).
+  Sonra `Restored` olayıyla kapılar, projektör, hedefler ve bölüm sonu kartı yeni duruma geçer.
+- **Hata düzeltmesi:** sahnedeki ipucu veritabanı boş kaydediliyordu, bu yüzden yüklemede ipuçları
+  kayboluyordu. Sahne kurucu artık diskteki bütün ClueData varlıklarını (12) SerializedObject ile yazıyor.
+
+**Ana menü ve akış** (`UI/MainMenu.cs`)
+- Devam et (kat, tarih, oynama süresi), Yeni oyun (kayıt varsa silme onayı), Ayarlar, Emeği geçenler, Çıkış.
+- Tek sahne olduğu için "ana menüye dön" ve "son kayda dön" sahneyi yeniden yükler. Ne yapılacağı
+  statik `NextBoot` alanında taşınır.
+- Yükleme ekranı; ana menüde HUD gizli.
+- Duraklatma menüsü: Devam et, Ayarlar, Son kayda dön, Kaydet ve ana menü, Oyundan çık.
+- Bölüm sonu kartı: Ana menü / Oyundan çık. Oyun bitti ekranı: Son kayıttan devam / Ana menü.
+- `-benchmark` ve `-perflog` modları menüyü atlar ve kayıt yazmaz.
+
+**Ses ayarları** (`Audio/AudioSettingsManager.cs`, `Audio/SoundTag.cs`)
+- Ana ses, Müzik, Efektler, Ortam: %0–100. Ayarlar ekranında hemen uygulanır, PlayerPrefs'e yazılır.
+- AudioMixer yok: her kaynağın tasarım ses düzeyi bir kez okunur, kategori çarpanıyla çarpılır.
+  Ana ses `AudioListener.volume`'u sürer. Oyunda henüz müzik yok; Müzik ayarı şimdilik etkisiz.
+
+**Diğer düzeltmeler**
+- Kat 6'daki "KAT 6 — GÖZETİM" ve "SESSİZ OL" yazıları ters (ayna) görünüyordu; düzeltildi.
+- Terminal ekranındaki ▶ karakteri yazı tipinde yoktu (kutu görünüyordu); » ile değiştirildi.
+
+**Testler** (`AgentScripts/SaveTest.cs`; editörde, Kat 7'den Kat 6'ya gerçek oynanışla)
+| Senaryo | Sonuç |
+|---|---|
+| İlk açılış: menü, "Kayıtlı oyun yok", Devam et kapalı | GEÇTİ |
+| Yeni oyun → eğitim kartı → oynanış | GEÇTİ |
+| Otomatik kayıt: eğitim, form, Mara, Memur, Kat 6'ya varış, Teo, kodlar, döngü | GEÇTİ (art arda olaylar tek yazmada birleşti) |
+| Kayıt dosyası canlı durumla aynı (14 bayrak, 8 ipucu, hedef) | GEÇTİ |
+| Duraklat → Kaydet ve ana menü → Devam et | GEÇTİ |
+| Play modu tamamen kapatılıp açılınca Devam et: kat, 14 bayrak, 8 ipucu, hedef, açık arşiv kapısı, duran projektör | GEÇTİ |
+| Yüklemeden sonra asansör çağrılıp Kat 5'e iniliyor, bölüm sonu kartı | GEÇTİ |
+| Bölüm sonu kartı → Ana menü; Devam et Kat 5'i gösteriyor | GEÇTİ |
+| Kayıt varken Yeni oyun → onay → kayıt siliniyor | GEÇTİ |
+| Bozuk ana dosya → yedekten yükleniyor | GEÇTİ |
+| Ses: Ana ses %70 → dinleyici 0,70; Ortam %40 → ortam kaynağı yarıya; PlayerPrefs'e yazılıyor | GEÇTİ |
+| Ekran görüntüleri: menü, ayarlar, emeği geçenler, onay, yükleme, duraklatma | kontrol edildi |
+
+**Build (TheDescent_20261216_1936, 104 MB, 0 hata, 0 uyarı)**
+- Gerçek ayarlarla: 60 FPS, p99 16,84 ms, GC 0 KB, GPU 2,38 ms, süreç CPU'su tek çekirdeğin %43'ü.
+- Benchmark (Yüksek, 1920×1080): 498–534 FPS, GPU 0,33 ms, GC 0 KB.
+- Normal açılış (argümansız ve 1920×1080 pencere) 3/3 sorunsuz, Player.log'da hata yok.
+
+**Açık sorun — 1280×720 pencerede çökme**
+- Build `-screen-width 1280 -screen-height 720 -screen-fullscreen 0` ile açılınca D3D "device removed"
+  (887a0005) hatasıyla çöküyor. Daha oyun kodu çalışmadan, ilk doku oluşturulurken oluyor.
+- **Önceki build (20261214_2018) de aynı şekilde çöküyor**, yani bu aşamanın değişikliği değil.
+- Bu çözünürlük kaydedildiyse sonraki argümansız açılış da çöküyor (Unity çözünürlüğü kayıt defterinde tutuyor).
+- Nedeni bulunmadı. Ayarlardan 1280×720 pencere seçen bir oyuncu bunu yaşayabilir.
+
+**Bilinen sınırlar**
+- Kayıt yalnızca otomatik; elle kaydetme ve birden fazla yuva yok.
+- Yükleme her zaman katın asansör önünden başlatır; oyuncunun tam konumu saklanmaz.
+- Bölüm sonunda kayıt alınmaz: Kat 5'e iniş kaydı varış anında alınıyor.
+- Ana menü yalnızca editörde, betikle test edildi. Build'de klavye/fareyle tıklanarak denenmedi.
+- Editör ve build aynı kayıt klasörünü kullanıyor; şu an orada testten kalan bir Kat 6 kaydı var.

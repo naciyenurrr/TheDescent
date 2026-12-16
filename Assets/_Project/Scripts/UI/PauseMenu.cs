@@ -30,6 +30,7 @@ namespace TheDescent.UI
             restartButton.onClick.AddListener(Restart);
             quitButton.onClick.AddListener(Quit);
             if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+            if (mainMenuButton != null) mainMenuButton.onClick.AddListener(MainMenu.ReturnToMenu);
             SetVisible(false);
         }
 
@@ -55,11 +56,11 @@ namespace TheDescent.UI
             GameStateManager.Instance.RestorePreviousState();
         }
 
-        public static void Restart()
-        {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        }
+        /// <summary>Back to the last autosave (a new game if there is none).</summary>
+        public static void Restart() => MainMenu.LoadLastSave();
+
+        [SerializeField] private Button mainMenuButton;
+        public void SetMainMenuButton(Button b) => mainMenuButton = b;
 
         public static void Quit()
         {

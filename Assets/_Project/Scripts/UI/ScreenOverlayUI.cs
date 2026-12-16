@@ -34,14 +34,33 @@ namespace TheDescent.UI
 
         private void Start()
         {
-            restartButton.onClick.AddListener(PauseMenu.Restart);
-            quitButton.onClick.AddListener(PauseMenu.Quit);
+            restartButton.onClick.AddListener(OnPrimary);
+            quitButton.onClick.AddListener(MainMenu.ReturnToMenu);
+        }
+
+        private bool endingShown;
+
+        // Game over: back to the last save. Ending: there is nothing after it yet, so the button returns to the menu.
+        private void OnPrimary()
+        {
+            if (endingShown) MainMenu.ReturnToMenu();
+            else MainMenu.LoadLastSave();
+        }
+
+        private void SetButtons(bool ending)
+        {
+            endingShown = ending;
+            restartButton.GetComponentInChildren<TMP_Text>().text = ending ? "Ana menü" : "Son kayıttan devam";
+            quitButton.GetComponentInChildren<TMP_Text>().text = ending ? "Oyundan çık" : "Ana menü";
+            quitButton.onClick.RemoveAllListeners();
+            quitButton.onClick.AddListener(ending ? PauseMenu.Quit : MainMenu.ReturnToMenu);
         }
 
         public void ShowGameOver(string reason)
         {
             titleLabel.text = "<color=#C2412D>KAYIT SİLİNDİ</color>";
             bodyLabel.text = reason;
+            SetButtons(false);
             StartCoroutine(FadeIn(GameState.GameOver));
         }
 
@@ -49,6 +68,7 @@ namespace TheDescent.UI
         {
             titleLabel.text = title;
             bodyLabel.text = body;
+            SetButtons(true);
             StartCoroutine(FadeIn(GameState.Ending));
         }
 

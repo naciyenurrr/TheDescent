@@ -79,6 +79,9 @@ namespace TheDescent.EditorTools
             systems.AddComponent<DialogueManager>();
             AudioSource ambience = systems.AddComponent<AudioSource>();
             ambience.clip = A["AMB_FacilityDrone"]; ambience.loop = true; ambience.playOnAwake = true; ambience.volume = 0.35f; ambience.spatialBlend = 0f;
+            systems.AddComponent<SoundTag>().category = SoundCategory.Ambient;
+            systems.AddComponent<AudioSettingsManager>();
+            systems.AddComponent<SaveManager>();
 
             // ---------------- world ----------------
             Transform world = new GameObject("[World]").transform;
@@ -128,6 +131,7 @@ namespace TheDescent.EditorTools
             BuildUI(input, interactor);
             BuildStealthUI(systems, player);
             BuildKeypadUI();
+            BuildMainMenu();
 
             var ending = systems.AddComponent<FlagEndingTrigger>();
             ending.Configure(ContentFactory.ArrivedF5, "BÖLÜM II — SON",
@@ -149,6 +153,10 @@ namespace TheDescent.EditorTools
 
             // ---------------- static batching, shadow casters, occlusion ----------------
             SceneOptimizer.Optimize();
+
+            // Clue database for the save system: every ClueData asset on disk, written through SerializedObject
+            // (filling the list at AddComponent time did not survive into the saved scene).
+            FillClueDatabase(inventory);
 
             System.IO.Directory.CreateDirectory("Assets/_Project/Scenes/Game");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -630,10 +638,10 @@ namespace TheDescent.EditorTools
             Transform lights = Group("Lights", f).transform;
 
             // ---------------- signs ----------------
-            WorldText(f, "Sign_Floor", "KAT 6 — GÖZETİM", new Vector3(0, 3.6f, -8.95f), 0f, 5f, new Color(0.55f, 0.7f, 1f));
+            WorldText(f, "Sign_Floor", "KAT 6 — GÖZETİM", new Vector3(0, 3.6f, -8.95f), 180f, 5f, new Color(0.55f, 0.7f, 1f));
             WorldText(f, "Sign_Ctrl", "KONTROL", new Vector3(4.95f, 3.2f, -6.3f), 90f, 3f, Palette.Canvas * 0.8f);
             WorldText(f, "Sign_Archive", "ARŞİV", new Vector3(-4.95f, 3.2f, -6.3f), -90f, 3f, Palette.Canvas * 0.8f);
-            WorldText(f, "Sign_Quiet", "SESSİZ OL", new Vector3(0, 4.2f, -9.45f), 180f, 4f, new Color(0.8f, 0.25f, 0.2f));
+            WorldText(f, "Sign_Quiet", "SESSİZ OL", new Vector3(0, 4.2f, -9.45f), 0f, 4f, new Color(0.8f, 0.25f, 0.2f));
 
             // ---------------- control room ----------------
             // Monitor wall: a grid of blue screens on the east wall (emissive, no extra lights needed).
@@ -813,6 +821,8 @@ namespace TheDescent.EditorTools
             SpotLight("Lamp", Group("Lights", f).transform, new Vector3(0, 4.2f, -7f), new Vector3(90, 0, 0), new Color(0.75f, 0.95f, 0.75f), 30f, 9f, 120f, false);
         }
 
+        // TextMeshPro reads correctly when its forward (+z) points AWAY from the viewer:
+        // yaw 0 = read from the -z side, yaw 180 = read from the +z side.
         private static void WorldText(Transform parent, string name, string text, Vector3 localPos, float yaw, float size, Color color)
         {
             var go = new GameObject(name);
@@ -995,16 +1005,16 @@ namespace TheDescent.EditorTools
         private static void BuildSettings(Transform ui, Color text, Color muted)
         {
             Image bg = Panel("Settings", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.03f, 0.04f, 0.92f));
-            Image card = Panel("Card", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-640, -440), new Vector2(640, 440), new Color(0.07f, 0.08f, 0.1f, 0.98f));
+            Image card = Panel("Card", bg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-640, -515), new Vector2(640, 515), new Color(0.07f, 0.08f, 0.1f, 0.98f));
             Panel("Accent", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -4), Vector2.zero, Palette.Amber);
-            Text("Title", card.transform, "AYARLAR  <size=55%><color=#8A9099>grafik</color></size>", 44, TextAlignmentOptions.TopLeft,
+            Text("Title", card.transform, "AYARLAR  <size=55%><color=#8A9099>grafik · ses</color></size>", 44, TextAlignmentOptions.TopLeft,
                 new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -110), new Vector2(-60, -40), Palette.Amber).characterSpacing = 6;
 
             var views = new List<SettingsMenu.RowView>();
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 12; i++)
             {
-                float top = -140 - i * 74;
-                RectTransform row = Rect($"Row{i}", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, top - 62), new Vector2(-60, top));
+                float top = -130 - i * 64 - (i >= 8 ? 24 : 0); // small gap before the audio rows
+                RectTransform row = Rect($"Row{i}", card.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, top - 54), new Vector2(-60, top));
                 if (i % 2 == 0) Panel("Stripe", row, Vector2.zero, Vector2.one, new Vector2(-16, 0), new Vector2(16, 0), new Color(1, 1, 1, 0.025f));
                 TMP_Text label = Text("Label", row, "", 28, TextAlignmentOptions.MidlineLeft, Vector2.zero, new Vector2(0.5f, 1), Vector2.zero, Vector2.zero, text);
                 Button prev = Button("Prev", row, "<", new Vector2(0.52f, 0.5f), new Vector2(0.52f, 0.5f), new Vector2(0, -26), new Vector2(56, 26), 28);
@@ -1014,6 +1024,7 @@ namespace TheDescent.EditorTools
             }
             Button apply = Button("Apply", card.transform, "Uygula", new Vector2(1, 0), new Vector2(1, 0), new Vector2(-560, 40), new Vector2(-320, 104));
             Button back = Button("Back", card.transform, "Geri", new Vector2(1, 0), new Vector2(1, 0), new Vector2(-300, 40), new Vector2(-60, 104));
+            Text("AudioNote", card.transform, "Ses ayarları hemen uygulanır.", 20, TextAlignmentOptions.TopRight, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -660), new Vector2(-60, -636), muted);
             Text("Hint", card.transform, "<color=#E0A33A>Esc</color> geri", 22, TextAlignmentOptions.BottomLeft, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(60, 50), new Vector2(0, 90), muted);
             bg.gameObject.AddComponent<SettingsMenu>().Configure(Group(bg.gameObject), views, apply, back);
         }
@@ -1133,11 +1144,14 @@ namespace TheDescent.EditorTools
             // ---- Pause ----
             Image pauseBg = Panel("Pause", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.02f, 0.03f, 0.04f, 0.85f));
             Text("Title", pauseBg.transform, "DURAKLATILDI", 64, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-600, 160), new Vector2(600, 280), text).characterSpacing = 10;
-            Button resume = Button("Resume", pauseBg.transform, "Devam et", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, 40), new Vector2(220, 110));
-            Button settings = Button("Settings", pauseBg.transform, "Ayarlar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -50), new Vector2(220, 20));
-            Button restart = Button("Restart", pauseBg.transform, "Yeniden başla", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -140), new Vector2(220, -70));
-            Button quit = Button("Quit", pauseBg.transform, "Oyundan çık", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -230), new Vector2(220, -160));
-            pauseBg.gameObject.AddComponent<PauseMenu>().Configure(Group(pauseBg.gameObject), resume, restart, quit, settings, input);
+            Button resume = Button("Resume", pauseBg.transform, "Devam et", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, 60), new Vector2(220, 125));
+            Button settings = Button("Settings", pauseBg.transform, "Ayarlar", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -20), new Vector2(220, 45));
+            Button restart = Button("Restart", pauseBg.transform, "Son kayda dön", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -100), new Vector2(220, -35));
+            Button toMenu = Button("MainMenu", pauseBg.transform, "Kaydet ve ana menü", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -180), new Vector2(220, -115));
+            Button quit = Button("Quit", pauseBg.transform, "Oyundan çık", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-220, -260), new Vector2(220, -195));
+            var pause = pauseBg.gameObject.AddComponent<PauseMenu>();
+            pause.Configure(Group(pauseBg.gameObject), resume, restart, quit, settings, input);
+            pause.SetMainMenuButton(toMenu);
 
             // ---- Settings ----
             BuildSettings(ui, text, muted);
@@ -1219,6 +1233,89 @@ namespace TheDescent.EditorTools
             AudioSource beep = bg.gameObject.AddComponent<AudioSource>();
             beep.clip = A["SFX_KeypadBeep"]; beep.playOnAwake = false; beep.spatialBlend = 0f; beep.volume = 0.5f;
             bg.gameObject.AddComponent<KeypadUI>().Configure(Group(bg.gameObject), status, entry, feedback, digits, clear, enter, close, beep);
+        }
+
+        private static void FillClueDatabase(InventoryManager inventory)
+        {
+            var so = new SerializedObject(inventory);
+            SerializedProperty list = so.FindProperty("clueDatabase");
+            list.ClearArray();
+            foreach (string guid in AssetDatabase.FindAssets("t:ClueData"))
+            {
+                var clue = AssetDatabase.LoadAssetAtPath<ClueData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (clue == null) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = clue;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log($"[Builder] clue database: {list.arraySize} clues");
+        }
+
+        /// <summary>Title screen, new-game confirmation, credits and the loading card.</summary>
+        private static void BuildMainMenu()
+        {
+            Transform ui = Object.FindFirstObjectByType<Canvas>().transform;
+            Color text = new Color(0.88f, 0.87f, 0.84f);
+            Color muted = new Color(0.54f, 0.56f, 0.6f);
+
+            // Save indicator (HUD, bottom left)
+            TMP_Text saved = Text("SaveIndicator", ui.Find("HUD"), "● Kaydedildi", 20, TextAlignmentOptions.BottomLeft, new Vector2(0, 0), new Vector2(0, 0), new Vector2(48, 24), new Vector2(400, 56), muted);
+            saved.gameObject.AddComponent<SaveIndicator>().Configure(saved);
+
+            // ---- title screen: dark gradient on the left, the live scene breathing behind it ----
+            Image menuBg = Panel("MainMenu", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.012f, 0.016f, 0.55f));
+            Panel("LeftShade", menuBg.transform, Vector2.zero, new Vector2(0.48f, 1), Vector2.zero, Vector2.zero, new Color(0.01f, 0.012f, 0.016f, 0.85f));
+            Text("Title", menuBg.transform, "THE DESCENT", 104, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(120, -330), new Vector2(0, -170), text).characterSpacing = 14;
+            Text("Subtitle", menuBg.transform, "Yedi kat. Tek bir asansör. Ve kim olduğunu hatırlamayan biri.", 28, TextAlignmentOptions.TopLeft,
+                new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(124, -390), new Vector2(0, -335), muted);
+            Panel("Rule", menuBg.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(124, -410), new Vector2(300, -406), Palette.Amber);
+
+            Vector2 a = new Vector2(0, 0.5f);
+            Button cont = Button("Continue", menuBg.transform, "Devam et", a, a, new Vector2(120, 40), new Vector2(560, 110), 32);
+            TMP_Text contInfo = Text("ContinueInfo", menuBg.transform, "", 22, TextAlignmentOptions.MidlineLeft, a, a, new Vector2(590, 30), new Vector2(1100, 120), text);
+            Button newGame = Button("NewGame", menuBg.transform, "Yeni oyun", a, a, new Vector2(120, -50), new Vector2(560, 20), 32);
+            Button settings = Button("Settings", menuBg.transform, "Ayarlar", a, a, new Vector2(120, -140), new Vector2(560, -70), 32);
+            Button creditsBtn = Button("Credits", menuBg.transform, "Emeği geçenler", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
+            Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -320), new Vector2(560, -250), 32);
+            TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -400), new Vector2(1100, -340), new Color(0.9f, 0.45f, 0.35f));
+            Text("Version", menuBg.transform, "sürüm 0.4 · geliştirme yapısı · Kat 7–6 oynanabilir", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
+
+            // ---- confirm: new game over an existing save ----
+            Image confirmBg = Panel("ConfirmNewGame", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.85f));
+            Image confirmCard = Panel("Card", confirmBg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-560, -200), new Vector2(560, 200), new Color(0.07f, 0.08f, 0.1f, 0.98f));
+            Panel("Accent", confirmCard.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -4), Vector2.zero, Palette.Amber);
+            Text("Text", confirmCard.transform, "Yeni oyun başlatılsın mı?\n<size=75%><color=#8A9099>Mevcut kayıt silinecek. Bu geri alınamaz.</color></size>", 36, TextAlignmentOptions.Center,
+                new Vector2(0, 0.4f), new Vector2(1, 1), new Vector2(40, 0), new Vector2(-40, -30), text);
+            Button yes = Button("Yes", confirmCard.transform, "Evet, yeni oyun", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-470, 40), new Vector2(-20, 110), 28);
+            Button no = Button("No", confirmCard.transform, "Vazgeç", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(20, 40), new Vector2(470, 110), 28);
+
+            // ---- credits ----
+            Image creditsBg = Panel("Credits", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.012f, 0.016f, 0.96f));
+            Text("Title", creditsBg.transform, "EMEĞİ GEÇENLER", 52, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-700, -200), new Vector2(700, -110), Palette.Amber).characterSpacing = 10;
+            Text("Body", creditsBg.transform,
+                "<color=#8A9099>Oyun tasarımı ve yapım</color>\nNaciye Nur Akkuş\n\n" +
+                "<color=#8A9099>Kod, hikâye metinleri, 3B modeller ve ses efektlerinde yardımcı</color>\nClaude (Anthropic)\n\n" +
+                "<color=#8A9099>Araçlar</color>\nUnity 6 · Universal Render Pipeline · Cinemachine · AI Navigation\nBlender\n\n" +
+                "<color=#8A9099>Yazı tipi</color>\nLiberation Sans (SIL Open Font License 1.1)\n\n" +
+                "<color=#8A9099>Sesler</color>\nBu proje için prosedürel olarak üretildi.\n\n" +
+                "<size=80%><color=#8A9099>Bütün karakterler, mekânlar ve olaylar kurgudur.</color></size>",
+                28, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-700, -900), new Vector2(700, -230), text);
+            Button creditsBack = Button("Back", creditsBg.transform, "Geri", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-160, 60), new Vector2(160, 125), 28);
+
+            // ---- loading card ----
+            Image loadingBg = Panel("Loading", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.008f, 0.01f, 0.012f, 1f));
+            TMP_Text loadingText = Text("Floor", loadingBg.transform, "", 72, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-900, -120), new Vector2(900, 160), text);
+            loadingText.characterSpacing = 10;
+            Text("Label", loadingBg.transform, "YÜKLENİYOR", 22, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-400, 80), new Vector2(400, 120), muted).characterSpacing = 12;
+
+            var mm = menuBg.gameObject.AddComponent<MainMenu>();
+            mm.Configure(Group(menuBg.gameObject), cont, newGame, settings, creditsBtn, quit, contInfo,
+                Group(confirmBg.gameObject), yes, no, Group(creditsBg.gameObject), creditsBack, Group(loadingBg.gameObject), loadingText, error);
+
+            // Menus must draw above everything, but the settings screen must draw above the menu.
+            Transform settingsPanel = ui.Find("Settings");
+            if (settingsPanel != null) settingsPanel.SetAsLastSibling();
+            loadingBg.transform.SetAsLastSibling();
         }
 
         private static Sprite whiteSprite;

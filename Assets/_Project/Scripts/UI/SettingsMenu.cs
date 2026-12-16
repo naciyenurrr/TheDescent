@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TheDescent.Audio;
 using TheDescent.Core;
 using TMPro;
 using UnityEngine;
@@ -78,6 +79,12 @@ namespace TheDescent.UI
             rows.Add(new Row { label = "Doku kalitesi", count = () => 3, name = i => new[] { "Tam", "Yarım", "Çeyrek" }[i],
                 get = () => working.textureQuality, set = i => working.textureQuality = i });
 
+            // Audio rows apply immediately (you want to hear the change), and are saved on the spot.
+            AudioRow("Ana ses", () => Sound.master, v => Sound.master = v);
+            AudioRow("Müzik", () => Sound.music, v => Sound.music = v);
+            AudioRow("Efektler", () => Sound.sfx, v => Sound.sfx = v);
+            AudioRow("Ortam sesleri", () => Sound.ambient, v => Sound.ambient = v);
+
             for (int i = 0; i < rowViews.Count && i < rows.Count; i++)
             {
                 int index = i;
@@ -87,6 +94,22 @@ namespace TheDescent.UI
             }
             applyButton.onClick.AddListener(Apply);
             backButton.onClick.AddListener(Close);
+        }
+
+        private static AudioOptions Sound => AudioSettingsManager.Instance.Options;
+
+        private void AudioRow(string label, Func<int> get, Action<int> set)
+        {
+            rows.Add(new Row
+            {
+                label = label, count = () => 11, name = i => i == 0 ? "Kapalı" : $"%{i * 10}", get = get,
+                set = v =>
+                {
+                    set(v);
+                    AudioSettingsManager.Instance.Apply();
+                    AudioSettingsManager.Instance.Save();
+                },
+            });
         }
 
         public void Open(Action closed)

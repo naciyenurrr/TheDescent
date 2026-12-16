@@ -19,12 +19,20 @@ namespace TheDescent.Core
         private void Start()
         {
             ProgressionManager.Instance.FlagChanged += OnFlag;
+            ProgressionManager.Instance.Restored += OnRestored;
             if (ProgressionManager.Instance.HasFlag(flag)) Fire();
         }
 
         private void OnDestroy()
         {
-            if (ProgressionManager.Instance != null) ProgressionManager.Instance.FlagChanged -= OnFlag;
+            if (ProgressionManager.Instance == null) return;
+            ProgressionManager.Instance.FlagChanged -= OnFlag;
+            ProgressionManager.Instance.Restored -= OnRestored;
+        }
+
+        private void OnRestored()
+        {
+            if (ProgressionManager.Instance.HasFlag(flag)) Fire();
         }
 
         private void OnFlag(string id)

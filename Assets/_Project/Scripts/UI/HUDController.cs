@@ -121,7 +121,8 @@ namespace TheDescent.UI
         private void OnStateChanged(GameState previous, GameState current)
         {
             // Hide the HUD while menus or dialogue cover the screen.
-            root.alpha = current == GameState.Playing || current == GameState.Cutscene ? 1f : 0.25f;
+            // The title screen hides it completely.
+            root.alpha = current == GameState.Playing || current == GameState.Cutscene ? 1f : current == GameState.MainMenu ? 0f : 0.25f;
         }
 
         private void ShowNotification(string message)

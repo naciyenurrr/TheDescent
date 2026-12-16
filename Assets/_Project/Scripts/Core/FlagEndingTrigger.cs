@@ -20,8 +20,24 @@ namespace TheDescent.Core
             flag = triggerFlag; title = titleText; body = bodyText;
         }
 
-        private void Start() => ProgressionManager.Instance.FlagChanged += OnFlag;
-        private void OnDestroy() { if (ProgressionManager.Instance != null) ProgressionManager.Instance.FlagChanged -= OnFlag; }
+        private void Start()
+        {
+            ProgressionManager.Instance.FlagChanged += OnFlag;
+            ProgressionManager.Instance.Restored += OnRestored;
+        }
+
+        private void OnDestroy()
+        {
+            if (ProgressionManager.Instance == null) return;
+            ProgressionManager.Instance.FlagChanged -= OnFlag;
+            ProgressionManager.Instance.Restored -= OnRestored;
+        }
+
+        // A save made after the chapter ended reopens the ending card (the content beyond is not built yet).
+        private void OnRestored()
+        {
+            if (ProgressionManager.Instance.HasFlag(flag)) StartCoroutine(Show());
+        }
 
         private void OnFlag(string id)
         {

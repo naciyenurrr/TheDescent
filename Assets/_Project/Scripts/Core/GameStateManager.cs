@@ -14,7 +14,8 @@ namespace TheDescent.Core
         Paused,
         Cutscene,   // elevator ride, scripted moments
         GameOver,
-        Ending
+        Ending,
+        MainMenu    // title screen over the live scene
     }
 
     /// <summary>

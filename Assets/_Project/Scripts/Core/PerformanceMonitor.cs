@@ -24,7 +24,7 @@ namespace TheDescent.Core
         [SerializeField] private float sampleSeconds = 6f;
 
         public static bool BenchmarkMode { get; private set; }
-        private bool perfLog; // "-perflog": measure with the player's real settings (cap, VSync) and quit
+        public static bool PerfLogMode { get; private set; } // "-perflog": measure with the player's real settings (cap, VSync) and quit
 
         private readonly FrameTiming[] timings = new FrameTiming[1];
         private ProfilerRecorder gcRecorder;
@@ -41,7 +41,7 @@ namespace TheDescent.Core
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-benchmark") BenchmarkMode = true;
-                if (args[i] == "-perflog") perfLog = true;
+                if (args[i] == "-perflog") PerfLogMode = true;
                 if (args[i] == "-quality" && i + 1 < args.Length && int.TryParse(args[i + 1], out int q) && GraphicsSettingsManager.Instance != null)
                 {
                     GraphicsSettingsManager.Instance.SetQualityPreset(q);
@@ -57,7 +57,7 @@ namespace TheDescent.Core
         private void Start()
         {
             if (BenchmarkMode) StartCoroutine(RunBenchmark());
-            else if (perfLog) StartCoroutine(RunPerfLog());
+            else if (PerfLogMode) StartCoroutine(RunPerfLog());
         }
 
         private void Update()
