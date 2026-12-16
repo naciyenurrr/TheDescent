@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F5_PROTOCOL
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F5_PROTOCOL
+  floor: 5
+  title: "Budama Protokol\xFC"
+  description: "M\xDCH\xDCRL\xDC BELGE \u2014 TORTU PROGRAMI\n\n<b>BUDAMA PROTOKOL\xDC</b>\n1.
+    Her ini\u015Fin sonunda denek SK-7 ile 'budan\u0131r': bir \xF6nceki ini\u015Fin
+    an\u0131lar\u0131 silinir, beceriler kal\u0131r.\n2. Silinen an\u0131 yerine
+    bir kimlik numaras\u0131 verilir. Denek kendini numaras\u0131yla tan\u0131r.\n3.
+    Uygulay\u0131c\u0131 hekim, dene\u011Fe hap\u0131n <i>ac\u0131y\u0131 dindirdi\u011Fini</i>
+    s\xF6yler. Bu, r\u0131zay\u0131 kolayla\u015Ft\u0131r\u0131r.\n\nOnay: <b>Program
+    Direkt\xF6r\xFC</b> \u2014 imza m\xFCrekkep lekesiyle \xF6rt\xFClm\xFC\u015F.
+    Harflerin e\u011Fimi... tan\u0131d\u0131k."

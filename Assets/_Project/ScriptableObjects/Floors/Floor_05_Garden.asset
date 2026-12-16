@@ -14,13 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Core.FloorData
   floorNumber: 5
   displayName: "Bah\xE7e"
-  subtitle: "Revir ve sera. Burada her \u015Fey b\xFCy\xFCr."
+  subtitle: "Burada her \u015Fey b\xFCy\xFCr. An\u0131lar hari\xE7."
   objectives:
-  - text: "Kat 5'i ke\u015Ffet."
-    completeFlag: F5_EXPLORED
-    hint: "Bu kat hen\xFCz yap\u0131m a\u015Famas\u0131nda."
-  elevatorUnlockFlag: F5_UNLOCKED
-  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
-  fogColor: {r: 0.05, g: 0.08, b: 0.06, a: 1}
-  fogDensity: 0.03
-  ambientColor: {r: 0.25, g: 0.32, b: 0.26, a: 1}
+  - text: "Seradaki kad\u0131nla konu\u015F."
+    completeFlag: F5_MET_SELIN
+    hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>g\xFCneydeki</b> geni\u015F a\xE7\u0131kl\u0131ktan
+      ye\u015Fil \u0131\u015F\u0131kl\u0131 seraya gir. Bitkilerin aras\u0131nda
+      beyaz \xF6nl\xFCkl\xFC biri var."
+  - text: "M\xFCh\xFCrl\xFC kay\u0131t odas\u0131n\u0131 a\xE7: seran\u0131n sulama
+      bas\u0131nc\u0131n\u0131 ayarla."
+    completeFlag: F5_PRESSURE_OK
+    hint: "Vanalar ve pompa seran\u0131n <b>g\xFCneydo\u011Fu</b> k\xF6\u015Fesinde.
+      Her saks\u0131n\u0131n <b>etiketinde</b> hatt\u0131 ve sulama g\xFCnleri yazar.
+      Bug\xFCn\xFCn hangi g\xFCn oldu\u011Funu do\u011Fudaki <b>ila\xE7 laboratuvar\u0131n\u0131n</b>
+      takviminden \xF6\u011Fren. Yaln\u0131zca bug\xFCn\xFCn hatlar\u0131n\u0131
+      a\xE7, sonra pompay\u0131 \xE7al\u0131\u015Ft\u0131r."
+  - text: "Kay\u0131t odas\u0131ndaki belgeleri oku."
+    completeFlag: F5_READ_PROTOCOL
+    hint: "Kay\u0131t odas\u0131, bat\u0131daki <b>muayene koridorunun</b> kuzey
+      ucunda. Hidrolik kap\u0131 art\u0131k a\xE7\u0131k."
+  - text: "Bah\xE7\u0131van'\u0131 y\xFCzle\u015Ftir: belgeleri ona g\xF6ster."
+    completeFlag: F5_SELIN_YIELDED
+    hint: "Bah\xE7\u0131van asans\xF6r\xFCn iznini veriyor. Seraya d\xF6n ve onunla
+      konu\u015F. <b>Budama Protokol\xFC</b> ve laboratuvardaki <b>doz defteri</b>
+      yan\u0131nda olsun."
+  - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
+    completeFlag: ARRIVED_F4
+    hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
+      \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+  elevatorUnlockFlag: F5_SELIN_YIELDED
+  elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Bah\xE7\u0131van'\u0131n
+    onay\u0131 olmadan kimse a\u015Fa\u011F\u0131 inmez."
+  fogColor: {r: 0.05, g: 0.09, b: 0.06, a: 1}
+  fogDensity: 0.022
+  ambientColor: {r: 0.3, g: 0.38, b: 0.3, a: 1}

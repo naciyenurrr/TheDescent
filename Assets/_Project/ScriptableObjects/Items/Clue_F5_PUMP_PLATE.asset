@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F5_PUMP_PLATE
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F5_PUMP_PLATE
+  floor: 5
+  title: "Pompa Talimat\u0131"
+  description: "Pompan\u0131n \xFCst\xFCndeki pirin\xE7 plaka:\n\"\xC7al\u0131\u015Fma
+    bas\u0131nc\u0131 <b>5 bar</b>. Yaln\u0131zca <b>g\xFCn\xFCn hatlar\u0131n\u0131</b>
+    a\xE7\u0131n.\nKuru hatta bas\u0131n\xE7 = patlama. Hidrolik kilit yaln\u0131zca
+    do\u011Fru bas\u0131n\xE7ta a\xE7\u0131l\u0131r.\""

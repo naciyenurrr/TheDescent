@@ -13,7 +13,7 @@ namespace TheDescent.Core
     /// <summary>
     /// Measures real performance in the built game.
     ///  - F3 shows a small overlay: FPS, CPU and GPU frame time, GC allocation, active/shadowed lights.
-    ///  - Command line "-benchmark": removes the frame cap, samples two camera views for a few
+    ///  - Command line "-benchmark": removes the frame cap, samples four camera views (2× Kat 7, 2× Kat 5) for a few
     ///    seconds each, writes benchmark.txt next to the save files and quits.
     ///    Optional "-quality N" (0..3) picks the graphics level for the run.
     /// Hidden and idle (one key check per frame) unless used.
@@ -119,6 +119,25 @@ namespace TheDescent.Core
                 player.Teleport(v.pos, Quaternion.Euler(0, v.yaw, 0));
                 yield return new WaitForSecondsRealtime(2f); // settle (light budget, streaming)
                 yield return Sample(v.name, report);
+            }
+
+            // Floor 5: the greenhouse is the largest open space; the manifold view adds the steam burst.
+            FloorEntry f5 = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(5) : null;
+            if (f5 != null)
+            {
+                FloorManager.Instance.SetCurrentFloor(5);
+                Vector3 o = f5.root.transform.position;
+                var rig = player.GetComponent<TheDescent.CameraSystem.PlayerCameraRig>();
+                player.Teleport(o + new Vector3(0f, 0f, -10.5f), Quaternion.Euler(0, 180f, 0));
+                if (rig != null) rig.SetYaw(180f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return Sample("Kat 5 sera (geniş)", report);
+                player.Teleport(o + new Vector3(8.5f, 0f, -23f), Quaternion.Euler(0, 90f, 0));
+                if (rig != null) rig.SetYaw(90f);
+                var steam = FindFirstObjectByType<TheDescent.Puzzles.SteamCloud>();
+                if (steam != null) steam.Burst(12f);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Sample("Kat 5 vanalar + buhar", report);
             }
 
             string path = Path.Combine(Application.persistentDataPath, "benchmark.txt");

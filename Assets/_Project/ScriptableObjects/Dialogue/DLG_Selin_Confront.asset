@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Selin_Confront
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "Kay\u0131t odas\u0131n\u0131 a\xE7m\u0131\u015Fs\u0131n. (Sesi h\xE2l\xE2
+      yumu\u015Fak, elleri de\u011Fil.) Bir \u015Fey mi buldun, can\u0131m?"
+    choices:
+    - text: "Budama Protokol\xFC: \"Hap\u0131n ac\u0131y\u0131 dindirdi\u011Fini
+        s\xF6yle, r\u0131zay\u0131 kolayla\u015Ft\u0131r\u0131r.\" Bu senin c\xFCmlen."
+      nextNodeId: p1
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues:
+        - {fileID: 11400000, guid: 5e708aab145ab8848b9fd4470023bbed, type: 2}
+        - {fileID: 11400000, guid: a147997e46a9de04c91ab0edd4220710, type: 2}
+      hideIfUnavailable: 0
+      actions: []
+    - text: "Hi\xE7bir \u015Fey. Gitmek istiyorum."
+      nextNodeId: stall
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: p1
+    speaker: 
+    text: "O bir... y\xF6nerge. Ben yazmad\u0131m. Ben sadece uyguluyorum."
+    choices:
+    - text: "Doz defteri: \"Dozlar ak\u015Fam yeme\u011Fine kar\u0131\u015Ft\u0131r\u0131ls\u0131n.
+        \u2014 S.A.\" Bunu da m\u0131 ba\u015Fkas\u0131 yazd\u0131?"
+      nextNodeId: p2
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues:
+        - {fileID: 11400000, guid: a147997e46a9de04c91ab0edd4220710, type: 2}
+      hideIfUnavailable: 0
+      actions: []
+    - text: "Peki. \xD6z\xFCr dilerim."
+      nextNodeId: stall
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: p2
+    speaker: 
+    text: "(Uzun bir sessizlik. Bir damla su yere d\xFC\u015F\xFCyor.) ...G\xF6n\xFCll\xFC
+      almay\u0131 b\u0131rakt\u0131n\u0131z. Sen b\u0131rakt\u0131n. K\u0131rk kez
+      y\xFCz\xFCme bak\u0131p hay\u0131r dedin."
+    choices: []
+    nextNodeId: p3
+    onEnter: []
+  - id: p3
+    speaker: 
+    text: "Hap ac\u0131y\u0131 alm\u0131yor, biliyorum. Seni al\u0131yor. Ama sen
+      her seferinde geri geliyorsun ve ben her seferinde yeniden budamak zorunday\u0131m."
+    choices: []
+    nextNodeId: p4
+    onEnter: []
+  - id: p4
+    speaker: 
+    text: "Git. Asans\xF6r\xFCn kilidini a\xE7t\u0131m. Ve 41... protokoldeki imza.
+      O e\u011Fimi ben de tan\u0131yorum."
+    choices: []
+    nextNodeId: 
+    onEnter:
+    - type: 0
+      value: F5_SELIN_YIELDED
+      clue: {fileID: 0}
+  - id: stall
+    speaker: 
+    text: "O zaman bah\xE7ede kal biraz. Acele etme. Burada hi\xE7bir \u015Fey ac\u0131
+      vermez."
+    choices: []
+    nextNodeId: 
+    onEnter: []

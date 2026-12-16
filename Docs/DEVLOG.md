@@ -247,3 +247,72 @@ FloorData'dan okunuyor.
 - Bölüm sonunda kayıt alınmaz: Kat 5'e iniş kaydı varış anında alınıyor.
 - Ana menü yalnızca editörde, betikle test edildi. Build'de klavye/fareyle tıklanarak denenmedi.
 - Editör ve build aynı kayıt klasörünü kullanıyor; şu an orada testten kalan bir Kat 6 kaydı var.
+
+## Aşama 6 — Kat 5: Bahçe (16.12.2026)
+
+**Kat**
+- Revir ve sera. Bölümler: resepsiyon (asansör önü), batıda muayene kanadı, doğuda ilaç laboratuvarı,
+  güneyde 28×17 m sera, muayene koridorunun kuzeyinde mühürlü kayıt odası.
+- Bekçi: **Dr. Selin Aras, "Bahçıvan"**. Kovalamaz; ikna ve ilaçla korur. Asansör onun onayıyla iner.
+- Gardiyan yapay zekâsı yok. Bu katın baskısı Selin'in diyaloğu ve haptan geliyor.
+
+**Bulmaca — sulama basıncı (`Valve`, `ValveManifold`, `PumpLever`, `SteamCloud`)**
+- Dört saksı etiketi hangi hattın (A–D) hangi günlerde sulandığını söylüyor.
+  Laboratuvar takvimi bugünün Perşembe olduğunu gösteriyor. Pompa plakası: "5 bar, yalnızca günün hatları".
+- Çözüm: A + C + D açık, B kapalı. B'yi açmak da 5 bar'a ulaşabiliyor (A+B), yani yalnızca sayıyla çözülmüyor.
+- Yanlış pompa: boru patlar, 12 sn buhar vanaları kapatır, vanalar kapanır, gürültü (25 m) yayılır,
+  sayaç `F5_BURSTS` artar. Buharın içindeki oyuncu dışarı itilir (yoksa yeni açılan çarpıştırıcıda takılı kalıyordu).
+- Doğru pompa: `F5_PRESSURE_OK` → kayıt odasının hidrolik kapısı açılır.
+- Gösterge iğnesi ve okuma metni yalnızca değer değişince yenileniyor (kare başına çöp yok).
+
+**Hikâye**
+- İpuçları: 4 etiket, takvim, pompa plakası, SK-7 doz defteri, Denek 41 dosyası, Budama Protokolü,
+  Selin'in gönderilmemiş mektubu, isteğe bağlı hap (toplam 23 ipucu).
+- Açığa çıkan: her inişten sonra anılar SK-7 ile "budanıyor"; dozlar gizlice yemeğe karıştırılıyor;
+  protokolü onaylayan imza tanıdık bir el yazısı.
+- Hap seçimi (`F5_TOOK_PILL`) kaydediliyor; Kat 1'deki alternatif son için ayrıldı. Henüz bir etkisi yok.
+- Yüzleşme seçenekleri Budama Protokolü ve doz defteri olmadan gri görünüyor.
+
+**Diğer**
+- Kat 4 için yalnızca iniş alanı var (yer tutucu). Bölüm sonu artık Kat 4'e varışta: "BÖLÜM III — SON".
+- Yeni sesler (numpy ile üretildi, özgün): vana, pompa, patlama, buhar, hidrolik açılma.
+- Buhar: kameraya dönük yumuşak dörtgenler (64×64 üretilmiş doku), parçacık sistemi yok.
+- HUD bildirimi daraltıldı ve aşağı alındı; uzun hedef metniyle üst üste biniyordu.
+- Benchmark artık Kat 5'i de ölçüyor (sera geniş görüş + buharlı vana görüşü).
+
+**Test (editör, betikle: `AgentScripts/PlaytestF5.cs`)**
+
+| Kontrol | Sonuç |
+|---|---|
+| Kat 5 kaydından Devam et: kat, hedef, asansör kilitli | GEÇTİ |
+| Kilitli asansörde düğme: hareket yok | GEÇTİ |
+| Selin ilk konuşma → hapı reddet: `MET`, `REFUSED`, hedef ilerliyor | GEÇTİ |
+| İkinci konuşmada hap alınabiliyor; üçüncüde seçenek gizli | GEÇTİ |
+| 8 ipucu nesnesi okunuyor (etiketler, takvim, plaka, defter, dosya) | GEÇTİ |
+| A+B (5 bar, yanlış hat) → patlama, buhar, vanalar kapalı, etkileşim engelli, oyuncu itildi | GEÇTİ |
+| Buhar bitince A+C+D → `PRESSURE_OK`, vanalar kilitli, kapı açık | GEÇTİ |
+| Protokol + mektup → hedef "Bahçıvan'ı yüzleştir" | GEÇTİ |
+| Yüzleşme (iki kanıt) → `SELIN_YIELDED`, asansör açık | GEÇTİ |
+| Otomatik kayıt canlı durumla aynı (15 F5 bayrağı, 20 ipucu, patlama sayacı) | GEÇTİ |
+| Asansörü çağır → bin → Kat 4, bölüm sonu kartı | GEÇTİ |
+| Çözülmüş kayıttan yükleme: vanalar A/C/D açık, 5 bar, kapı açık, hap bayrağı | GEÇTİ |
+| Ekran görüntüleri: resepsiyon, sera, yataklar, vanalar, buhar, laboratuvar, muayene, kayıt odası, Selin | kontrol edildi |
+
+Ekran görüntüleriyle bulunup düzeltilenler: kayıt odası tabelası ve basınç okuması aynalıydı;
+vanalar sağdan sola diziliydi; yataklar vanaları kapatıyordu; odalar çok karanlıktı; buhar sert beyaz diskler gibiydi.
+
+**Build (TheDescent_20261216_2009, 105 MB, 0 hata, 0 uyarı)**
+- Benchmark (Yüksek, 1920×1080): Kat 7 671–676 FPS (GPU 0,36 ms); Kat 5 sera 454 FPS (GPU 0,72 ms);
+  Kat 5 buhar 480 FPS (GPU 0,56 ms). Hepsinde GC 0 KB.
+- Gerçek ayarlar (3 çalıştırma): 60 FPS, p99 16,83–17,03 ms, GC 0 KB, GPU 2,36–2,39 ms.
+- Süreç CPU'su bugün %83–90 ölçüldü. Önceki build (1936) aynı anda %79 verdi; fark makinenin o anki
+  durumundan, bu aşamadan değil. Önceki aşamadaki %43 ile karşılaştırılmamalı.
+- Player.log'da hata yok.
+
+**Bilinen sınırlar**
+- Kat 5 ölçümü benchmark modunda; gerçek ayarlarla (60 FPS sınırı) yalnızca Kat 7 ölçüldü.
+- Kat 5 build'de elle oynanmadı; yalnızca editörde betikle test edildi.
+- Hap seçiminin oyunda henüz bir sonucu yok (Kat 1'e bırakıldı).
+- Sera bitkileri basit kutulardan oluşuyor; Blender modeli yok.
+- Kayıt klasöründe şu an testten kalan bir Kat 5 kaydı var.
+- 1280×720 çökmesi hâlâ açık.

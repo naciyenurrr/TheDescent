@@ -31,6 +31,24 @@ namespace TheDescent.EditorTools
         public const string F6SawTapes = "F6_SAW_TAPES";
         public const string ArrivedF5 = "ARRIVED_F5";
 
+        public const string F5MetSelin = "F5_MET_SELIN";
+        public const string F5TookPill = "F5_TOOK_PILL";       // condition for the alternative ending (Kat 1)
+        public const string F5RefusedPill = "F5_REFUSED_PILL";
+        public const string F5PressureOk = "F5_PRESSURE_OK";
+        public const string F5ReadProtocol = "F5_READ_PROTOCOL";
+        public const string F5SelinYielded = "F5_SELIN_YIELDED"; // unlocks the elevator
+        public const string ArrivedF4 = "ARRIVED_F4";
+
+        /// <summary>Irrigation lines: which days each plant bed is watered. Today (lab calendar) is Thursday.</summary>
+        public static readonly (string valve, string plant, string days, float bar)[] F5Lines =
+        {
+            ("A", "Eğrelti",  "Pazartesi, Perşembe", 2f),
+            ("B", "Sarmaşık", "Salı, Cuma",          3f),
+            ("C", "Yosun",    "Perşembe, Pazar",     2f),
+            ("D", "Ihlamur",  "Çarşamba, Perşembe",  1f),
+        };
+        public static readonly bool[] F5Solution = { true, false, true, true }; // the Thursday lines
+
         /// <summary>Camera loop codes (written on the posts, checked by the terminal).</summary>
         public static readonly (string id, string code, bool required, string where)[] F6Cameras =
         {
@@ -43,7 +61,10 @@ namespace TheDescent.EditorTools
         public class Content
         {
             public ClueData intakeForm, rules, maraWarning, scratches;
-            public FloorData floor7, floor6, floor5;
+            public FloorData floor7, floor6, floor5, floor4;
+            public ClueData[] plantLabels;
+            public ClueData labCalendar, pumpPlate, pillNote, doseLedger, patientFile, protocol, selinLetter;
+            public List<ConditionalDialogue> selin = new List<ConditionalDialogue>();
             public ClueData teoList, maintenanceLog, tape39, tape40;
             public ClueData[] cameraCodes;
             public List<ConditionalDialogue> teo = new List<ConditionalDialogue>();
@@ -184,9 +205,7 @@ namespace TheDescent.EditorTools
             c.floor6.elevatorLockedMessage = "ERİŞİM REDDEDİLDİ — Kameralar asansörü izliyor. Önce döngüyü kur.";
             EditorUtility.SetDirty(c.floor6);
 
-            c.floor5 = Floor("Floor_05_Garden", 5, "Bahçe", "Revir ve sera. Burada her şey büyür.", "F5_UNLOCKED",
-                new Color(0.05f, 0.08f, 0.06f), 0.03f, new Color(0.25f, 0.32f, 0.26f),
-                ("Kat 5'i keşfet.", "F5_EXPLORED", "Bu kat henüz yapım aşamasında."));
+            BuildFloor5Content(c);
 
             // ---------------- Teo (Denek 29): paranoid former technician ----------------
             DialogueData teoAfterLoop = Dialogue("DLG_Teo_AfterLoop",
@@ -219,6 +238,116 @@ namespace TheDescent.EditorTools
             c.teo.Add(Cond("Döngüden sonra", teoAfterLoop, required: new[] { F6LoopSet }));
             c.teo.Add(Cond("Tanıştıktan sonra", teoConfront, required: new[] { F6MetTeo }));
             c.teo.Add(Cond("İlk karşılaşma", teoFirst));
+        }
+
+        // =====================================================================================
+        //  FLOOR 5 — THE GARDEN ("Bahçe": infirmary and greenhouse)
+        //  Dr. Selin Aras, the Gardener. Guardian by persuasion: her pill, her lies, the pruning protocol.
+        // =====================================================================================
+        private static void BuildFloor5Content(Content c)
+        {
+            // ---------------- clues ----------------
+            c.plantLabels = new ClueData[F5Lines.Length];
+            for (int i = 0; i < F5Lines.Length; i++)
+            {
+                var l = F5Lines[i];
+                c.plantLabels[i] = Clue($"F5_LABEL_{l.valve}", $"Bitki Etiketi: {l.plant}", 5,
+                    $"Saksıya iliştirilmiş plastik etiket:\n<b>{l.plant.ToUpper()}</b> — hat <b>{l.valve}</b>\nSulama günleri: <b>{l.days}</b>");
+            }
+            c.labCalendar = Clue("F5_CALENDAR", "Laboratuvar Takvimi", 5,
+                "Duvar takvimi. <b>Pazartesi, Salı ve Çarşamba</b> kalın çarpılarla işaretlenmiş.\n" +
+                "<b>Perşembe</b> kutusunda kırmızı mürekkep: \"SK-7 dağıtımı — 41 dahil.\"\nBugün, çarpısı olmayan ilk gün.");
+            c.pumpPlate = Clue("F5_PUMP_PLATE", "Pompa Talimatı", 5,
+                "Pompanın üstündeki pirinç plaka:\n\"Çalışma basıncı <b>5 bar</b>. Yalnızca <b>günün hatlarını</b> açın.\n" +
+                "Kuru hatta basınç = patlama. Hidrolik kilit yalnızca doğru basınçta açılır.\"");
+            c.pillNote = Clue("F5_PILL", "Sükûn (SK-7)", 5,
+                "Bahçıvan'ın verdiği küçük yeşil hap. Ambalajında yalnızca <b>SK-7 — SÜKÛN</b> yazıyor.\n" +
+                "Yuttuktan sonra omuzların gevşedi. Bir şey hatırlamaya çalıştın; ne olduğunu hatırlamıyorsun.");
+            c.doseLedger = Clue("F5_DOSE_LEDGER", "SK-7 Doz Defteri", 5,
+                "İlaç laboratuvarındaki defter. Her satırda bir denek numarası ve bir tarih.\n" +
+                "<b>41</b> numaralı satırda 40 tik var. Yanındaki not: \"Gönüllü alım düştü. Dozlar akşam yemeğine karıştırılsın. — S.A.\"");
+            c.patientFile = Clue("F5_PATIENT_41", "Hasta Dosyası: Denek 41", 5,
+                "Muayene odasındaki dosya.\nDENEK 41 — Budama seansı: <b>40</b>. Yan etki: rüyalarda tekrar eden bir asansör.\n" +
+                "Hekim notu: \"Denek her inişte aynı cümleyi kuruyor: 'Kayıt 42'ye izin verme.' Kaynağı bulunamadı.\"");
+            c.protocol = Clue("F5_PROTOCOL", "Budama Protokolü", 5,
+                "MÜHÜRLÜ BELGE — TORTU PROGRAMI\n\n<b>BUDAMA PROTOKOLÜ</b>\n" +
+                "1. Her inişin sonunda denek SK-7 ile 'budanır': bir önceki inişin anıları silinir, beceriler kalır.\n" +
+                "2. Silinen anı yerine bir kimlik numarası verilir. Denek kendini numarasıyla tanır.\n" +
+                "3. Uygulayıcı hekim, deneğe hapın <i>acıyı dindirdiğini</i> söyler. Bu, rızayı kolaylaştırır.\n\n" +
+                "Onay: <b>Program Direktörü</b> — imza mürekkep lekesiyle örtülmüş. Harflerin eğimi... tanıdık.");
+            c.selinLetter = Clue("F5_SELIN_LETTER", "Bahçıvan'ın Yarım Mektubu", 5,
+                "Kayıt odasındaki masada, gönderilmemiş bir mektup:\n\"Direktör, artık kendime bile yalan söyleyemiyorum. " +
+                "Onlara hap acıyı alır diyorum; hap yalnızca onları alıyor. Kırk birinci kez aynı yüzü budamak istemiyorum.\" — S.A.");
+            c.allClues.AddRange(c.plantLabels);
+            c.allClues.AddRange(new[] { c.labCalendar, c.pumpPlate, c.pillNote, c.doseLedger, c.patientFile, c.protocol, c.selinLetter });
+
+            // ---------------- floor ----------------
+            c.floor5 = Floor("Floor_05_Garden", 5, "Bahçe", "Burada her şey büyür. Anılar hariç.", F5SelinYielded,
+                new Color(0.05f, 0.09f, 0.06f), 0.022f, new Color(0.3f, 0.38f, 0.3f),
+                ("Seradaki kadınla konuş.", F5MetSelin,
+                 "Asansörden çıkınca <b>güneydeki</b> geniş açıklıktan yeşil ışıklı seraya gir. Bitkilerin arasında beyaz önlüklü biri var."),
+                ("Mühürlü kayıt odasını aç: seranın sulama basıncını ayarla.", F5PressureOk,
+                 "Vanalar ve pompa seranın <b>güneydoğu</b> köşesinde. Her saksının <b>etiketinde</b> hattı ve sulama günleri yazar. " +
+                 "Bugünün hangi gün olduğunu doğudaki <b>ilaç laboratuvarının</b> takviminden öğren. Yalnızca bugünün hatlarını aç, sonra pompayı çalıştır."),
+                ("Kayıt odasındaki belgeleri oku.", F5ReadProtocol,
+                 "Kayıt odası, batıdaki <b>muayene koridorunun</b> kuzey ucunda. Hidrolik kapı artık açık."),
+                ("Bahçıvan'ı yüzleştir: belgeleri ona göster.", F5SelinYielded,
+                 "Bahçıvan asansörün iznini veriyor. Seraya dön ve onunla konuş. <b>Budama Protokolü</b> ve laboratuvardaki <b>doz defteri</b> yanında olsun."),
+                ("Asansörle aşağı in.", ArrivedF4,
+                 "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
+            c.floor5.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Bahçıvan'ın onayı olmadan kimse aşağı inmez.";
+            EditorUtility.SetDirty(c.floor5);
+
+            c.floor4 = Floor("Floor_04_Machine", 4, "Makine Katı", "Asansörü besleyen şey burada.", "F4_UNLOCKED",
+                new Color(0.1f, 0.06f, 0.03f), 0.025f, new Color(0.38f, 0.28f, 0.2f),
+                ("Kat 4'ü keşfet.", "F4_EXPLORED", "Bu kat henüz yapım aşamasında."));
+
+            // ---------------- Dr. Selin Aras, the Gardener ----------------
+            DialogueData yielded = Dialogue("DLG_Selin_Yielded",
+                N("start", "Asansör açık. Git. (Sırtını dönüyor, bir yaprağı siliyor.) Aşağıda bir makine var, seni bekleyen. Beni affetme.", ""));
+
+            DialogueData confront = Dialogue("DLG_Selin_Confront",
+                N("start", "Kayıt odasını açmışsın. (Sesi hâlâ yumuşak, elleri değil.) Bir şey mi buldun, canım?", null,
+                    ChCond("Budama Protokolü: \"Hapın acıyı dindirdiğini söyle, rızayı kolaylaştırır.\" Bu senin cümlen.", "p1",
+                        new[] { c.protocol, c.doseLedger }),
+                    Ch("Hiçbir şey. Gitmek istiyorum.", "stall")),
+                N("p1", "O bir... yönerge. Ben yazmadım. Ben sadece uyguluyorum.", null,
+                    ChCond("Doz defteri: \"Dozlar akşam yemeğine karıştırılsın. — S.A.\" Bunu da mı başkası yazdı?", "p2",
+                        new[] { c.doseLedger }),
+                    Ch("Peki. Özür dilerim.", "stall")),
+                N("p2", "(Uzun bir sessizlik. Bir damla su yere düşüyor.) ...Gönüllü almayı bıraktınız. Sen bıraktın. Kırk kez yüzüme bakıp hayır dedin.", "p3"),
+                N("p3", "Hap acıyı almıyor, biliyorum. Seni alıyor. Ama sen her seferinde geri geliyorsun ve ben her seferinde yeniden budamak zorundayım.", "p4"),
+                N("p4", "Git. Asansörün kilidini açtım. Ve 41... protokoldeki imza. O eğimi ben de tanıyorum.", "",
+                    onEnter: new[] { SetFlag(F5SelinYielded) }),
+                N("stall", "O zaman bahçede kal biraz. Acele etme. Burada hiçbir şey acı vermez.", ""));
+
+            DialogueData second = Dialogue("DLG_Selin_Second",
+                N("start", "Hâlâ ayaktasın. Yorgunsun, görüyorum.", null,
+                    Ch("Asansör neden çalışmıyor?", "lift"),
+                    Ch("Kayıt odasında ne var?", "room"),
+                    ChFlagNot("Hapı... yine de alayım.", "pill", F5TookPill, new[] { GiveClue(c.pillNote), SetFlag(F5TookPill) }),
+                    Ch("Hiç.", "bye")),
+                N("lift", "Çünkü ben izin vermedim. Aşağıdakiler yeni gelenleri hazır olmadan istemez. Hazır olduğunda bilirim.", ""),
+                N("room", "Eski kayıtlar. Kilidi sulama hattına bağlı; o boruları kimse doğru açamıyor zaten. Bitkilerime dokunma, olur mu?", ""),
+                N("pill", "(Gülümsüyor.) Aferin. Bak, hemen geçiyor. Hiçbir şey acı vermiyor artık, değil mi?", ""),
+                N("bye", "Bahçe seni bekler.", ""));
+
+            DialogueData first = Dialogue("DLG_Selin_First",
+                N("start", "(Bir saksıya eğilmiş, yapraklardan tozu siliyor.) Ah. Yeni bir yüz... yoksa eski bir yüz mü? Hoş geldin bahçeme.", null,
+                    Ch("Sen kimsin?", "who"),
+                    Ch("Buradan nasıl aşağı inerim?", "down")),
+                N("who", "Burada bana Bahçıvan derler. Kâğıtlarda Dr. Selin Aras. Ben iyileştiririm. Yukarıdan gelenlerin çoğu çok yorgun olur.", "offer"),
+                N("down", "Acele ediyorsun. Herkes eder. Asansör benim iznimle çalışır ve sen henüz hazır değilsin.", "offer"),
+                N("offer", "(Önlüğünün cebinden küçük yeşil bir hap çıkarıyor.) Al bunu. <b>Sükûn</b>. Acıyı dindirir. Gördüklerin, kameralar, o bant... hepsi yumuşar.", null,
+                    Ch("Hapı al.", "took", GiveClue(c.pillNote), SetFlag(F5TookPill), SetFlag(F5MetSelin)),
+                    Ch("Almayacağım.", "refuse", SetFlag(F5RefusedPill), SetFlag(F5MetSelin))),
+                N("took", "(Hap dilinin üstünde eriyor, tadı nane ve demir.) Aferin. Bak, omuzların indi bile. Şimdi dolaş biraz. Bahçe seni bekler.", ""),
+                N("refuse", "(Gülümsemesi bir an donuyor.) Elbette. Zorla olmaz. Hiçbir şey zorla olmaz burada. Fikrini değiştirirsen bahçedeyim.", ""));
+
+            c.selin.Add(Cond("Teslim olduktan sonra", yielded, required: new[] { F5SelinYielded }));
+            c.selin.Add(Cond("Protokolü okuduktan sonra", confront, required: new[] { F5ReadProtocol }));
+            c.selin.Add(Cond("Tanıştıktan sonra", second, required: new[] { F5MetSelin }));
+            c.selin.Add(Cond("İlk karşılaşma", first));
         }
 
         // ================= helpers =================
@@ -280,6 +409,14 @@ namespace TheDescent.EditorTools
             {
                 text = text, nextNodeId = next, hideIfUnavailable = false,
                 condition = new DialogueCondition { requiredClues = new List<ClueData>(clues) }
+            };
+
+        /// <summary>A choice that disappears once <paramref name="flag"/> is set (e.g. the pill can only be taken once).</summary>
+        private static DialogueChoice ChFlagNot(string text, string next, string flag, DialogueAction[] actions) =>
+            new DialogueChoice
+            {
+                text = text, nextNodeId = next, hideIfUnavailable = true, actions = new List<DialogueAction>(actions),
+                condition = new DialogueCondition { forbiddenFlags = new List<string> { flag } }
             };
 
         private static DialogueAction SetFlag(string id) => new DialogueAction { type = DialogueActionType.SetFlag, value = id };

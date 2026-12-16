@@ -91,6 +91,7 @@ namespace TheDescent.EditorTools
             GameObject floor7 = Group("Floor_07_Registry", world, new Vector3(0, FloorY(7), 0));
             GameObject floor6 = Group("Floor_06_Surveillance", world, new Vector3(0, FloorY(6), 0));
             GameObject floor5 = Group("Floor_05_Garden", world, new Vector3(0, FloorY(5), 0));
+            GameObject floor4 = Group("Floor_04_Machine", world, new Vector3(0, FloorY(4), 0));
 
             // ---------------- player & camera ----------------
             InputActionAsset actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Input/DescentControls.inputactions");
@@ -111,13 +112,17 @@ namespace TheDescent.EditorTools
             BuildFloor6(floor6.transform, content, player.transform);
             Transform spawn5 = Group("PlayerSpawn", floor5.transform, new Vector3(0, 0, -5.6f)).transform;
             spawn5.localRotation = Quaternion.Euler(0, 180f, 0);
-            BuildFloor5(floor5.transform);
+            BuildFloor5(floor5.transform, content);
+            Transform spawn4 = Group("PlayerSpawn", floor4.transform, new Vector3(0, 0, -5.6f)).transform;
+            spawn4.localRotation = Quaternion.Euler(0, 180f, 0);
+            BuildFloor4(floor4.transform);
 
             floorManager.Configure(new List<FloorEntry>
             {
                 new FloorEntry { data = content.floor7, root = floor7, spawnPoint = spawn7 },
                 new FloorEntry { data = content.floor6, root = floor6, spawnPoint = spawn6 },
                 new FloorEntry { data = content.floor5, root = floor5, spawnPoint = spawn5 },
+                new FloorEntry { data = content.floor4, root = floor4, spawnPoint = spawn4 },
             }, 7);
 
             // ---------------- post-processing ----------------
@@ -134,10 +139,10 @@ namespace TheDescent.EditorTools
             BuildMainMenu();
 
             var ending = systems.AddComponent<FlagEndingTrigger>();
-            ending.Configure(ContentFactory.ArrivedF5, "BÖLÜM II — SON",
-                "Kameralar dünün görüntülerini oynatırken asansör seni beşinci kata taşıdı.\n\n" +
-                "Arşivdeki bantta kendi yüzün vardı. Kendi sesin: <i>\"Kayıt 42'ye izin verme.\"</i>\n\n" +
-                "<size=70%><color=#8A9099>Kat 5–1 geliştirme aşamasında.</color></size>");
+            ending.Configure(ContentFactory.ArrivedF4, "BÖLÜM III — SON",
+                "Bahçıvan sırtını döndü ve asansör seni makinelerin uğultusuna taşıdı.\n\n" +
+                "Protokoldeki imza mürekkeple örtülmüştü, ama harflerin eğimi tanıdıktı.\n\n" +
+                "<size=70%><color=#8A9099>Kat 4–1 geliştirme aşamasında.</color></size>");
 
             // ---------------- navigation ----------------
             BakeNavMesh(floor7);
@@ -221,6 +226,19 @@ namespace TheDescent.EditorTools
                 ["M_CamLED"] = Mat("M_CamLED", Color.black, 0f, 0.5f, emission: new Color(1f, 0.1f, 0.08f) * 4f),
                 ["M_LampRed"] = Mat("M_LampRed", Color.black, 0f, 0.5f, emission: new Color(1f, 0.15f, 0.1f) * 3f),
                 ["M_LampGreen"] = Mat("M_LampGreen", Color.black, 0f, 0.5f, emission: new Color(0.3f, 1f, 0.45f) * 3f),
+                // Floor 5 (garden / infirmary)
+                ["M_ClinicWall"] = Mat("M_ClinicWall", new Color(0.78f, 0.82f, 0.8f), 0f, 0.35f, concrete, concreteN, new Vector2(0.25f, 0.25f)),
+                ["M_Tile"] = Mat("M_Tile", new Color(0.82f, 0.86f, 0.85f), 0f, 0.6f, floorTex, floorN, new Vector2(0.5f, 0.5f)),
+                ["M_Soil"] = Mat("M_Soil", new Color(0.2f, 0.15f, 0.1f), 0f, 0.1f, floorTex, floorN, new Vector2(0.3f, 0.3f)),
+                ["M_Leaf"] = Mat("M_Leaf", new Color(0.22f, 0.5f, 0.2f), 0f, 0.35f),
+                ["M_LeafDark"] = Mat("M_LeafDark", new Color(0.1f, 0.3f, 0.14f), 0f, 0.3f),
+                ["M_GrowLamp"] = Mat("M_GrowLamp", Color.black, 0f, 0.5f, emission: new Color(0.6f, 1f, 0.65f) * 2.2f),
+                ["M_GlassPanel"] = Mat("M_GlassPanel", new Color(0.12f, 0.2f, 0.16f), 0.1f, 0.92f, emission: new Color(0.45f, 0.7f, 0.5f) * 0.9f),
+                ["M_Brass"] = Mat("M_Brass", new Color(0.72f, 0.56f, 0.28f), 0.9f, 0.6f),
+                ["M_Bottle"] = Mat("M_Bottle", new Color(0.35f, 0.25f, 0.15f), 0.1f, 0.85f),
+                ["M_PillGreen"] = Mat("M_PillGreen", new Color(0.2f, 0.5f, 0.3f), 0f, 0.8f, emission: new Color(0.3f, 0.9f, 0.45f) * 0.5f),
+                ["M_Suit_Selin"] = Mat("M_Suit_Selin", new Color(0.9f, 0.92f, 0.9f), 0f, 0.25f),
+                ["M_Steam"] = TransparentUnlit("M_Steam", new Color(0.92f, 0.96f, 0.95f, 0.4f), SoftPuffTexture()),
             };
 
             // Point every FBX's Blender material slots at these URP materials.
@@ -229,6 +247,60 @@ namespace TheDescent.EditorTools
                 remap[key] = M[key];
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/Art" }))
                 RemapModelMaterials(AssetDatabase.GUIDToAssetPath(guid), remap);
+        }
+
+        /// <summary>URP Unlit, alpha-blended (steam puffs). Alpha is driven per renderer by MaterialPropertyBlock.</summary>
+        /// <summary>64×64 soft radial blob (white, alpha falls off smoothly), for steam billboards.</summary>
+        private static Texture2D SoftPuffTexture()
+        {
+            string path = "Assets/_Project/Art/Textures/T_SoftPuff.png";
+            if (!System.IO.File.Exists(path))
+            {
+                const int N = 64;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var noise = new System.Random(5);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                        float r = Mathf.Sqrt(dx * dx + dy * dy);
+                        float a = Mathf.Clamp01(1f - r);
+                        a = a * a * (3f - 2f * a);                           // smoothstep falloff
+                        a *= 0.85f + 0.15f * (float)noise.NextDouble();      // a little grain
+                        tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    }
+                tex.Apply();
+                System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+                imp.alphaIsTransparency = true; imp.mipmapEnabled = true; imp.wrapMode = TextureWrapMode.Clamp;
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        private static Material TransparentUnlit(string name, Color color, Texture2D map = null)
+        {
+            string path = $"Assets/_Project/Art/Materials/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetColor("_BaseColor", color);
+            mat.SetTexture("_BaseMap", map);
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static void LoadAudio()
@@ -337,7 +409,7 @@ namespace TheDescent.EditorTools
             controller.Configure(cabin.transform, cabinAudio, hum, A["SFX_AccessDenied"], A["SFX_ElevatorStart"], A["SFX_ElevatorArrive"], impulse);
 
             // A stop + landing doors for every built floor.
-            foreach (int f in new[] { 7, 6, 5 })
+            foreach (int f in new[] { 7, 6, 5, 4 })
             {
                 Transform stop = Group($"Stop_F{f}", root.transform, new Vector3(0, FloorY(f), 0)).transform;
                 ElevatorDoors doors = BuildLandingDoors(root.transform, f);
@@ -807,8 +879,347 @@ namespace TheDescent.EditorTools
             _ = player;
         }
 
-        /// <summary>Kat 5 placeholder: the landing only, so the elevator has somewhere to arrive.</summary>
-        private static void BuildFloor5(Transform f)
+        // =====================================================================================
+        //  FLOOR 5 — THE GARDEN ("Bahçe": infirmary + greenhouse)
+        //  Layout (local, +z = north, shaft at the origin):
+        //    reception (spawn)   x -5..5,    z -9..-3.4   → doors west (exam wing), east (drug lab), south (greenhouse)
+        //    exam corridor       x -9..-5.2, z -9..3.2    → exam rooms 1/2 to the west, hydraulic door north
+        //    record room         x -14..-5.2, z 3.4..7.4  → sealed until the irrigation pressure is right
+        //    drug lab            x 5.2..14,  z -9..3.4    → calendar (today), SK-7 dose ledger
+        //    greenhouse          x -14..14,  z -26..-9.4  → 4 plant beds with labels, Selin, valve manifold (SE)
+        // =====================================================================================
+        private static void BuildFloor5(Transform f, ContentFactory.Content content)
+        {
+            float o = ShaftHalf + WallT;
+            const float RoomH = 4.5f, GH = 7f;
+            Transform geo = Group("Geometry", f).transform;
+            Transform props = Group("Props", f).transform;
+            Transform lights = Group("Lights", f).transform;
+            Material wall = M["M_ClinicWall"], tile = M["M_Tile"], dark = M["ConcreteDark"];
+            Color growGreen = new Color(0.55f, 1f, 0.6f), clinicWhite = new Color(0.9f, 0.96f, 1f);
+
+            // ---- floor slabs ----
+            BoxMinMax("Floor_Reception", geo, new Vector3(-5.2f, -0.4f, -9.4f), new Vector3(5.2f, 0, -o), tile);
+            BoxMinMax("Floor_West", geo, new Vector3(-14, -0.4f, -9.4f), new Vector3(-5.2f, 0, 7.4f), tile);
+            BoxMinMax("Floor_East", geo, new Vector3(5.2f, -0.4f, -9.4f), new Vector3(14, 0, 3.4f), tile);
+            BoxMinMax("Floor_Greenhouse", geo, new Vector3(-14, -0.4f, -26), new Vector3(14, 0, -9.4f), M["M_Soil"]);
+            BoxMinMax("Path_Main", geo, new Vector3(-1.4f, 0, -26), new Vector3(1.4f, 0.02f, -9.4f), tile);
+            BoxMinMax("Path_Cross", geo, new Vector3(-14, 0, -18.4f), new Vector3(14, 0.02f, -16.6f), tile);
+
+            // ---- outer walls & ceilings (rooms) ----
+            BoxMinMax("Wall_W", geo, new Vector3(-14.4f, 0, -9.4f), new Vector3(-14, RoomH, 7.8f), wall);
+            BoxMinMax("Wall_N_Records", geo, new Vector3(-14.4f, 0, 7.4f), new Vector3(-5, RoomH, 7.8f), wall);
+            BoxMinMax("Wall_E_Records", geo, new Vector3(-5.2f, 0, 3.4f), new Vector3(-5f, RoomH, 7.4f), wall);
+            BoxMinMax("Wall_E", geo, new Vector3(14, 0, -9.4f), new Vector3(14.4f, RoomH, 3.8f), wall);
+            BoxMinMax("Wall_N_Lab", geo, new Vector3(5f, 0, 3.4f), new Vector3(14.4f, RoomH, 3.8f), wall);
+            BoxMinMax("Wall_N_Core", geo, new Vector3(-5f, 0, 3.4f), new Vector3(5f, RoomH, 3.6f), wall);
+            BoxMinMax("Ceiling_West", geo, new Vector3(-14.4f, RoomH, -9.4f), new Vector3(-5f, RoomH + 0.4f, 7.8f), dark);
+            BoxMinMax("Ceiling_Reception", geo, new Vector3(-5f, RoomH, -9.4f), new Vector3(5f, RoomH + 0.4f, -o), dark);
+            BoxMinMax("Ceiling_East", geo, new Vector3(5f, RoomH, -9.4f), new Vector3(14.4f, RoomH + 0.4f, 3.8f), dark);
+
+            // ---- reception partitions (doors west / east, opening south) ----
+            BoxMinMax("Rec_W_S", geo, new Vector3(-5.2f, 0, -9.4f), new Vector3(-5, RoomH, -7.2f), wall);
+            BoxMinMax("Rec_W_N", geo, new Vector3(-5.2f, 0, -5.4f), new Vector3(-5, RoomH, 3.4f), wall);
+            BoxMinMax("Rec_W_Lintel", geo, new Vector3(-5.2f, 2.8f, -7.2f), new Vector3(-5, RoomH, -5.4f), wall);
+            BoxMinMax("Rec_E_S", geo, new Vector3(5, 0, -9.4f), new Vector3(5.2f, RoomH, -7.2f), wall);
+            BoxMinMax("Rec_E_N", geo, new Vector3(5, 0, -5.4f), new Vector3(5.2f, RoomH, 3.4f), wall);
+            BoxMinMax("Rec_E_Lintel", geo, new Vector3(5, 2.8f, -7.2f), new Vector3(5.2f, RoomH, -5.4f), wall);
+            BoxMinMax("Rec_N_W", geo, new Vector3(-5, 0, -3.6f), new Vector3(-o, RoomH, -3.4f), wall);
+            BoxMinMax("Rec_N_E", geo, new Vector3(o, 0, -3.6f), new Vector3(5, RoomH, -3.4f), wall);
+            BoxMinMax("SafetyLine", geo, new Vector3(-3.2f, 0, -5.4f), new Vector3(3.2f, 0.01f, -5.2f), M["M_Amber"]);
+            Model("SM_RegistrarDesk", props, new Vector3(3.4f, 0, -7.8f), 180f);   // empty nurse's station
+            Model("SM_Chair", props, new Vector3(-3.6f, 0, -8.4f), 20f);
+            Model("SM_Chair", props, new Vector3(-2.8f, 0, -8.5f), 0f);
+
+            // ---- greenhouse shell: tall walls, steel roof grid with grow lamps, frosted glass bands ----
+            BoxMinMax("GH_N_W", geo, new Vector3(-14.4f, 0, -9.8f), new Vector3(-2f, GH, -9.4f), wall);
+            BoxMinMax("GH_N_E", geo, new Vector3(2f, 0, -9.8f), new Vector3(14.4f, GH, -9.4f), wall);
+            BoxMinMax("GH_N_Lintel", geo, new Vector3(-2f, 3.2f, -9.8f), new Vector3(2f, GH, -9.4f), wall);
+            BoxMinMax("GH_S", geo, new Vector3(-14.4f, 0, -26.4f), new Vector3(14.4f, GH, -26), wall);
+            BoxMinMax("GH_W", geo, new Vector3(-14.4f, 0, -26), new Vector3(-14, GH, -9.8f), wall);
+            BoxMinMax("GH_E", geo, new Vector3(14, 0, -26), new Vector3(14.4f, GH, -9.8f), wall);
+            BoxMinMax("GH_Roof", geo, new Vector3(-14.4f, GH + 0.3f, -26.4f), new Vector3(14.4f, GH + 0.6f, -9.4f), dark);
+            for (float x = -12f; x <= 12f; x += 4f)
+                BoxMinMax("RoofBeam", geo, new Vector3(x - 0.12f, GH - 0.2f, -26f), new Vector3(x + 0.12f, GH + 0.3f, -9.8f), M["M_Steel"]);
+            for (float z = -24f; z <= -11f; z += 4f)
+            {
+                BoxMinMax("RoofCross", geo, new Vector3(-14f, GH - 0.1f, z - 0.08f), new Vector3(14f, GH + 0.3f, z + 0.08f), M["M_Steel"]);
+                BoxMinMax("GrowLamp", props, new Vector3(-11f, GH - 0.6f, z + 1.6f), new Vector3(11f, GH - 0.5f, z + 1.8f), M["M_GrowLamp"], false);
+            }
+            for (float z = -24.5f; z <= -11f; z += 3f)
+            {
+                BoxMinMax("Glass_W", props, new Vector3(-13.98f, 1.6f, z - 1.2f), new Vector3(-13.94f, GH - 0.6f, z + 1.2f), M["M_GlassPanel"], false);
+                BoxMinMax("Glass_E", props, new Vector3(13.94f, 1.6f, z - 1.2f), new Vector3(13.98f, GH - 0.6f, z + 1.2f), M["M_GlassPanel"], false);
+            }
+
+            // ---- signs ----
+            WorldText(f, "Sign_Floor", "KAT 5 — BAHÇE", new Vector3(0, 3.6f, -9.35f), 180f, 5f, new Color(0.6f, 1f, 0.65f));
+            WorldText(f, "Sign_Exam", "MUAYENE", new Vector3(-4.95f, 3.2f, -6.3f), -90f, 3f, Palette.Canvas * 0.8f);
+            WorldText(f, "Sign_Lab", "LABORATUVAR", new Vector3(4.95f, 3.2f, -6.3f), 90f, 2.6f, Palette.Canvas * 0.8f);
+            WorldText(f, "Sign_Records", "KAYIT ODASI — MÜHÜRLÜ", new Vector3(-7.1f, 3.4f, 3.15f), 0f, 2.2f, new Color(0.9f, 0.35f, 0.3f));
+            WorldText(f, "Sign_Pump", "SULAMA", new Vector3(13.9f, 4.2f, -23f), 90f, 2.6f, new Color(0.6f, 1f, 0.65f));
+
+            // ---------------- plant beds (each label = one irrigation line) ----------------
+            Vector3[] bedPos = { new Vector3(-6.8f, 0, -13.2f), new Vector3(6.8f, 0, -13.2f), new Vector3(-6.8f, 0, -21.8f), new Vector3(6.8f, 0, -21.8f) };
+            for (int i = 0; i < ContentFactory.F5Lines.Length; i++)
+            {
+                var line = ContentFactory.F5Lines[i];
+                Transform bed = Group("Bed_" + line.valve, f, bedPos[i]).transform;
+                Box("Planter", bed, new Vector3(0, 0.35f, 0), new Vector3(7f, 0.7f, 2.6f), M["M_ClinicWall"]);
+                Box("Soil", bed, new Vector3(0, 0.71f, 0), new Vector3(6.7f, 0.04f, 2.3f), M["M_Soil"]);
+                var rnd = new System.Random(31 + i);
+                for (int p = 0; p < 7; p++)
+                {
+                    float px = -2.9f + p * 0.97f, pz = (float)(rnd.NextDouble() - 0.5) * 1.2f;
+                    PlantShape(bed, new Vector3(px, 0.72f, pz), i, rnd);
+                }
+                // Label stake at the bed's end nearest the main path, card facing north (toward the entrance).
+                float side = bedPos[i].x < 0 ? 1f : -1f;
+                Transform stake = Group("LabelStake", bed, new Vector3(3.65f * side, 0, 1.45f)).transform;
+                Box("Stake", stake, new Vector3(0, 0.45f, 0), new Vector3(0.04f, 0.9f, 0.04f), M["M_Steel"], false);
+                Box("Card", stake, new Vector3(0, 0.95f, 0.03f), new Vector3(0.42f, 0.26f, 0.02f), M["M_Paper"], false);
+                var label = new GameObject("CardText");
+                label.transform.SetParent(stake, false);
+                label.transform.localPosition = new Vector3(0, 0.95f, 0.045f);
+                label.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                var tmp = label.AddComponent<TextMeshPro>();
+                tmp.font = UIFont; tmp.text = $"<b>{line.valve}</b>\n<size=60%>{line.plant}</size>"; tmp.fontSize = 1.1f;
+                tmp.alignment = TextAlignmentOptions.Center; tmp.color = Palette.Ink; tmp.rectTransform.sizeDelta = new Vector2(0.4f, 0.25f);
+                Inspect(stake, "Label_Interact", new Vector3(0, 0.95f, 0.25f), new Vector3(0.8f, 0.8f, 0.6f), "Etiketi oku",
+                    $"{line.plant.ToUpper()} — HAT {line.valve}", content.plantLabels[i].description, content.plantLabels[i], "F5_READ_LABEL_" + line.valve);
+            }
+            // Hanging vines and a potting table near the centre (Selin's spot).
+            var vr = new System.Random(77);
+            for (int v = 0; v < 26; v++)
+            {
+                float x = (float)(vr.NextDouble() * 26 - 13), z = (float)(vr.NextDouble() * -15 - 10.5), len = 1.2f + (float)vr.NextDouble() * 2.2f;
+                Box("Vine", props, new Vector3(x, GH - 0.5f - len * 0.5f, z), new Vector3(0.08f, len, 0.08f), v % 3 == 0 ? M["M_LeafDark"] : M["M_Leaf"], false)
+                    .GetComponent<Collider>().enabled = false;
+            }
+            Model("SM_Table", props, new Vector3(-2.6f, 0, -15.0f), 90f);
+            for (int p = 0; p < 4; p++) PlantShape(props, new Vector3(-2.6f, 0.77f, -15.9f + p * 0.6f), p % 4, new System.Random(p));
+
+            // ---------------- valve manifold (SE corner, on the east wall, facing west) ----------------
+            Transform man = Group("ValveManifold", f, new Vector3(13.6f, 0, -23f)).transform;
+            Box("Backplate", man, new Vector3(0.25f, 1.8f, 0), new Vector3(0.1f, 3.2f, 5.2f), M["M_Dark"]);
+            Box("MainPipe", man, new Vector3(0.05f, 1.25f, 0), new Vector3(0.24f, 0.24f, 5f), M["M_Brass"]);
+            Box("Riser", man, new Vector3(0.05f, 2.6f, -2.3f), new Vector3(0.2f, 2.8f, 0.2f), M["M_Brass"]);
+            var valves = new Valve[ContentFactory.F5Lines.Length];
+            for (int i = 0; i < valves.Length; i++)
+            {
+                float z = 1.8f - i * 1.2f;
+                Transform vroot = Group("Valve_" + ContentFactory.F5Lines[i].valve, man, new Vector3(-0.15f, 1.25f, z)).transform;
+                Box("Stem", vroot, new Vector3(0.05f, 0, 0), new Vector3(0.2f, 0.12f, 0.12f), M["M_Steel"], false);
+                Transform wheelPivot = Group("WheelPivot", vroot, new Vector3(-0.08f, 0, 0)).transform;
+                wheelPivot.localRotation = Quaternion.Euler(0, 90f, 0); // local z now points along -x: the wheel faces the player
+                Transform wheel = Group("Wheel", wheelPivot).transform;
+                Box("SpokeH", wheel, Vector3.zero, new Vector3(0.5f, 0.05f, 0.04f), M["M_LampRed"], false);
+                Box("SpokeV", wheel, Vector3.zero, new Vector3(0.05f, 0.5f, 0.04f), M["M_LampRed"], false);
+                Box("Rim", wheel, new Vector3(0, 0.24f, 0), new Vector3(0.5f, 0.04f, 0.05f), M["M_Steel"], false);
+                Box("Rim", wheel, new Vector3(0, -0.24f, 0), new Vector3(0.5f, 0.04f, 0.05f), M["M_Steel"], false);
+                Box("Rim", wheel, new Vector3(0.24f, 0, 0), new Vector3(0.04f, 0.5f, 0.05f), M["M_Steel"], false);
+                Box("Rim", wheel, new Vector3(-0.24f, 0, 0), new Vector3(0.04f, 0.5f, 0.05f), M["M_Steel"], false);
+                foreach (Collider c in vroot.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                WorldText(man, "ValveLetter_" + ContentFactory.F5Lines[i].valve, ContentFactory.F5Lines[i].valve, new Vector3(-0.17f, 1.75f, z), 90f, 3f, Palette.Paper);
+                vroot.gameObject.layer = LayerInteractable;
+                var col = vroot.gameObject.AddComponent<BoxCollider>(); col.isTrigger = true; col.size = new Vector3(0.6f, 0.8f, 0.8f);
+                valves[i] = vroot.gameObject.AddComponent<Valve>();
+                valves[i].Configure(null, i, ContentFactory.F5Lines[i].valve, wheel);
+            }
+            // Gauge: dial face, a needle, and a readout under it.
+            Transform gauge = Group("Gauge", man, new Vector3(-0.12f, 2.6f, -0.6f)).transform;
+            gauge.localRotation = Quaternion.Euler(0, 90f, 0);
+            Box("Dial", gauge, Vector3.zero, new Vector3(0.75f, 0.75f, 0.04f), M["M_Paper"], false);
+            Box("Bezel", gauge, new Vector3(0, 0, 0.02f), new Vector3(0.82f, 0.82f, 0.02f), M["M_Brass"], false);
+            Box("RedZone", gauge, new Vector3(0.26f, 0.12f, -0.025f), new Vector3(0.14f, 0.06f, 0.005f), M["M_LampRed"], false);
+            Transform needlePivot = Group("NeedlePivot", gauge, new Vector3(0, 0, -0.03f)).transform;
+            Box("Needle", needlePivot, new Vector3(0, 0.15f, 0), new Vector3(0.025f, 0.3f, 0.01f), M["M_Dark"], false);
+            foreach (Collider c in gauge.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            var readoutGo = new GameObject("Readout");
+            readoutGo.transform.SetParent(gauge, false);
+            readoutGo.transform.localPosition = new Vector3(0, -0.55f, -0.03f);
+            var readout = readoutGo.AddComponent<TextMeshPro>();
+            readout.font = UIFont; readout.fontSize = 2.4f; readout.alignment = TextAlignmentOptions.Center; readout.color = Palette.Paper;
+            readout.rectTransform.sizeDelta = new Vector2(1.4f, 0.4f); readout.text = "0 bar";
+            Box("PlateMetal", man, new Vector3(-0.13f, 2.6f, 1.3f), new Vector3(0.02f, 0.4f, 0.7f), M["M_Brass"], false);
+            Inspect(man, "PumpPlate", new Vector3(-0.3f, 2.6f, 1.3f), new Vector3(0.5f, 0.6f, 0.9f), "Plakayı oku",
+                "POMPA TALİMATI", content.pumpPlate.description, content.pumpPlate, "F5_READ_PUMP");
+            // Pump lever
+            Transform leverRoot = Group("PumpLever", man, new Vector3(-0.2f, 1.0f, -2.3f)).transform;
+            Box("Base", leverRoot, Vector3.zero, new Vector3(0.3f, 0.3f, 0.3f), M["M_Dark"], false);
+            Transform handle = Group("Handle", leverRoot, new Vector3(0, 0.1f, 0)).transform;
+            Box("Arm", handle, new Vector3(0, 0.4f, 0), new Vector3(0.06f, 0.8f, 0.06f), M["M_Steel"], false);
+            Box("Grip", handle, new Vector3(0, 0.82f, 0), new Vector3(0.12f, 0.12f, 0.12f), M["M_LampRed"], false);
+            foreach (Collider c in leverRoot.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            leverRoot.gameObject.layer = LayerInteractable;
+            var lcol = leverRoot.gameObject.AddComponent<BoxCollider>(); lcol.isTrigger = true; lcol.center = new Vector3(0, 0.4f, 0); lcol.size = new Vector3(0.7f, 1.2f, 0.7f);
+
+            // Steam cloud: soft puffs + a blocker that keeps the player off the valves.
+            Transform steamRoot = Group("Steam", man, new Vector3(-1.6f, 0, 0)).transform;
+            var puffs = new List<Transform>();
+            var sr = new System.Random(9);
+            for (int p = 0; p < 16; p++)
+            {
+                var puff = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                puff.name = "Puff";
+                Object.DestroyImmediate(puff.GetComponent<Collider>());
+                puff.transform.SetParent(steamRoot, false);
+                puff.transform.localPosition = new Vector3((float)sr.NextDouble() * 2.4f - 1.0f, 0.6f + (float)sr.NextDouble() * 1.8f, (float)sr.NextDouble() * 5f - 2.5f);
+                var pr = puff.GetComponent<Renderer>();
+                pr.sharedMaterial = M["M_Steam"]; pr.shadowCastingMode = ShadowCastingMode.Off;
+                puffs.Add(puff.transform);
+            }
+            var blocker = steamRoot.gameObject.AddComponent<BoxCollider>();
+            blocker.center = new Vector3(0.2f, 1.5f, 0); blocker.size = new Vector3(2.8f, 3f, 5.4f);
+            steamRoot.gameObject.layer = LayerEnvironment;
+            Light steamGlow = PointLight("SteamGlow", steamRoot, new Vector3(0, 1.8f, 0), new Color(0.9f, 0.97f, 1f), 3f, 6f);
+            AudioSource hiss = steamRoot.gameObject.AddComponent<AudioSource>();
+            hiss.clip = A["SFX_SteamHiss"]; hiss.loop = true; hiss.playOnAwake = false; hiss.spatialBlend = 1f; hiss.minDistance = 2f; hiss.maxDistance = 22f;
+            var steam = steamRoot.gameObject.AddComponent<SteamCloud>();
+            steam.Configure(puffs.ToArray(), blocker, steamGlow, hiss);
+
+            AudioSource manAudio = man.gameObject.AddComponent<AudioSource>();
+            manAudio.spatialBlend = 1f; manAudio.playOnAwake = false; manAudio.minDistance = 2f; manAudio.maxDistance = 25f;
+            var manifold = man.gameObject.AddComponent<ValveManifold>();
+            var bars = new float[ContentFactory.F5Lines.Length];
+            for (int i = 0; i < bars.Length; i++) bars[i] = ContentFactory.F5Lines[i].bar;
+            manifold.Configure(valves, (bool[])ContentFactory.F5Solution.Clone(), bars, needlePivot, readout, steam, manAudio,
+                A["SFX_ValveTurn"], A["SFX_PumpStart"], A["SFX_PipeBurst"], A["SFX_HydraulicRelease"], ContentFactory.F5PressureOk);
+            for (int i = 0; i < valves.Length; i++)
+                valves[i].Configure(manifold, i, ContentFactory.F5Lines[i].valve, valves[i].transform.Find("WheelPivot/Wheel"));
+            leverRoot.gameObject.AddComponent<PumpLever>().Configure(manifold, handle);
+            SpotLight("Pump_Lamp", lights, new Vector3(11.5f, GH - 0.8f, -23f), new Vector3(90, 0, 0), clinicWhite, 70f, 10f, 80f, true);
+
+            // ---------------- greenhouse light ----------------
+            SpotLight("GH_Grow_N", lights, new Vector3(0, GH - 0.7f, -13f), new Vector3(90, 0, 0), growGreen, 150f, 16f, 130f, true);
+            SpotLight("GH_Grow_S", lights, new Vector3(0, GH - 0.7f, -22f), new Vector3(90, 0, 0), growGreen, 150f, 16f, 130f, false);
+            SpotLight("GH_Grow_W", lights, new Vector3(-9f, GH - 0.7f, -17.5f), new Vector3(90, 0, 0), growGreen, 100f, 14f, 120f, false);
+            SpotLight("GH_Grow_E", lights, new Vector3(9f, GH - 0.7f, -17.5f), new Vector3(90, 0, 0), growGreen, 100f, 14f, 120f, false);
+            PointLight("Selin_Warm", lights, new Vector3(-2.2f, 2.2f, -15f), new Color(1f, 0.92f, 0.8f), 3f, 5f);
+
+            // ---------------- Dr. Selin Aras, the Gardener ----------------
+            Transform npcs = Group("NPCs", f).transform;
+            GameObject selin = Character("NPC_Selin_Aras", npcs, new Vector3(-1.6f, 0, -15.2f), 60f, M["M_Suit_Selin"], 0.96f, 4f);
+            ReplaceMaterial(selin.transform.Find("Model").gameObject, "M_Patch", M["M_Suit_Selin"]); // a doctor, not a prisoner
+            AddNpcBody(selin, false);
+            var selinTalk = selin.AddComponent<NPCDialogue>();
+            selinTalk.Configure("Dr. Selin Aras", selin.transform.Find("TalkPoint"));
+            selinTalk.Conversations.AddRange(content.selin);
+
+            // ---------------- reception light ----------------
+            SpotLight("Rec_Lamp", lights, new Vector3(0, RoomH - 0.3f, -6.5f), new Vector3(90, 0, 0), clinicWhite, 50f, 9f, 120f, false);
+            BoxMinMax("Rec_Panel", props, new Vector3(-1.2f, RoomH - 0.05f, -7.2f), new Vector3(1.2f, RoomH, -5.8f), M["M_LightPanel"], false);
+
+            // ---------------- drug lab ----------------
+            Model("SM_Table", props, new Vector3(9.5f, 0, -6.0f), 0f);
+            Model("SM_Table", props, new Vector3(9.5f, 0, -1.5f), 0f);
+            Model("SM_Chair", props, new Vector3(8.4f, 0, -1.2f), 90f);
+            for (int i = 0; i < 5; i++) Model("SM_Cabinet", props, new Vector3(13.4f, 0, -7.6f + i * 0.7f), -90f);
+            for (int row = 0; row < 3; row++)
+            {
+                BoxMinMax("Shelf", props, new Vector3(6f, 0.9f + row * 0.6f, 2.9f), new Vector3(13f, 0.94f + row * 0.6f, 3.4f), M["M_ClinicWall"]);
+                for (int b = 0; b < 14; b++)
+                    Box("Bottle", props, new Vector3(6.3f + b * 0.5f, 1.06f + row * 0.6f, 3.15f), new Vector3(0.12f, 0.24f, 0.12f),
+                        (b + row) % 3 == 0 ? M["M_PillGreen"] : M["M_Bottle"], false).GetComponent<Collider>().enabled = false;
+            }
+            Box("Calendar", props, new Vector3(5.24f, 1.7f, -1.2f), new Vector3(0.02f, 0.7f, 0.55f), M["M_Paper"], false);
+            Box("CalendarMark", props, new Vector3(5.25f, 1.6f, -1.1f), new Vector3(0.02f, 0.08f, 0.1f), M["M_LampRed"], false);
+            Inspect(f, "Calendar_Interact", new Vector3(5.5f, 1.7f, -1.2f), new Vector3(0.6f, 0.9f, 0.8f), "Takvime bak",
+                "LABORATUVAR TAKVİMİ", content.labCalendar.description, content.labCalendar, "F5_READ_CALENDAR");
+            BoxMinMax("Ledger", props, new Vector3(9.25f, 0.765f, -6.2f), new Vector3(9.75f, 0.79f, -5.8f), M["M_Paper"]);
+            Inspect(f, "Ledger_Interact", new Vector3(9.5f, 0.85f, -6.0f), new Vector3(1.0f, 0.4f, 0.8f), "Defteri oku",
+                "SK-7 DOZ DEFTERİ", content.doseLedger.description, content.doseLedger, "F5_READ_LEDGER");
+            SpotLight("Lab_Lamp", lights, new Vector3(9.5f, RoomH - 0.3f, -3.5f), new Vector3(90, 0, 0), clinicWhite, 55f, 10f, 125f, false);
+            PointLight("Lab_ShelfGlow", lights, new Vector3(9.5f, 1.8f, 2.4f), new Color(0.5f, 1f, 0.6f), 2f, 4.5f);
+
+            // ---------------- exam wing ----------------
+            BoxMinMax("Exam_E_1", geo, new Vector3(-9.2f, 0, -9.4f), new Vector3(-9f, RoomH, -6.6f), wall);
+            BoxMinMax("Exam_E_2", geo, new Vector3(-9.2f, 0, -5.2f), new Vector3(-9f, RoomH, -0.6f), wall);
+            BoxMinMax("Exam_E_3", geo, new Vector3(-9.2f, 0, 0.8f), new Vector3(-9f, RoomH, 3.2f), wall);
+            BoxMinMax("Exam_E_L1", geo, new Vector3(-9.2f, 2.8f, -6.6f), new Vector3(-9f, RoomH, -5.2f), wall);
+            BoxMinMax("Exam_E_L2", geo, new Vector3(-9.2f, 2.8f, -0.6f), new Vector3(-9f, RoomH, 0.8f), wall);
+            BoxMinMax("Exam_Split", geo, new Vector3(-14f, 0, -3.2f), new Vector3(-9.2f, RoomH, -3f), wall);
+            // Record room south wall with the hydraulic doorway (x -7.9..-6.3).
+            BoxMinMax("Rec_S_W", geo, new Vector3(-14f, 0, 3.2f), new Vector3(-7.9f, RoomH, 3.4f), wall);
+            BoxMinMax("Rec_S_E", geo, new Vector3(-6.3f, 0, 3.2f), new Vector3(-5.2f, RoomH, 3.4f), wall);
+            BoxMinMax("Rec_S_L", geo, new Vector3(-7.9f, 2.8f, 3.2f), new Vector3(-6.3f, RoomH, 3.4f), wall);
+
+            Model("SM_Bed", props, new Vector3(-12.4f, 0, -7.2f), 90f);
+            Model("SM_Cabinet", props, new Vector3(-13.6f, 0, -4.0f), 90f);
+            Model("SM_Table", props, new Vector3(-10.4f, 0, -8.4f), 0f);
+            BoxMinMax("PatientFile", props, new Vector3(-10.65f, 0.765f, -8.6f), new Vector3(-10.15f, 0.79f, -8.2f), M["M_Paper"]);
+            Inspect(f, "PatientFile_Interact", new Vector3(-10.4f, 0.85f, -8.4f), new Vector3(1.0f, 0.4f, 0.8f), "Dosyayı oku",
+                "HASTA DOSYASI — DENEK 41", content.patientFile.description, content.patientFile, "F5_READ_FILE");
+            SpotLight("Exam1_Lamp", lights, new Vector3(-11.6f, RoomH - 0.3f, -6.4f), new Vector3(90, 0, 0), clinicWhite, 42f, 8f, 110f, false)
+                .gameObject.AddComponent<FlickeringLight>().Configure(0.12f, 4f, 0.08f);
+            Model("SM_Bed", props, new Vector3(-12.4f, 0, 0.6f), 90f);
+            Model("SM_Chair", props, new Vector3(-10.4f, 0, -1.8f), 200f);
+            Model("SM_Cabinet", props, new Vector3(-13.6f, 0, 2.4f), 90f);
+            SpotLight("Exam2_Lamp", lights, new Vector3(-11.6f, RoomH - 0.3f, 0f), new Vector3(90, 0, 0), clinicWhite * 0.8f, 30f, 8f, 110f, false);
+            SpotLight("ExamCorr_Lamp", lights, new Vector3(-7.1f, RoomH - 0.3f, -2.5f), new Vector3(90, 0, 0), clinicWhite, 40f, 9f, 120f, false);
+
+            // ---------------- record room ----------------
+            for (int i = 0; i < 6; i++) Model("SM_Cabinet", props, new Vector3(-13.4f + i * 0.65f, 0, 6.9f), 180f);
+            Model("SM_Table", props, new Vector3(-10.2f, 0, 4.8f), 0f);
+            BoxMinMax("ProtocolFolder", props, new Vector3(-10.5f, 0.765f, 4.6f), new Vector3(-9.9f, 0.8f, 5.0f), M["M_LampRed"]);
+            Inspect(f, "Protocol_Interact", new Vector3(-10.2f, 0.85f, 4.8f), new Vector3(1.0f, 0.4f, 0.8f), "Belgeyi oku",
+                "BUDAMA PROTOKOLÜ", content.protocol.description, content.protocol, ContentFactory.F5ReadProtocol);
+            Model("SM_Table", props, new Vector3(-6.4f, 0, 6.2f), 90f);
+            BoxMinMax("Letter", props, new Vector3(-6.6f, 0.765f, 6.0f), new Vector3(-6.2f, 0.775f, 6.4f), M["M_Paper"]);
+            Inspect(f, "Letter_Interact", new Vector3(-6.4f, 0.85f, 6.2f), new Vector3(0.8f, 0.4f, 0.8f), "Mektubu oku",
+                "GÖNDERİLMEMİŞ MEKTUP", content.selinLetter.description, content.selinLetter, "F5_READ_LETTER");
+            SpotLight("Records_Lamp", lights, new Vector3(-9.5f, RoomH - 0.3f, 5.4f), new Vector3(90, 0, 0), new Color(1f, 0.85f, 0.7f), 45f, 8f, 120f, false);
+
+            // Hydraulic door: slides up into the ceiling when the irrigation pressure is right.
+            GameObject doorRoot = Group("HydraulicDoor", f, new Vector3(-7.1f, 0, 3.3f));
+            GameObject panel = Box("Panel", doorRoot.transform, new Vector3(0, 1.4f, 0), new Vector3(1.75f, 2.8f, 0.14f), M["M_Steel"], false);
+            GameObject lamp = Box("Lamp", doorRoot.transform, new Vector3(0, 3.05f, -0.12f), new Vector3(0.3f, 0.14f, 0.06f), M["M_LampRed"], false);
+            BoxMinMax("DoorPipe", props, new Vector3(-7.9f, 2.9f, 2.95f), new Vector3(-5.4f, 3.05f, 3.1f), M["M_Brass"]);
+            AudioSource doorAudio = doorRoot.AddComponent<AudioSource>();
+            doorAudio.spatialBlend = 1f; doorAudio.playOnAwake = false; doorAudio.minDistance = 2f; doorAudio.maxDistance = 20f;
+            var door = doorRoot.AddComponent<SlidingDoor>();
+            door.Configure(panel.transform, new Vector3(0, 2.75f, 0), doorAudio, A["SFX_HydraulicRelease"], lamp.GetComponent<Renderer>(), M["M_LampGreen"]);
+            var onPressure = Group("OnPressureOk", f).AddComponent<FlagReaction>();
+            onPressure.Configure(ContentFactory.F5PressureOk);
+            UnityEventTools.AddVoidPersistentListener(onPressure.OnSet, door.Open);
+        }
+
+        /// <summary>A small procedural plant (no colliders). Style differs per bed: fern, ivy, moss, linden.</summary>
+        private static void PlantShape(Transform parent, Vector3 pos, int style, System.Random rnd)
+        {
+            Transform plant = Group("Plant", parent, pos).transform;
+            plant.localRotation = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
+            Material leaf = style == 2 ? M["M_LeafDark"] : M["M_Leaf"];
+            switch (style)
+            {
+                case 0:
+                    for (int i = 0; i < 5; i++)
+                    {
+                        Transform fr = Group("Frond", plant).transform;
+                        fr.localRotation = Quaternion.Euler(-35f, i * 72f, 0);
+                        Box("Leaf", fr, new Vector3(0, 0.25f, 0.18f), new Vector3(0.14f, 0.02f, 0.55f), leaf, false);
+                    }
+                    break;
+                case 1:
+                    Box("Stake", plant, new Vector3(0, 0.6f, 0), new Vector3(0.03f, 1.2f, 0.03f), M["M_Wood"], false);
+                    for (int i = 0; i < 6; i++)
+                        Box("Leaf", plant, new Vector3(Mathf.Sin(i * 2.1f) * 0.09f, 0.2f + i * 0.17f, Mathf.Cos(i * 2.1f) * 0.09f), new Vector3(0.14f, 0.1f, 0.03f), leaf, false);
+                    break;
+                case 2:
+                    for (int i = 0; i < 3; i++)
+                        Box("Mound", plant, new Vector3((i - 1) * 0.18f, 0.05f, (float)rnd.NextDouble() * 0.2f), new Vector3(0.28f, 0.1f, 0.24f), leaf, false);
+                    break;
+                default:
+                    Box("Trunk", plant, new Vector3(0, 0.45f, 0), new Vector3(0.06f, 0.9f, 0.06f), M["M_Wood"], false);
+                    Box("Crown", plant, new Vector3(0, 1.0f, 0), new Vector3(0.55f, 0.4f, 0.55f), leaf, false);
+                    Box("Crown2", plant, new Vector3(0.1f, 1.25f, -0.05f), new Vector3(0.35f, 0.3f, 0.35f), leaf, false);
+                    break;
+            }
+            foreach (Collider c in plant.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        }
+
+        /// <summary>Kat 4 placeholder: the landing only, so the elevator has somewhere to arrive.</summary>
+        private static void BuildFloor4(Transform f)
         {
             float o = ShaftHalf + WallT;
             Transform geo = Group("Geometry", f).transform;
@@ -817,9 +1228,10 @@ namespace TheDescent.EditorTools
             BoxMinMax("Wall_W", geo, new Vector3(-6.4f, 0, -12.4f), new Vector3(-6, 4.5f, -o), M["Concrete"]);
             BoxMinMax("Wall_E", geo, new Vector3(6, 0, -12.4f), new Vector3(6.4f, 4.5f, -o), M["Concrete"]);
             BoxMinMax("Wall_S", geo, new Vector3(-6, 0, -12.4f), new Vector3(6, 4.5f, -12), M["Concrete"]);
-            WorldText(f, "Sign", "KAT 5 — BAHÇE", new Vector3(0, 3.2f, -11.95f), 180f, 5f, Palette.Moss * 1.6f);
-            SpotLight("Lamp", Group("Lights", f).transform, new Vector3(0, 4.2f, -7f), new Vector3(90, 0, 0), new Color(0.75f, 0.95f, 0.75f), 30f, 9f, 120f, false);
+            WorldText(f, "Sign", "KAT 4 — MAKİNE", new Vector3(0, 3.2f, -11.95f), 180f, 5f, new Color(1f, 0.6f, 0.3f));
+            SpotLight("Lamp", Group("Lights", f).transform, new Vector3(0, 4.2f, -7f), new Vector3(90, 0, 0), new Color(1f, 0.7f, 0.45f), 30f, 9f, 120f, false);
         }
+
 
         // TextMeshPro reads correctly when its forward (+z) points AWAY from the viewer:
         // yaw 0 = read from the -z side, yaw 180 = read from the +z side.
@@ -1096,7 +1508,7 @@ namespace TheDescent.EditorTools
             TMP_Text objective = Text("Objective", hud, "", 28, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(0, 1), new Vector2(66, -230), new Vector2(760, -96), text);
             Image promptBg = Panel("Prompt", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-420, 150), new Vector2(420, 210), new Color(0.05f, 0.06f, 0.08f, 0.75f));
             TMP_Text prompt = Text("PromptText", promptBg.transform, "", 28, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, text);
-            TMP_Text note = Text("Notification", hud, "", 28, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-700, -200), new Vector2(700, -110), text);
+            TMP_Text note = Text("Notification", hud, "", 28, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-520, -330), new Vector2(520, -230), text);
             TMP_Text title = Text("FloorTitle", hud, "", 76, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-900, -60), new Vector2(900, 340), text);
             title.characterSpacing = 8;
             Panel("Crosshair", hud, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-3, -3), new Vector2(3, 3), new Color(1, 1, 1, 0.35f));
@@ -1278,7 +1690,7 @@ namespace TheDescent.EditorTools
             Button creditsBtn = Button("Credits", menuBg.transform, "Emeği geçenler", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
             Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -320), new Vector2(560, -250), 32);
             TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -400), new Vector2(1100, -340), new Color(0.9f, 0.45f, 0.35f));
-            Text("Version", menuBg.transform, "sürüm 0.4 · geliştirme yapısı · Kat 7–6 oynanabilir", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
+            Text("Version", menuBg.transform, "sürüm 0.4 · geliştirme yapısı · Kat 7–5 oynanabilir", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
 
             // ---- confirm: new game over an existing save ----
             Image confirmBg = Panel("ConfirmNewGame", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.85f));
