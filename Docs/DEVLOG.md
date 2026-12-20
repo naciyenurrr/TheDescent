@@ -381,3 +381,70 @@ Testte görülen zorluk: ana şalterin sesi Kazancı'yı ön kapıdan getiriyor,
 - Kat 3 yalnızca boş bir iniş alanı.
 - Kayıt klasöründe şu an testten kalan bir Kat 4 başlangıç kaydı var.
 - 1280×720 çökmesi hâlâ açık.
+
+## Aşama 8 — Kat 3: Koğuş (2026-12-20)
+
+**İçerik**
+- Kat 3 seviyesi: hol, nöbet kulübesi, koridor, koğuş (ranzalar, 5 dolap), yemekhane (3 masa, anahtar panosu),
+  çamaşırhane (çamaşır makineleri, 3 kurutucu), bakım odası ve ikisini bağlayan 1,35 m yüksekliğinde tünel.
+  Sıcak sarı ışık, yumuşak kırmızı vurgu, koğuş uğultusu ve çamaşır makinesi sesi.
+- NPC'ler: **Mara** (yukarıdan inmiş), **Defne**, **Kaan**. Her birinin güven puanı var (`F3_TRUST_*` sayaçları).
+  - Defne fotoğrafı geri verilmeden (güven ≥ 1) Salı gecesini anlatmıyor.
+  - Dürüst biri seni eşyaları karıştırırken görürse güveni düşüyor; Mara'ya yanlış kişiyi söylersen güveni düşüyor.
+    Güven sıfırın altına inince özür dilemeden konuşma ilerlemiyor.
+- Bekçi: **Muhbir** (Kaan). Muhbir maskesi düşmeden seni bir aramayı yaparken görürse anons çalar,
+  nöbetçi 25 sn boyunca tam dikkatle oraya gelir. Diğer zamanlarda nöbetçi ilgisiz (görüş %25).
+  Arama istemi o an kimin baktığını gösteriyor ("Kaan bakıyor"). Kaan ve Defne etrafa bakınıyor.
+- Bulmaca (çıkarım): koğuş listesi (Mara Çarşamba geldi; Yusuf ve Ece revirde), oturma düzeni
+  (Kanca 3'ün önünde yalnızca Kaan oturuyordu), vardiya defteri (Kurutucu 2 yalnızca gece vardiyasında çalıştı)
+  ve kurutucudaki anahtar. Dört kanıt olmadan "Muhbiri buldum" seçeneği gri. İfadeler destekleyici
+  (Kaan'ın yalanı defterle çelişiyor).
+- Karar: Kaan'ı **teslim et** (nöbetçi götürür, asansör açılır) ya da **kurtar** (çamaşırhanedeki ızgara açılır,
+  tünelden eğilerek bakım odasına git, asansör kilidini çek). `F3_HANDED_OVER` / `F3_SPARED` Kat 1 için saklanıyor.
+- Açığa çıkan: Mara, Kat 7'deki notu bırakan; oyuncuyu tanıyor ve verilen sözü hatırlatıyor. **14 Mart** tarihi
+  Kat 2 kodu için ipucu olarak veriliyor. Kararına göre iki ayrı konuşma.
+- 10 ipucu, 6 adımlı görev zinciri, Kat 2 geçici iniş alanı, "BÖLÜM V — SON". Menü: "Kat 7–3 oynanabilir".
+- Yeni kodlar: `WardWatch`, `WardWitness`, `SuspiciousSearch`, `FlagLever`; `ProgressionManager.AddCounter`.
+- Yeni sesler (numpy): anons çanı, dolap, koğuş uğultusu (döngü), çamaşır makinesi (döngü).
+
+**Test (editör, betikle: `AgentScripts/PlaytestF3.cs`)**
+
+| Kontrol | Sonuç |
+|---|---|
+| Kat 3 kaydından devam: kat, hedef, asansör kilitli | GEÇTİ |
+| Mara ilk konuşma → `MET`, Mara'nın anlattığı ipucu | GEÇTİ |
+| Kanıtsızken "Muhbiri buldum" gri | GEÇTİ |
+| Kaan'ın ifadesi; Defne güvensizken anlatmıyor | GEÇTİ |
+| 4 ipucu nesnesi (liste, oturma düzeni, defter, fotoğraf) | GEÇTİ |
+| Fotoğraf → Defne güveni 1, ifadesini veriyor | GEÇTİ |
+| Kaan bakarken dolabını aç → istemde uyarı, ihbar 1, nöbetçi Investigate → Search → Return, 25 sn sonra yine ilgisiz | GEÇTİ |
+| Kimse bakmıyorken Mara'nın dolabı → ihbar yok, güven değişmiyor | GEÇTİ |
+| Defne bakarken kurutucu → anahtar alınıyor, Defne güveni 1→0 | GEÇTİ |
+| Yanlış suçlama (Defne) → Mara güveni −1, suçlama kapalı; özür → 0 | GEÇTİ |
+| Doğru suçlama (Kaan) → `INFORMANT_KNOWN` | GEÇTİ |
+| Kurtar → ızgara açık; tünel eğilerek 12/12 noktada geçilebilir, ayakta 11/12 noktada kapalı (son nokta bakım odası); ~45 m, ~35 sn | GEÇTİ |
+| Kol → asansör açık, bakım kapısı açık, kol görsel olarak çekili | GEÇTİ |
+| Mara açıklaması (kurtarma sürümü) → söz, 14 Mart ipucu | GEÇTİ |
+| Asansörü çağır → bin → Kat 2, bölüm sonu kartı | GEÇTİ |
+| Teslim et (ayrı kayıttan) → Kaan sahneden kalkıyor, asansör ve kapı açık; Mara'nın teslim sürümü | GEÇTİ |
+| Kayıttan yükleme (kurtarıldı / teslim edildi): ızgara, kapı, Kaan, kol, kilit doğru | GEÇTİ |
+| Ekran görüntüleri: hol/koridor, koğuş, dolaplar, yemekhane, çamaşırhane, bakım odası | kontrol edildi |
+
+Ekran görüntüleriyle bulunup düzeltilenler: bakım odasındaki kol duvarın içindeydi; masa numaraları bir yandan
+ayna gibi okunuyordu; odalar ve duvarlar fazla koyuydu. Testte bulunan: teslim yolunda kol görseli güncellenmiyordu.
+
+**Build (TheDescent_20261220_2144, 106 MB, 0 hata, 0 uyarı)**
+- Benchmark (Yüksek, 1920×1080): Kat 7 628–693 FPS; Kat 5 463–464 FPS; Kat 4 475 FPS;
+  **Kat 3 yemekhane 542 FPS (GPU 0,56 ms)**. Hepsinde GC 0 KB.
+- Gerçek ayarlar (3 çalıştırma): 60 FPS, p99 16,95–16,99 ms, GC 0 KB, GPU 2,05–2,14 ms.
+- Süreç CPU'su %90–96. Aynı anda arka arkaya: önceki build (2116) %91, bu build %93. Fark makinenin durumundan.
+- Player.log'da hata yok.
+
+**Bilinen sınırlar**
+- Kat 3 build'de elle oynanmadı; editörde betikle test edildi. Görülme testlerinde tanığın bakış yönü test için sabitlendi;
+  gerçek bakınma döngüsünde zamanlama elle denenmedi.
+- Tünel geçişi fizik kapsülüyle doğrulandı, gerçek eğilerek yürüyüşle değil.
+- Mahkûmlar yürümüyor; yerlerinde durup etrafa bakınıyorlar.
+- Güven puanı şimdilik yalnızca Kat 3 içinde etkili; Kat 1'e yalnızca teslim/kurtar kararı taşınıyor.
+- Kat 2 yalnızca boş bir iniş alanı. 1280×720 çökmesi hâlâ açık.
+- Kayıt klasöründe şu an testten kalan bir Kat 3 başlangıç kaydı var.

@@ -47,6 +47,15 @@ namespace TheDescent.EditorTools
         public const string F4BekirTruth = "F4_BEKIR_TRUTH";
         public const string ArrivedF3 = "ARRIVED_F3";
 
+        public const string F3MetMara = "F3_MET_MARA";
+        public const string F3InformantKnown = "F3_INFORMANT_KNOWN";
+        public const string F3Decided = "F3_DECIDED";
+        public const string F3HandedOver = "F3_HANDED_OVER";       // read by Floor 1's ending
+        public const string F3Spared = "F3_SPARED";                // read by Floor 1's ending
+        public const string F3ElevatorOpen = "F3_ELEVATOR_OPEN";   // unlocks the elevator
+        public const string F3MaraPromise = "F3_MARA_PROMISE";
+        public const string ArrivedF2 = "ARRIVED_F2";
+
         /// <summary>Irrigation lines: which days each plant bed is watered. Today (lab calendar) is Thursday.</summary>
         public static readonly (string valve, string plant, string days, float bar)[] F5Lines =
         {
@@ -69,7 +78,9 @@ namespace TheDescent.EditorTools
         public class Content
         {
             public ClueData intakeForm, rules, maraWarning, scratches;
-            public FloorData floor7, floor6, floor5, floor4, floor3;
+            public FloorData floor7, floor6, floor5, floor4, floor3, floor2;
+            public ClueData maraAccount, roster, seating, laundryLog, hookKey, kaanStatement, defneStatement, kaanLetter, defnePhoto, maraDate;
+            public List<ConditionalDialogue> mara3 = new List<ConditionalDialogue>(), defne = new List<ConditionalDialogue>(), kaan = new List<ConditionalDialogue>();
             public ClueData loadChart, bekirLog, breakerSequence, cycleDiagram, energyLedger;
             public List<ConditionalDialogue> bekir = new List<ConditionalDialogue>();
             public ClueData[] plantLabels;
@@ -217,6 +228,7 @@ namespace TheDescent.EditorTools
 
             BuildFloor5Content(c);
             BuildFloor4Content(c);
+            BuildFloor3Content(c);
 
             // ---------------- Teo (Denek 29): paranoid former technician ----------------
             DialogueData teoAfterLoop = Dialogue("DLG_Teo_AfterLoop",
@@ -407,9 +419,6 @@ namespace TheDescent.EditorTools
             c.floor4.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Motorda güç yok.";
             EditorUtility.SetDirty(c.floor4);
 
-            c.floor3 = Floor("Floor_03_Ward", 3, "Koğuş", "Burada insanlar yaşıyor. Hâlâ.", "F3_UNLOCKED",
-                new Color(0.1f, 0.08f, 0.05f), 0.02f, new Color(0.45f, 0.38f, 0.3f),
-                ("Kat 3'ü keşfet.", "F3_EXPLORED", "Bu kat henüz yapım aşamasında."));
 
             // ---------------- Usta Bekir ----------------
             DialogueChoice askTruth = ChCond("Kazan dairesindeki şema: \"Bir denek iner, bir denek uyanır.\" Bu ne demek?", "truth",
@@ -485,6 +494,208 @@ namespace TheDescent.EditorTools
             }
             return all.ToArray();
         }
+
+        // =====================================================================================
+        //  FLOOR 3 — THE WARD ("Koğuş")
+        //  Mara (17, came down from above), Defne, Kaan. The guardian is the informant: one of them
+        //  reports to the night guard. Deduction from physical evidence, then a decision.
+        // =====================================================================================
+        private static void BuildFloor3Content(Content c)
+        {
+            // ---------------- clues ----------------
+            c.maraAccount = Clue("F3_MARA_ACCOUNT", "Mara'nın Anlattığı", 3,
+                "\"Salı gecesi biri nöbet kulübesinin <b>arka kapısını</b> açıp ihbar kutusuna not bıraktı. Ertesi sabah tünel planımız ortaya çıktı.\"\n" +
+                "\"O kapı yalnızca yemekhanedeki <b>Kanca 3</b>'te asılı anahtarla açılır.\"");
+            c.roster = Clue("F3_ROSTER", "Koğuş Listesi", 3,
+                "KOĞUŞ 3 — MEVCUT\nDefne — 2 yıldır · Kaan — 3 yıldır\nYusuf, Ece — <b>Pazartesi'den beri revirde</b>\n" +
+                "El yazısıyla eklenmiş: <b>Mara (17)</b> — üst kattan transfer, <b>Çarşamba 06:00</b>.");
+            c.seating = Clue("F3_SEATING", "Yemekhane Oturma Düzeni", 3,
+                "SALI AKŞAM YEMEĞİ\nMasa 1 (kapı yanı): Defne, Yusuf <size=80%>(boş)</size>\nMasa 2: —\n" +
+                "Masa 3 (anahtar panosunun önü): <b>Kaan</b>, Ece <size=80%>(boş)</size>\n" +
+                "Aşçının notu: \"Salı yemekten sonra <b>Kanca 3</b> boştu. Masa 3'ten başka kimse panoya uzanamaz.\"");
+            c.laundryLog = Clue("F3_LAUNDRY_LOG", "Çamaşırhane Vardiya Defteri", 3,
+                "SALI GECE VARDİYASI\nDefne 22:00 – 02:00\nKaan 22:00 – 23:30\n" +
+                "Not: <b>Kurutucu 2</b> o gün yalnızca gece vardiyasında çalıştırıldı.");
+            c.hookKey = Clue("F3_HOOK_KEY", "Kurutucudaki Anahtar", 3,
+                "Kurutucu 2'nin tüy filtresinin içinde, hâlâ ılık bir anahtar.\nEtiketi: <b>KANCA 3 — Nöbet kulübesi, arka kapı</b>.\n" +
+                "Biri onu kullandıktan sonra çamaşırların arasına saklamış.");
+            c.kaanStatement = Clue("F3_KAAN_STATEMENT", "Kaan'ın İfadesi", 3,
+                "\"Salı akşamı yemekten sonra doğruca koğuşa döndüm. Çamaşırhaneye o gece hiç uğramadım.\"");
+            c.defneStatement = Clue("F3_DEFNE_STATEMENT", "Defne'nin İfadesi", 3,
+                "\"Kaan 23:30'da çıktı. Çıkmadan önce kurutucu 2'nin başında oyalandı; ben katlamaya dönmüştüm, ne yaptığını görmedim.\"");
+            c.kaanLetter = Clue("F3_KAAN_LETTER", "Dolaptaki Mektup", 3,
+                "Kaan'ın dolabında, katlanmış bir mektup: \"Baba, mektubun geldi. Annem iyi. Ne zaman geleceksin?\"\n" +
+                "Zarfın üstünde mor bir damga: <b>TESİS POSTASI — ÖDÜL 12</b>.");
+            c.defnePhoto = Clue("F3_DEFNE_PHOTO", "Yıpranmış Fotoğraf", 3,
+                "Yemekhanede bir masanın altında: denize bakan iki kız çocuğu. Arkasında: \"Defne ve Duru, 2009\".");
+            c.maraDate = Clue("F3_MARA_DATE", "Mara'nın Tarihi", 3,
+                "Bana verdiğin söz: \"Bir dahaki sefere ikimiz birden çıkacağız.\"\nTarih: <b>14 MART</b>. Kırkıncı inişinden önceki gece.");
+            c.allClues.AddRange(new[] { c.maraAccount, c.roster, c.seating, c.laundryLog, c.hookKey,
+                                        c.kaanStatement, c.defneStatement, c.kaanLetter, c.defnePhoto, c.maraDate });
+            ClueData[] evidence = { c.roster, c.seating, c.laundryLog, c.hookKey };
+
+            // ---------------- floor ----------------
+            c.floor3 = Floor("Floor_03_Ward", 3, "Koğuş", "Burada insanlar yaşıyor. Hâlâ.", F3ElevatorOpen,
+                new Color(0.12f, 0.09f, 0.05f), 0.018f, new Color(0.5f, 0.42f, 0.32f),
+                ("Koğuştakilerle tanış: Mara'yı bul.", F3MetMara,
+                 "Mara <b>yemekhanede</b>, koridorun doğusunda."),
+                ("Muhbiri bul.", F3InformantKnown,
+                 "Dört kanıt gerek: <b>koğuş listesi</b>, <b>yemekhane oturma düzeni</b>, <b>çamaşırhane defteri</b> ve kayıp <b>anahtar</b>. " +
+                 "Hepsine uyan tek bir kişi var. Bulunca Mara'ya söyle. Birinin eşyalarını karıştırırken kimin baktığına dikkat et: " +
+                 "muhbir görürse nöbetçiye haber verir."),
+                ("Muhbirle yüzleş ve kararını ver.", F3Decided,
+                 "Kaan <b>koğuşta</b>, dolapların yanında."),
+                ("Asansörün kilidini aç.", F3ElevatorOpen,
+                 "Kaan'ı koruduysan: çamaşırhanenin batı duvarındaki ızgaradan tünele gir (<b>eğilerek</b>), " +
+                 "bakım odasındaki <b>asansör kilidi</b> kolunu çek."),
+                ("Mara'yla son kez konuş.", F3MaraPromise,
+                 "Mara yemekhanede."),
+                ("Asansörle aşağı in.", ArrivedF2,
+                 "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
+            c.floor3.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Koğuş 3'te sayım sürüyor.";
+            EditorUtility.SetDirty(c.floor3);
+
+            c.floor2 = Floor("Floor_02_Archive", 2, "Arşiv ve Güvenlik", "Her şeyin yazıldığı yer.", "F2_UNLOCKED",
+                new Color(0.1f, 0.03f, 0.03f), 0.02f, new Color(0.4f, 0.3f, 0.32f),
+                ("Kat 2'yi keşfet.", "F2_EXPLORED", "Bu kat henüz yapım aşamasında."));
+
+            // ---------------- Mara ----------------
+            DialogueData MaraReveal(string asset, string decisionLine) => Dialogue(asset,
+                N("start", "(Uzun süre yüzüne bakıyor.) Yedinci katta, hücrenin altına o notu ben bıraktım. Çünkü seni tanıyordum.", "two"),
+                N("two", decisionLine, "three"),
+                N("three", "Sen kırk kez indin. Ben on yedi. Bir keresinde, tam bu masada, bana bir söz verdin.", null,
+                    Ch("Ne sözü?", "promise"), Ch("Hatırlamıyorum.", "forgot")),
+                N("forgot", "Biliyorum. Hiçbir zaman hatırlamıyorsun. O yüzden ben hatırlıyorum.", "promise"),
+                N("promise", "\"Bir dahaki sefere ikimiz birden çıkacağız.\" Tarihi unutmadım: <b>14 Mart</b>. Kırkıncı inişinden önceki gece. " +
+                             "Aşağıda birileri sana tarih soracak. Bunu söyle.", "end",
+                    new[] { GiveClue(c.maraDate), SetFlag(F3MaraPromise) }),
+                N("end", "Git. Bu sefer sözünü tut.", ""));
+
+            DialogueData maraAfter = Dialogue("DLG_Mara_F3_After",
+                N("start", "Asansör seni bekliyor. 14 Mart. Unutma.", ""));
+            DialogueData revealHanded = MaraReveal("DLG_Mara_F3_Reveal_Handed",
+                "Kaan'ı verdin. Belki haklıydın. Ama buradakiler de hep böyle başladı: birini vererek.");
+            DialogueData revealSpared = MaraReveal("DLG_Mara_F3_Reveal_Spared",
+                "Kaan'ı korudun. Eskiden de böyleydin. Herkesi kurtarmaya çalışırdın, sonunda kendini bile.");
+            DialogueData maraWaiting = Dialogue("DLG_Mara_F3_Waiting",
+                N("start", "Kaan koğuşta, dolapların yanında. Ne yapacağına sen karar ver. Ben karışmam.", ""));
+
+            DialogueData maraHub = Dialogue("DLG_Mara_F3_Hub",
+                N("start", "Bir şey buldun mu?", null,
+                    ChIf("Muhbiri buldum.", "accuse", null, new[] { DistrustFlag("MARA") }, evidence, false),
+                    Ch("O gece ne olduğunu bir daha anlat.", "story"),
+                    ChIf("Eşyalarını karıştırdığım için özür dilerim.", "sorry", new[] { DistrustFlag("MARA") }, null, null, true, RaiseEvent("TRUST+MARA")),
+                    ChIf("(Mara sana güvenmiyor. Önce özür dile.)", "", new[] { DistrustFlag("MARA") }, null, null, true),
+                    Ch("Sonra konuşuruz.", "")),
+                N("story", "Salı gecesi biri nöbet kulübesinin arka kapısını açtı ve ihbar kutusuna not bıraktı. O kapıyı Kanca 3'teki anahtar açar. " +
+                           "Kimin aldığını, nereye sakladığını bul. Kanıtlar konuşur; insanlar yalan söyler.", ""),
+                N("sorry", "(Omuz silkiyor.) Burada herkes herkesi karıştırıyor. Bir dahakine bana sor.", ""),
+                N("accuse", "Kim?", null,
+                    Ch("Defne.", "wrong", RaiseEvent("TRUST-MARA")),
+                    Ch("Kaan.", "right", SetFlag(F3InformantKnown)),
+                    Ch("Sensin, Mara.", "wrongMara", RaiseEvent("TRUST-MARA"))),
+                N("wrong", "(Başını sallıyor.) Kanıtların bunu söylemiyor. Bir daha bak: kim nerede oturdu, kim ne zaman oradaydı.", ""),
+                N("wrongMara", "Salı gecesi ben daha yukarıdaydım. Listeye bak.", ""),
+                N("right", "(Sesini alçaltıyor.) Masa 3. Gece vardiyası. Kurutucu. ...Kaan'ın bir kızı var dışarıda. " +
+                           "Onu nöbetçiye verirsen sayım biter, asansör açılır. Vermezsen... başka bir yol bulman gerekir. Karar senin.", ""));
+
+            DialogueData maraFirst = Dialogue("DLG_Mara_F3_First",
+                N("start", "(Tabağını itip sana bakıyor. Bir an bir şey söyleyecek gibi oluyor.) ...Otur. Burada ayakta durana bakarlar.", null,
+                    Ch("Seni yukarıda gördüm. Kat 7'de.", "seen"),
+                    Ch("Asansör neden kilitli?", "lock")),
+                N("seen", "Herkes birini bir yerde görmüştür. Şimdi bunun sırası değil.", "lock"),
+                N("lock", "Sayım. Biri bizi sattı: Salı gecesi nöbet kulübesinin arka kapısını açıp ihbar kutusuna not bıraktı. " +
+                          "Tünel planımız ertesi sabah ortaya çıktı. Muhbir bulunana kadar koğuş kilitli, asansör de.", "who",
+                    new[] { GiveClue(c.maraAccount), SetFlag(F3MetMara) }),
+                N("who", "O kapı yalnızca yemekhanedeki Kanca 3'teki anahtarla açılır. Anahtar o geceden beri kayıp. " +
+                         "Koğuş listesine, oturma düzenine, çamaşırhane defterine bak. Bulunca bana gel.", null,
+                    Ch("Neden ben?", "why"), Ch("Bakacağım.", "")),
+                N("why", "Çünkü sen kimseye ait değilsin. Henüz.", ""));
+
+            c.mara3.Add(Cond("Söz verildikten sonra", maraAfter, required: new[] { F3MaraPromise }));
+            c.mara3.Add(Cond("Teslim ettikten sonra: tanıma", revealHanded, required: new[] { F3HandedOver }));
+            c.mara3.Add(Cond("Kurtardıktan sonra: tanıma", revealSpared, required: new[] { F3Spared }));
+            c.mara3.Add(Cond("Muhbir bulundu, karar bekleniyor", maraWaiting, required: new[] { F3InformantKnown }));
+            c.mara3.Add(Cond("Tanıştıktan sonra", maraHub, required: new[] { F3MetMara }));
+            c.mara3.Add(Cond("İlk karşılaşma", maraFirst));
+
+            // ---------------- Defne ----------------
+            DialogueData defneAfter = Dialogue("DLG_Defne_After",
+                N("start", "Kaan'ın kızı da bir fotoğraf olarak kalacak artık, değil mi? (Çamaşırı katlamaya devam ediyor.)", ""));
+            DialogueData defneSpared = Dialogue("DLG_Defne_Spared",
+                N("start", "Kaan bana anlattı. Onu vermedin. ...Teşekkür etmeyeceğim. Ama unutmayacağım.", ""));
+            DialogueData defneCold = Dialogue("DLG_Defne_Cold",
+                N("start", "(Sırtını dönüyor.) Benim eşyalarımla ne işin vardı?", null,
+                    Ch("Özür dilerim. Bir daha olmayacak.", "sorry", RaiseEvent("TRUST+DEFNE")),
+                    Ch("(Git.)", "")),
+                N("sorry", "...Göreceğiz.", ""));
+            DialogueData defneTrusting = Dialogue("DLG_Defne_Trust",
+                N("start", "Fotoğraf için... sağ ol. Duru, kız kardeşim. Bir şey sormak istiyordun.", null,
+                    Ch("Salı gecesi çamaşırhanede ne gördün?", "tuesday"),
+                    Ch("Kaan nasıl biri?", "kaan"),
+                    Ch("Yok bir şey.", "")),
+                N("tuesday", "Kaan 23:30'da çıktı. Çıkmadan önce kurutucu 2'nin başında oyalandı. Ben katlamaya dönmüştüm, ne yaptığını görmedim.", "",
+                    new[] { GiveClue(c.defneStatement) }),
+                N("kaan", "İyi biridir. Fazla iyi. Dışarıda bir kızı var; her hafta mektup bekler. Burada kimseye her hafta mektup gelmez.", ""));
+            DialogueData defneWary = Dialogue("DLG_Defne_Wary",
+                N("start", "(Çarşafları kurutucudan çekiyor, sana bakmıyor.) Yeni misin? Burada yeni olanlar çok soru sorar.", null,
+                    ChIf("Yemekhanede bunu buldum. Senin mi?", "photo", null, new[] { "F3_PHOTO_RETURNED" }, new[] { c.defnePhoto }, true,
+                        RaiseEvent("TRUST+DEFNE"), SetFlag("F3_PHOTO_RETURNED")),
+                    Ch("Salı gecesi burada mıydın?", "guarded"),
+                    Ch("Kolay gelsin.", "")),
+                N("photo", "(Fotoğrafı elinden alıyor, uzun süre bakıyor.) ...Duru. Bunu üç gündür arıyordum. Peki. Sor bakalım.", ""),
+                N("guarded", "Seni tanımıyorum. Tanımadığım biriyle o geceyi konuşmam.", ""));
+            c.defne.Add(Cond("Teslim ettikten sonra", defneAfter, required: new[] { F3HandedOver }));
+            c.defne.Add(Cond("Kurtardıktan sonra", defneSpared, required: new[] { F3Spared }));
+            c.defne.Add(Cond("Güven kırıldı", defneCold, required: new[] { DistrustFlag("DEFNE") }));
+            c.defne.Add(Cond("Güveniyor", defneTrusting, required: new[] { TrustFlag("DEFNE") }));
+            c.defne.Add(Cond("Temkinli", defneWary));
+
+            // ---------------- Kaan ----------------
+            DialogueData kaanSpared = Dialogue("DLG_Kaan_Spared",
+                N("start", "Izgara çamaşırhanenin batı duvarında. Tünel alçak; eğilerek git. Bakım odasındaki kol asansörün kilidini açar. " +
+                           "...Kızım bir gün sorarsa, babası kimseyi satmadı de. Yalan olsun.", ""));
+            DialogueData kaanConfront = Dialogue("DLG_Kaan_Confront",
+                N("start", "(Dolabın kapağını kapatıyor. Sesin tonundan anlıyor.) ...Mara'ya söyledin, değil mi?", null,
+                    Ch("Anahtar kurutucudaydı, Kaan. Masa 3'te sen oturuyordun.", "admit")),
+                N("admit", "Her ihbara bir mektup veriyorlar. Kızımdan. On iki mektup oldu. On ikinci mektupta \"ne zaman geleceksin\" diye soruyor.", "plead"),
+                N("plead", "Beni nöbetçiye verirsen sayım biter, asansörün açılır. Vermezsen... çamaşırhanenin arkasında bir tünel var. " +
+                           "Bakım odasına çıkar. Kilidi oradan açabilirsin. Kimse bilmez.", null,
+                    Ch("Seni nöbetçiye teslim ediyorum.", "handover",
+                        SetFlag(F3HandedOver), SetFlag(F3Decided), SetFlag(F3ElevatorOpen)),
+                    Ch("Kimseye söylemeyeceğim. Tüneli göster.", "spare",
+                        SetFlag(F3Spared), SetFlag(F3Decided), RaiseEvent("TRUST+KAAN"))),
+                N("handover", "(Gözlerini kapatıyor.) Anlıyorum. ...Ben de senin yerinde olsam belki böyle yapardım.", ""),
+                N("spare", "(Bir süre konuşamıyor.) Izgara batı duvarında. Tünel alçak, eğilerek git. Bakım odasındaki kol asansörün kilidini açar.", ""));
+            DialogueData kaanFriendly = Dialogue("DLG_Kaan_Friendly",
+                N("start", "Hoş geldin, komşu. Alt ranza boş, istersen senin olsun. Burada kimse kimseye güvenmez ama ben denerim.", null,
+                    Ch("Salı akşamı neredeydin?", "tuesday"),
+                    Ch("Muhbir kim olabilir?", "who"),
+                    Ch("Sonra görüşürüz.", "")),
+                N("tuesday", "Yemekten sonra doğruca koğuşa döndüm. Çamaşırhaneye o gece hiç uğramadım. Neden sordun?", "",
+                    new[] { GiveClue(c.kaanStatement) }),
+                N("who", "Bilmem. Defne pek konuşmaz, Mara yeni geldi. Herkes birini suçluyor. Ben kimseyi suçlamam.", ""));
+            c.kaan.Add(Cond("Kurtarıldıktan sonra", kaanSpared, required: new[] { F3Spared }));
+            c.kaan.Add(Cond("Muhbir bulundu", kaanConfront, required: new[] { F3InformantKnown }));
+            c.kaan.Add(Cond("Dostça (henüz bilinmiyor)", kaanFriendly));
+        }
+
+        private static string TrustFlag(string id) => "F3_TRUST_" + id;
+        private static string DistrustFlag(string id) => "F3_DISTRUST_" + id;
+
+        /// <summary>A choice with any mix of required/forbidden flags and required clues.</summary>
+        private static DialogueChoice ChIf(string text, string next, string[] required, string[] forbidden, ClueData[] clues, bool hide,
+                                           params DialogueAction[] actions) =>
+            new DialogueChoice
+            {
+                text = text, nextNodeId = next, hideIfUnavailable = hide, actions = new List<DialogueAction>(actions),
+                condition = new DialogueCondition
+                {
+                    requiredFlags = new List<string>(required ?? new string[0]),
+                    forbiddenFlags = new List<string>(forbidden ?? new string[0]),
+                    requiredClues = new List<ClueData>(clues ?? new ClueData[0])
+                }
+            };
 
         // ================= helpers =================
 

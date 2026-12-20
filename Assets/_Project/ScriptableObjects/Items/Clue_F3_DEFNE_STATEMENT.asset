@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F3_DEFNE_STATEMENT
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F3_DEFNE_STATEMENT
+  floor: 3
+  title: "Defne'nin \u0130fadesi"
+  description: "\"Kaan 23:30'da \xE7\u0131kt\u0131. \xC7\u0131kmadan \xF6nce kurutucu
+    2'nin ba\u015F\u0131nda oyaland\u0131; ben katlamaya d\xF6nm\xFC\u015Ft\xFCm,
+    ne yapt\u0131\u011F\u0131n\u0131 g\xF6rmedim.\""

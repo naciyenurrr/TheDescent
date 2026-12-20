@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Mara_F3_First
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "(Taba\u011F\u0131n\u0131 itip sana bak\u0131yor. Bir an bir \u015Fey s\xF6yleyecek
+      gibi oluyor.) ...Otur. Burada ayakta durana bakarlar."
+    choices:
+    - text: "Seni yukar\u0131da g\xF6rd\xFCm. Kat 7'de."
+      nextNodeId: seen
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Asans\xF6r neden kilitli?"
+      nextNodeId: lock
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: seen
+    speaker: 
+    text: "Herkes birini bir yerde g\xF6rm\xFC\u015Ft\xFCr. \u015Eimdi bunun s\u0131ras\u0131
+      de\u011Fil."
+    choices: []
+    nextNodeId: lock
+    onEnter: []
+  - id: lock
+    speaker: 
+    text: "Say\u0131m. Biri bizi satt\u0131: Sal\u0131 gecesi n\xF6bet kul\xFCbesinin
+      arka kap\u0131s\u0131n\u0131 a\xE7\u0131p ihbar kutusuna not b\u0131rakt\u0131.
+      T\xFCnel plan\u0131m\u0131z ertesi sabah ortaya \xE7\u0131kt\u0131. Muhbir
+      bulunana kadar ko\u011Fu\u015F kilitli, asans\xF6r de."
+    choices: []
+    nextNodeId: who
+    onEnter:
+    - type: 2
+      value: 
+      clue: {fileID: 11400000, guid: 61e9b12dfbff3024cbb7cc1a0699b281, type: 2}
+    - type: 0
+      value: F3_MET_MARA
+      clue: {fileID: 0}
+  - id: who
+    speaker: 
+    text: "O kap\u0131 yaln\u0131zca yemekhanedeki Kanca 3'teki anahtarla a\xE7\u0131l\u0131r.
+      Anahtar o geceden beri kay\u0131p. Ko\u011Fu\u015F listesine, oturma d\xFCzenine,
+      \xE7ama\u015F\u0131rhane defterine bak. Bulunca bana gel."
+    choices:
+    - text: Neden ben?
+      nextNodeId: why
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Bakaca\u011F\u0131m."
+      nextNodeId: 
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: why
+    speaker: 
+    text: "\xC7\xFCnk\xFC sen kimseye ait de\u011Filsin. Hen\xFCz."
+    choices: []
+    nextNodeId: 
+    onEnter: []

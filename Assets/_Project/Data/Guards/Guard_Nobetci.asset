@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 304b70c4b34934b40a3c32d6e14f79ef, type: 3}
+  m_Name: Guard_Nobetci
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.AI.GuardConfig
+  displayName: "N\xF6bet\xE7i"
+  viewDistance: 11
+  viewAngle: 60
+  peripheralDistance: 1.2
+  crouchVisibility: 0.6
+  eyeHeight: 1.65
+  secondsToDetect: 1
+  suspicionDecay: 0.25
+  investigateThreshold: 0.35
+  hearing: 0.6
+  hearingThreshold: 0.25
+  noiseSuspicion: 0.2
+  idleSoundInterval: 0
+  patrolSpeed: 1.1
+  investigateSpeed: 2.6
+  chaseSpeed: 4.2
+  waitAtPoint: 6
+  loseSightTime: 3
+  searchDuration: 12
+  searchRadius: 5
+  captureDistance: 1.3
+  alertRadius: 0
+  torch: 1
+  torchColor: {r: 1, g: 0.9, b: 0.7, a: 1}

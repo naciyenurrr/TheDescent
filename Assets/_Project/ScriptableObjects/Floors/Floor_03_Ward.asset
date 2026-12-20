@@ -16,11 +16,34 @@ MonoBehaviour:
   displayName: "Ko\u011Fu\u015F"
   subtitle: "Burada insanlar ya\u015F\u0131yor. H\xE2l\xE2."
   objectives:
-  - text: "Kat 3'\xFC ke\u015Ffet."
-    completeFlag: F3_EXPLORED
-    hint: "Bu kat hen\xFCz yap\u0131m a\u015Famas\u0131nda."
-  elevatorUnlockFlag: F3_UNLOCKED
-  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
-  fogColor: {r: 0.1, g: 0.08, b: 0.05, a: 1}
-  fogDensity: 0.02
-  ambientColor: {r: 0.45, g: 0.38, b: 0.3, a: 1}
+  - text: "Ko\u011Fu\u015Ftakilerle tan\u0131\u015F: Mara'y\u0131 bul."
+    completeFlag: F3_MET_MARA
+    hint: "Mara <b>yemekhanede</b>, koridorun do\u011Fusunda."
+  - text: Muhbiri bul.
+    completeFlag: F3_INFORMANT_KNOWN
+    hint: "D\xF6rt kan\u0131t gerek: <b>ko\u011Fu\u015F listesi</b>, <b>yemekhane
+      oturma d\xFCzeni</b>, <b>\xE7ama\u015F\u0131rhane defteri</b> ve kay\u0131p
+      <b>anahtar</b>. Hepsine uyan tek bir ki\u015Fi var. Bulunca Mara'ya s\xF6yle.
+      Birinin e\u015Fyalar\u0131n\u0131 kar\u0131\u015Ft\u0131r\u0131rken kimin bakt\u0131\u011F\u0131na
+      dikkat et: muhbir g\xF6r\xFCrse n\xF6bet\xE7iye haber verir."
+  - text: "Muhbirle y\xFCzle\u015F ve karar\u0131n\u0131 ver."
+    completeFlag: F3_DECIDED
+    hint: "Kaan <b>ko\u011Fu\u015Fta</b>, dolaplar\u0131n yan\u0131nda."
+  - text: "Asans\xF6r\xFCn kilidini a\xE7."
+    completeFlag: F3_ELEVATOR_OPEN
+    hint: "Kaan'\u0131 koruduysan: \xE7ama\u015F\u0131rhanenin bat\u0131 duvar\u0131ndaki
+      \u0131zgaradan t\xFCnele gir (<b>e\u011Filerek</b>), bak\u0131m odas\u0131ndaki
+      <b>asans\xF6r kilidi</b> kolunu \xE7ek."
+  - text: "Mara'yla son kez konu\u015F."
+    completeFlag: F3_MARA_PROMISE
+    hint: Mara yemekhanede.
+  - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
+    completeFlag: ARRIVED_F2
+    hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
+      \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+  elevatorUnlockFlag: F3_ELEVATOR_OPEN
+  elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Ko\u011Fu\u015F
+    3'te say\u0131m s\xFCr\xFCyor."
+  fogColor: {r: 0.12, g: 0.09, b: 0.05, a: 1}
+  fogDensity: 0.018
+  ambientColor: {r: 0.5, g: 0.42, b: 0.32, a: 1}

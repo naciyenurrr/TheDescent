@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Mara_F3_Hub
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "Bir \u015Fey buldun mu?"
+    choices:
+    - text: Muhbiri buldum.
+      nextNodeId: accuse
+      condition:
+        requiredFlags: []
+        forbiddenFlags:
+        - F3_DISTRUST_MARA
+        requiredClues:
+        - {fileID: 11400000, guid: b27f11fffdf5a374d84507b86a901fcd, type: 2}
+        - {fileID: 11400000, guid: f394aa1e16c5729409867d9827f25487, type: 2}
+        - {fileID: 11400000, guid: cc7ea6cd5b60df54486dc36bcf1a0cb0, type: 2}
+        - {fileID: 11400000, guid: 00437d56b86296d4aa88a675d421249a, type: 2}
+      hideIfUnavailable: 0
+      actions: []
+    - text: "O gece ne oldu\u011Funu bir daha anlat."
+      nextNodeId: story
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "E\u015Fyalar\u0131n\u0131 kar\u0131\u015Ft\u0131rd\u0131\u011F\u0131m
+        i\xE7in \xF6z\xFCr dilerim."
+      nextNodeId: sorry
+      condition:
+        requiredFlags:
+        - F3_DISTRUST_MARA
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 3
+        value: TRUST+MARA
+        clue: {fileID: 0}
+    - text: "(Mara sana g\xFCvenmiyor. \xD6nce \xF6z\xFCr dile.)"
+      nextNodeId: 
+      condition:
+        requiredFlags:
+        - F3_DISTRUST_MARA
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Sonra konu\u015Furuz."
+      nextNodeId: 
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: story
+    speaker: 
+    text: "Sal\u0131 gecesi biri n\xF6bet kul\xFCbesinin arka kap\u0131s\u0131n\u0131
+      a\xE7t\u0131 ve ihbar kutusuna not b\u0131rakt\u0131. O kap\u0131y\u0131 Kanca
+      3'teki anahtar a\xE7ar. Kimin ald\u0131\u011F\u0131n\u0131, nereye saklad\u0131\u011F\u0131n\u0131
+      bul. Kan\u0131tlar konu\u015Fur; insanlar yalan s\xF6yler."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: sorry
+    speaker: 
+    text: "(Omuz silkiyor.) Burada herkes herkesi kar\u0131\u015Ft\u0131r\u0131yor.
+      Bir dahakine bana sor."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: accuse
+    speaker: 
+    text: Kim?
+    choices:
+    - text: Defne.
+      nextNodeId: wrong
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 3
+        value: TRUST-MARA
+        clue: {fileID: 0}
+    - text: Kaan.
+      nextNodeId: right
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F3_INFORMANT_KNOWN
+        clue: {fileID: 0}
+    - text: Sensin, Mara.
+      nextNodeId: wrongMara
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 3
+        value: TRUST-MARA
+        clue: {fileID: 0}
+    nextNodeId: 
+    onEnter: []
+  - id: wrong
+    speaker: 
+    text: "(Ba\u015F\u0131n\u0131 sall\u0131yor.) Kan\u0131tlar\u0131n bunu s\xF6ylemiyor.
+      Bir daha bak: kim nerede oturdu, kim ne zaman oradayd\u0131."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: wrongMara
+    speaker: 
+    text: "Sal\u0131 gecesi ben daha yukar\u0131dayd\u0131m. Listeye bak."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: right
+    speaker: 
+    text: "(Sesini al\xE7alt\u0131yor.) Masa 3. Gece vardiyas\u0131. Kurutucu. ...Kaan'\u0131n
+      bir k\u0131z\u0131 var d\u0131\u015Far\u0131da. Onu n\xF6bet\xE7iye verirsen
+      say\u0131m biter, asans\xF6r a\xE7\u0131l\u0131r. Vermezsen... ba\u015Fka bir
+      yol bulman gerekir. Karar senin."
+    choices: []
+    nextNodeId: 
+    onEnter: []

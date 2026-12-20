@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Kaan_Confront
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "(Dolab\u0131n kapa\u011F\u0131n\u0131 kapat\u0131yor. Sesin tonundan anl\u0131yor.)
+      ...Mara'ya s\xF6yledin, de\u011Fil mi?"
+    choices:
+    - text: "Anahtar kurutucudayd\u0131, Kaan. Masa 3'te sen oturuyordun."
+      nextNodeId: admit
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: admit
+    speaker: 
+    text: "Her ihbara bir mektup veriyorlar. K\u0131z\u0131mdan. On iki mektup oldu.
+      On ikinci mektupta \"ne zaman geleceksin\" diye soruyor."
+    choices: []
+    nextNodeId: plead
+    onEnter: []
+  - id: plead
+    speaker: 
+    text: "Beni n\xF6bet\xE7iye verirsen say\u0131m biter, asans\xF6r\xFCn a\xE7\u0131l\u0131r.
+      Vermezsen... \xE7ama\u015F\u0131rhanenin arkas\u0131nda bir t\xFCnel var. Bak\u0131m
+      odas\u0131na \xE7\u0131kar. Kilidi oradan a\xE7abilirsin. Kimse bilmez."
+    choices:
+    - text: "Seni n\xF6bet\xE7iye teslim ediyorum."
+      nextNodeId: handover
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F3_HANDED_OVER
+        clue: {fileID: 0}
+      - type: 0
+        value: F3_DECIDED
+        clue: {fileID: 0}
+      - type: 0
+        value: F3_ELEVATOR_OPEN
+        clue: {fileID: 0}
+    - text: "Kimseye s\xF6ylemeyece\u011Fim. T\xFCneli g\xF6ster."
+      nextNodeId: spare
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F3_SPARED
+        clue: {fileID: 0}
+      - type: 0
+        value: F3_DECIDED
+        clue: {fileID: 0}
+      - type: 3
+        value: TRUST+KAAN
+        clue: {fileID: 0}
+    nextNodeId: 
+    onEnter: []
+  - id: handover
+    speaker: 
+    text: "(G\xF6zlerini kapat\u0131yor.) Anl\u0131yorum. ...Ben de senin yerinde
+      olsam belki b\xF6yle yapard\u0131m."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: spare
+    speaker: 
+    text: "(Bir s\xFCre konu\u015Fam\u0131yor.) Izgara bat\u0131 duvar\u0131nda.
+      T\xFCnel al\xE7ak, e\u011Filerek git. Bak\u0131m odas\u0131ndaki kol asans\xF6r\xFCn
+      kilidini a\xE7ar."
+    choices: []
+    nextNodeId: 
+    onEnter: []

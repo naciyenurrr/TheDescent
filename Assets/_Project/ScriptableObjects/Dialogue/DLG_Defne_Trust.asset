@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Defne_Trust
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "Foto\u011Fraf i\xE7in... sa\u011F ol. Duru, k\u0131z karde\u015Fim. Bir
+      \u015Fey sormak istiyordun."
+    choices:
+    - text: "Sal\u0131 gecesi \xE7ama\u015F\u0131rhanede ne g\xF6rd\xFCn?"
+      nextNodeId: tuesday
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Kaan nas\u0131l biri?"
+      nextNodeId: kaan
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Yok bir \u015Fey."
+      nextNodeId: 
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: tuesday
+    speaker: 
+    text: "Kaan 23:30'da \xE7\u0131kt\u0131. \xC7\u0131kmadan \xF6nce kurutucu 2'nin
+      ba\u015F\u0131nda oyaland\u0131. Ben katlamaya d\xF6nm\xFC\u015Ft\xFCm, ne
+      yapt\u0131\u011F\u0131n\u0131 g\xF6rmedim."
+    choices: []
+    nextNodeId: 
+    onEnter:
+    - type: 2
+      value: 
+      clue: {fileID: 11400000, guid: 7655a443271cad5419198fba9868a5b3, type: 2}
+  - id: kaan
+    speaker: 
+    text: "\u0130yi biridir. Fazla iyi. D\u0131\u015Far\u0131da bir k\u0131z\u0131
+      var; her hafta mektup bekler. Burada kimseye her hafta mektup gelmez."
+    choices: []
+    nextNodeId: 
+    onEnter: []

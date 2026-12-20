@@ -65,6 +65,14 @@ namespace TheDescent.Core
 
         public void ResetCounter(string id) => counters.Remove(id);
 
+        /// <summary>Adds (or, with a negative delta, subtracts) from a counter. Counters may go below zero.</summary>
+        public int AddCounter(string id, int delta)
+        {
+            int value = GetCounter(id) + delta;
+            counters[id] = value;
+            return value;
+        }
+
         /// <summary>Used by the save system to restore progress.</summary>
         public IReadOnlyDictionary<string, int> Counters => counters;
 
