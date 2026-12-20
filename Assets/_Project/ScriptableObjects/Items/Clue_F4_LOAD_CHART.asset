@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c2b8cb8e04744844b2822e32ebed42b, type: 3}
+  m_Name: Clue_F4_LOAD_CHART
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.ClueData
+  id: F4_LOAD_CHART
+  floor: 4
+  title: "Y\xFCk \xC7izelgesi"
+  description: "\u015Ealter panosunun kapa\u011F\u0131ndaki \xE7izelge:\n<b>G1</b>
+    2 birim \xB7 <b>G2</b> 2 birim \xB7 <b>G3</b> 2 birim (kazan dairesi)\nI\u015F\u0131klar
+    1 \xB7 Kazan dairesi kap\u0131s\u0131 1 \xB7 Havaland\u0131rma 1 \xB7 Asans\xF6r
+    motoru <b>6</b>\n\"Kapasiteyi a\u015Fan y\xFCk sigortay\u0131 att\u0131r\u0131r.\""

@@ -28,7 +28,14 @@ namespace TheDescent.EditorTools
             foreach (MeshRenderer r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 bool dynamic = IsDynamic(r.transform);
-                if (!dynamic)
+                if (dynamic)
+                {
+                    // Never leave a moving part batched (it would render frozen where it was at load).
+                    StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(r.gameObject);
+                    if ((flags & (StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic)) != 0)
+                        GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags & ~(StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic));
+                }
+                else
                 {
                     StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(r.gameObject);
                     // Small props hide nothing: occludee only.
@@ -62,7 +69,17 @@ namespace TheDescent.EditorTools
                 || t.GetComponentInParent<PlayerController>(true) != null
                 || t.GetComponentInParent<NPCDialogue>(true) != null
                 || t.GetComponentInParent<NavMeshAgent>(true) != null
-                || t.GetComponentInParent<ProceduralHumanoidAnimator>(true) != null;
+                || t.GetComponentInParent<ProceduralHumanoidAnimator>(true) != null
+                // Puzzle parts that move or animate (doors, wheels, levers, billboards):
+                || t.GetComponentInParent<TheDescent.Core.KeepDynamic>(true) != null
+                || t.GetComponentInParent<TheDescent.Core.SlidingDoor>(true) != null
+                || t.GetComponentInParent<TheDescent.Core.Rotator>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.Valve>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.PumpLever>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.SteamCloud>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.PowerSwitch>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.MainBreaker>(true) != null
+                || t.GetComponentInParent<TheDescent.Puzzles.GeneratorCrank>(true) != null;
         }
 
         /// <summary>

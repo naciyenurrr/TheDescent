@@ -39,6 +39,14 @@ namespace TheDescent.EditorTools
         public const string F5SelinYielded = "F5_SELIN_YIELDED"; // unlocks the elevator
         public const string ArrivedF4 = "ARRIVED_F4";
 
+        public const string F4MetBekir = "F4_MET_BEKIR";
+        public const string F4BoilerOpen = "F4_BOILER_OPEN";
+        public const string F4G3Online = "F4_G3_ONLINE";
+        public const string F4LiftPowered = "F4_LIFT_POWERED";   // unlocks the elevator
+        public const string F4ReadCycle = "F4_READ_CYCLE";
+        public const string F4BekirTruth = "F4_BEKIR_TRUTH";
+        public const string ArrivedF3 = "ARRIVED_F3";
+
         /// <summary>Irrigation lines: which days each plant bed is watered. Today (lab calendar) is Thursday.</summary>
         public static readonly (string valve, string plant, string days, float bar)[] F5Lines =
         {
@@ -61,7 +69,9 @@ namespace TheDescent.EditorTools
         public class Content
         {
             public ClueData intakeForm, rules, maraWarning, scratches;
-            public FloorData floor7, floor6, floor5, floor4;
+            public FloorData floor7, floor6, floor5, floor4, floor3;
+            public ClueData loadChart, bekirLog, breakerSequence, cycleDiagram, energyLedger;
+            public List<ConditionalDialogue> bekir = new List<ConditionalDialogue>();
             public ClueData[] plantLabels;
             public ClueData labCalendar, pumpPlate, pillNote, doseLedger, patientFile, protocol, selinLetter;
             public List<ConditionalDialogue> selin = new List<ConditionalDialogue>();
@@ -206,6 +216,7 @@ namespace TheDescent.EditorTools
             EditorUtility.SetDirty(c.floor6);
 
             BuildFloor5Content(c);
+            BuildFloor4Content(c);
 
             // ---------------- Teo (Denek 29): paranoid former technician ----------------
             DialogueData teoAfterLoop = Dialogue("DLG_Teo_AfterLoop",
@@ -298,9 +309,6 @@ namespace TheDescent.EditorTools
             c.floor5.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Bahçıvan'ın onayı olmadan kimse aşağı inmez.";
             EditorUtility.SetDirty(c.floor5);
 
-            c.floor4 = Floor("Floor_04_Machine", 4, "Makine Katı", "Asansörü besleyen şey burada.", "F4_UNLOCKED",
-                new Color(0.1f, 0.06f, 0.03f), 0.025f, new Color(0.38f, 0.28f, 0.2f),
-                ("Kat 4'ü keşfet.", "F4_EXPLORED", "Bu kat henüz yapım aşamasında."));
 
             // ---------------- Dr. Selin Aras, the Gardener ----------------
             DialogueData yielded = Dialogue("DLG_Selin_Yielded",
@@ -348,6 +356,134 @@ namespace TheDescent.EditorTools
             c.selin.Add(Cond("Protokolü okuduktan sonra", confront, required: new[] { F5ReadProtocol }));
             c.selin.Add(Cond("Tanıştıktan sonra", second, required: new[] { F5MetSelin }));
             c.selin.Add(Cond("İlk karşılaşma", first));
+        }
+
+        // =====================================================================================
+        //  FLOOR 4 — THE MACHINE FLOOR ("Makine Katı")
+        //  Usta Bekir (maintenance man), the guardian Kazancı (hears only when the machines stop),
+        //  the power-distribution puzzle, and the reveal: the elevator is powered by the cycle itself.
+        // =====================================================================================
+        private static void BuildFloor4Content(Content c)
+        {
+            // ---------------- clues ----------------
+            c.loadChart = Clue("F4_LOAD_CHART", "Yük Çizelgesi", 4,
+                "Şalter panosunun kapağındaki çizelge:\n" +
+                "<b>G1</b> 2 birim · <b>G2</b> 2 birim · <b>G3</b> 2 birim (kazan dairesi)\n" +
+                "Işıklar 1 · Kazan dairesi kapısı 1 · Havalandırma 1 · Asansör motoru <b>6</b>\n" +
+                "\"Kapasiteyi aşan yük sigortayı attırır.\"");
+            c.bekirLog = Clue("F4_BEKIR_LOG", "Bekir'in Vardiya Defteri", 4,
+                "Yağ lekeli bir defter:\n\"G3 yine düştü. Senkron yalnızca <b>boş hatta</b> tutuyor: ana şalteri indir, " +
+                "şalter <b>30 saniye</b> sonra kendini kurar.\"\n\"Kazancı uğultuda sağır. Makineler susunca başını çeviriyor. <b>Koşma.</b>\"");
+            c.breakerSequence = Clue("F4_BREAKER_SEQ", "Acil Durum Kapatma Sırası", 4,
+                "Ana şalterin yanındaki metal etiket:\nACİL DURUM KAPATMA SIRASI — <b>3 · 1 · 4 · 2</b>\n" +
+                "<size=80%>Altına kazınmış: \"arşiv kapısı da bunu sorar\"</size>");
+            c.cycleDiagram = Clue("F4_CYCLE_DIAGRAM", "Döngü Şeması", 4,
+                "Kazan dairesinin duvarındaki şema. Asansör kabini bir halatla <b>karşı ağırlığa</b> bağlı. " +
+                "Karşı ağırlığın yolunda bir dinamo: <b>G3 — DÖNGÜ JENERATÖRÜ</b>.\n" +
+                "Dinamodan yukarı çıkan kablonun etiketi: \"KAT 7 — HÜCRE UYANDIRMA\".\n" +
+                "Altta bir damga: <b>BİR DENEK İNER, BİR DENEK UYANIR.</b>");
+            c.energyLedger = Clue("F4_ENERGY_LEDGER", "Enerji Defteri", 4,
+                "Her satır bir iniş. Son satır:\n<b>İniş 40 — Denek 41 — üretim tamam. Karşı yük: Hücre 41 yeniden uyandırıldı.</b>\n" +
+                "Üstteki otuz dokuz satırda da aynı hücre numarası var.");
+            c.allClues.AddRange(new[] { c.loadChart, c.bekirLog, c.breakerSequence, c.cycleDiagram, c.energyLedger });
+
+            // ---------------- floor ----------------
+            c.floor4 = Floor("Floor_04_Machine", 4, "Makine Katı", "Asansörü besleyen şey burada.", F4LiftPowered,
+                new Color(0.12f, 0.07f, 0.03f), 0.026f, new Color(0.42f, 0.31f, 0.22f),
+                ("Makine katındaki bakımcıyı bul.", F4MetBekir,
+                 "Asansörden çıkınca <b>doğudaki</b> şalter odasına gir. Uğultunun içinde biri çalışıyor."),
+                ("Kazan dairesini aç: kapıya ve havalandırmaya güç ver.", F4BoilerOpen,
+                 "Şalter odasındaki panodan <b>Kapı</b>yı ve <b>Havalandırma</b>yı aç. Panonun ekranında yük ve kapasite yazar. " +
+                 "Kapasiteyi aşarsan sigorta atar ve makineler susar."),
+                ("Üçüncü jeneratörü (G3) ana hatta bağla.", F4G3Online,
+                 "G3, jeneratör salonunun batısındaki <b>kazan dairesinde</b>. Dolu hatta senkron olmaz: önce şalter odasındaki " +
+                 "<b>ana şalteri</b> indir, sonra 30 saniye içinde kazan dairesine yürü ve G3'ün kolunu çevir. " +
+                 "Şalterin sesi Kazancı'yı odaya çeker: <b>servis kapısından</b> çık. Makineler susunca her adımı duyar, <b>koşma</b>."),
+                ("Asansöre güç ver.", F4LiftPowered,
+                 "Asansör motoru 6 birim ister; üç jeneratörün toplamı da 6. Panoda diğer her şeyi kapat, sonra <b>Asansör</b>ü aç. " +
+                 "Işıklar sönecek; Kazancı'nın lambasından uzak dur."),
+                ("Asansörle aşağı in.", ArrivedF3,
+                 "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
+            c.floor4.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Motorda güç yok.";
+            EditorUtility.SetDirty(c.floor4);
+
+            c.floor3 = Floor("Floor_03_Ward", 3, "Koğuş", "Burada insanlar yaşıyor. Hâlâ.", "F3_UNLOCKED",
+                new Color(0.1f, 0.08f, 0.05f), 0.02f, new Color(0.45f, 0.38f, 0.3f),
+                ("Kat 3'ü keşfet.", "F3_EXPLORED", "Bu kat henüz yapım aşamasında."));
+
+            // ---------------- Usta Bekir ----------------
+            DialogueChoice askTruth = ChCond("Kazan dairesindeki şema: \"Bir denek iner, bir denek uyanır.\" Bu ne demek?", "truth",
+                new[] { c.cycleDiagram });
+            DialogueNode[] truth =
+            {
+                N("truth", "(İngiliz anahtarını yere bırakıyor.) Okudun demek. Asansör aşağı inerken bir karşı ağırlık yukarı çıkar. " +
+                           "O ağırlık bir dinamoyu döndürür. Dinamo da yukarıda bir hücrenin kapısını açar.", "truth2"),
+                N("truth2", "Biri iner, biri uyanır. Döngü kendini besliyor. Otuz yıldır bu makinenin yağını ben değiştiriyorum, evlat. " +
+                            "Kırk kez indin. Her seferinde yukarıda biri gözlerini açtı.", "truth3"),
+                N("truth3", "Kim olduğunu soracaksın. Defterde yazmaz. Ama Hücre 41 bir gün bile boş kalmadı.", "",
+                    onEnter: new[] { SetFlag(F4BekirTruth) }),
+            };
+
+            DialogueData afterLift = Dialogue("DLG_Bekir_AfterLift", Nodes(
+                N("start", "Motor dönüyor, duyuyor musun? Işıksız in. Aşağıda insanlar var: Kat 3, koğuş. Sıcak, kalabalık. " +
+                           "Orada kimse kimseye güvenmez.", null,
+                    askTruth, Ch("Sen gelmiyor musun?", "stay"), Ch("Hoşça kal, Bekir.", "bye")),
+                N("stay", "Ben gidersem bu kolu kim çeker? (Gülüyor, gülmüyor.) Git.", ""),
+                N("bye", "Kolu ben çektim, sen inersin. Hep böyle oldu.", ""),
+                truth));
+
+            DialogueData afterG3 = Dialogue("DLG_Bekir_AfterG3", Nodes(
+                N("start", "G3 dönüyor! Otuz yıl sonra ilk kez kendi sesiyle. Şimdi asansöre altı birim ver. " +
+                           "Bu, ışıkları da kapatmak demek. Karanlıkta Kazancı'nın lambasından uzak dur.", null,
+                    askTruth, Ch("Tamam.", "")),
+                truth));
+
+            DialogueData hints = Dialogue("DLG_Bekir_Hints", Nodes(
+                N("start", "Yine mi sen? Söyle, uğultu yüzünden bağırman gerekmez.", null,
+                    Ch("Panoda ne yapmalıyım?", "panel"),
+                    Ch("G3'ü nasıl çalıştırırım?", "g3"),
+                    askTruth,
+                    Ch("Hiç.", "bye")),
+                N("panel", "Kapı bir birim, havalandırma bir birim. Işıklar da açıksa üç eder, iki jeneratör dört verir: sığarsın. " +
+                           "Altı birimlik asansörü şimdi zorlarsan sigorta atar, her şey susar ve Kazancı sesin geldiği yere gelir.", ""),
+                N("g3", "Ana şalteri indir, hat boşalsın. Otuz saniyen olur. Şalterin gürültüsü Kazancı'yı buraya getirir; " +
+                        "o ön kapıdan girerken sen arkadaki <b>servis kapısından</b> çık. Kazan dairesine <b>yürü</b>, kolu çevir. " +
+                        "Koşarsan duyar, eğilirsen yetişemezsin.", ""),
+                N("bye", "Uğultuyu dinle. Sustuğu an sen de sus.", ""),
+                truth));
+
+            DialogueData first = Dialogue("DLG_Bekir_First",
+                N("start", "(Bir jeneratörün kapağına yarı gömülmüş, elinde bir İngiliz anahtarı.) Kapıyı aralık bırakma, uğultu kaçmasın. " +
+                           "...Yeni misin? Burada herkes yeni. Ben Bekir. Eskiden Usta Bekir derlerdi, diyecek kimse kalmadı.", null,
+                    Ch("Asansör neden inmiyor?", "lift", SetFlag(F4MetBekir)),
+                    Ch("Salonda dolaşan o şey ne?", "kazanci", SetFlag(F4MetBekir))),
+                N("lift", "Asansörün motoru altı birim çeker. Bu iki jeneratör ancak dört verir. Üçüncüsü, G3, kazan dairesinde sustu. Senkronu kaçtı.", "plan"),
+                N("kazanci", "Kazancı. Bu katın bekçisi. Gözü var ama asıl kulağı keskin. Makineler dönerken uğultudan bir şey duymaz. " +
+                             "Sustuklarında nefesini bile duyar.", "plan"),
+                N("plan", "Kazan dairesinin kapısı elektrikli. İçerisi buhar dolu, çünkü havalandırma kapalı. Panodan ikisine güç ver. " +
+                          "Sonra G3: dolu hatta senkron olmaz. Ana şalteri indirirsen her şey susar. Otuz saniyen olur.", null,
+                    Ch("Otuz saniye mi?", "thirty"),
+                    Ch("Anladım.", "end")),
+                N("thirty", "Ana şalter kendini yeniden kurar; eski bir emniyet. Şalterden kazana yürüyerek yetişirsin. " +
+                            "Şalterin sesi onu buraya çeker, sen servis kapısından çık. Koşarsan duyar. Eğilirsen geç kalırsın. Yürü.", "end"),
+                N("end", "Ben buradayım. Hep buradaydım.", ""));
+
+            c.bekir.Add(Cond("Asansöre güç verildikten sonra", afterLift, required: new[] { F4LiftPowered }));
+            c.bekir.Add(Cond("G3 bağlandıktan sonra", afterG3, required: new[] { F4G3Online }));
+            c.bekir.Add(Cond("Tanıştıktan sonra", hints, required: new[] { F4MetBekir }));
+            c.bekir.Add(Cond("İlk karşılaşma", first));
+        }
+
+        /// <summary>Flattens nodes and node arrays (shared branches) into one list.</summary>
+        private static DialogueNode[] Nodes(params object[] items)
+        {
+            var all = new List<DialogueNode>();
+            foreach (object o in items)
+            {
+                if (o is DialogueNode n) all.Add(n);
+                else if (o is DialogueNode[] arr) all.AddRange(arr);
+            }
+            return all.ToArray();
         }
 
         // ================= helpers =================

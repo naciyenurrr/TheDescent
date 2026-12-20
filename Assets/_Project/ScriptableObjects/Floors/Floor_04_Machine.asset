@@ -16,11 +16,35 @@ MonoBehaviour:
   displayName: "Makine Kat\u0131"
   subtitle: "Asans\xF6r\xFC besleyen \u015Fey burada."
   objectives:
-  - text: "Kat 4'\xFC ke\u015Ffet."
-    completeFlag: F4_EXPLORED
-    hint: "Bu kat hen\xFCz yap\u0131m a\u015Famas\u0131nda."
-  elevatorUnlockFlag: F4_UNLOCKED
-  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
-  fogColor: {r: 0.1, g: 0.06, b: 0.03, a: 1}
-  fogDensity: 0.025
-  ambientColor: {r: 0.38, g: 0.28, b: 0.2, a: 1}
+  - text: "Makine kat\u0131ndaki bak\u0131mc\u0131y\u0131 bul."
+    completeFlag: F4_MET_BEKIR
+    hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>do\u011Fudaki</b> \u015Falter odas\u0131na
+      gir. U\u011Fultunun i\xE7inde biri \xE7al\u0131\u015F\u0131yor."
+  - text: "Kazan dairesini a\xE7: kap\u0131ya ve havaland\u0131rmaya g\xFC\xE7 ver."
+    completeFlag: F4_BOILER_OPEN
+    hint: "\u015Ealter odas\u0131ndaki panodan <b>Kap\u0131</b>y\u0131 ve <b>Havaland\u0131rma</b>y\u0131
+      a\xE7. Panonun ekran\u0131nda y\xFCk ve kapasite yazar. Kapasiteyi a\u015Farsan
+      sigorta atar ve makineler susar."
+  - text: "\xDC\xE7\xFCnc\xFC jenerat\xF6r\xFC (G3) ana hatta ba\u011Fla."
+    completeFlag: F4_G3_ONLINE
+    hint: "G3, jenerat\xF6r salonunun bat\u0131s\u0131ndaki <b>kazan dairesinde</b>.
+      Dolu hatta senkron olmaz: \xF6nce \u015Falter odas\u0131ndaki <b>ana \u015Falteri</b>
+      indir, sonra 30 saniye i\xE7inde kazan dairesine y\xFCr\xFC ve G3'\xFCn kolunu
+      \xE7evir. \u015Ealterin sesi Kazanc\u0131'y\u0131 odaya \xE7eker: <b>servis
+      kap\u0131s\u0131ndan</b> \xE7\u0131k. Makineler susunca her ad\u0131m\u0131
+      duyar, <b>ko\u015Fma</b>."
+  - text: "Asans\xF6re g\xFC\xE7 ver."
+    completeFlag: F4_LIFT_POWERED
+    hint: "Asans\xF6r motoru 6 birim ister; \xFC\xE7 jenerat\xF6r\xFCn toplam\u0131
+      da 6. Panoda di\u011Fer her \u015Feyi kapat, sonra <b>Asans\xF6r</b>\xFC a\xE7.
+      I\u015F\u0131klar s\xF6necek; Kazanc\u0131'n\u0131n lambas\u0131ndan uzak dur."
+  - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
+    completeFlag: ARRIVED_F3
+    hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
+      \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+  elevatorUnlockFlag: F4_LIFT_POWERED
+  elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Motorda g\xFC\xE7
+    yok."
+  fogColor: {r: 0.12, g: 0.07, b: 0.03, a: 1}
+  fogDensity: 0.026
+  ambientColor: {r: 0.42, g: 0.31, b: 0.22, a: 1}

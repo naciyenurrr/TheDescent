@@ -13,7 +13,7 @@ namespace TheDescent.Core
     /// <summary>
     /// Measures real performance in the built game.
     ///  - F3 shows a small overlay: FPS, CPU and GPU frame time, GC allocation, active/shadowed lights.
-    ///  - Command line "-benchmark": removes the frame cap, samples four camera views (2× Kat 7, 2× Kat 5) for a few
+    ///  - Command line "-benchmark": removes the frame cap, samples five camera views (2× Kat 7, 2× Kat 5, 1× Kat 4) for a few
     ///    seconds each, writes benchmark.txt next to the save files and quits.
     ///    Optional "-quality N" (0..3) picks the graphics level for the run.
     /// Hidden and idle (one key check per frame) unless used.
@@ -138,6 +138,18 @@ namespace TheDescent.Core
                 if (steam != null) steam.Burst(12f);
                 yield return new WaitForSecondsRealtime(1f);
                 yield return Sample("Kat 5 vanalar + buhar", report);
+            }
+
+            // Floor 4: the generator hall (largest room, spinning flywheels, the guard's lamp).
+            FloorEntry f4 = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(4) : null;
+            if (f4 != null)
+            {
+                FloorManager.Instance.SetCurrentFloor(4);
+                var rig4 = player.GetComponent<TheDescent.CameraSystem.PlayerCameraRig>();
+                player.Teleport(f4.root.transform.position + new Vector3(0f, 0f, -10.6f), Quaternion.Euler(0, 180f, 0));
+                if (rig4 != null) rig4.SetYaw(180f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return Sample("Kat 4 jeneratör salonu", report);
             }
 
             string path = Path.Combine(Application.persistentDataPath, "benchmark.txt");

@@ -65,6 +65,12 @@ namespace TheDescent.AI
         public float DistanceToPlayer { get; private set; } = 999f;
         public GuardConfig Config => config;
 
+        /// <summary>Set by the environment at runtime. Machine noise masks footsteps (Floor 4 generators): &lt; 1.
+        /// Silence makes them carry: &gt; 1. Object noises and alarms are not affected.</summary>
+        public float FootstepHearingScale { get; set; } = 1f;
+        /// <summary>Set by the environment at runtime: darkness shortens the view distance.</summary>
+        public float SightScale { get; set; } = 1f;
+
         /// <summary>A recurring sound that tells the player where the guard is (e.g. a blind guardian's clicks).</summary>
         public void SetIdleSound(AudioClip clip) => idleClip = clip;
 
@@ -176,7 +182,7 @@ namespace TheDescent.AI
             Vector3 toPlayer = chest - eye;
             float distance = toPlayer.magnitude;
 
-            float range = config.viewDistance * (playerController.IsCrouching ? config.crouchVisibility : 1f);
+            float range = config.viewDistance * SightScale * (playerController.IsCrouching ? config.crouchVisibility : 1f);
             if (distance > range) return false;
             bool inCone = Vector3.Angle(transform.forward, toPlayer) <= config.viewAngle * 0.5f;
             if (!inCone && distance > config.peripheralDistance) return false;
@@ -192,6 +198,7 @@ namespace TheDescent.AI
         {
             if (Time.time < CaptureManager.GraceUntil) return;
             float heard = loudness * config.hearing;
+            if (kind == NoiseKind.Footstep || kind == NoiseKind.Landing) heard *= FootstepHearingScale;
             if (heard < config.hearingThreshold) return;
             if (!heardNoise || heard > noiseLoudness)
             {

@@ -18,16 +18,40 @@ namespace TheDescent.Puzzles
         private Vector3[] basePos;
         private float[] seed;
         private float startedAt = -100f, duration;
+        private bool continuous;
         private MaterialPropertyBlock block;
         private Camera cam;
         private Renderer[] renderers;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        public bool Active => Time.time - startedAt < duration;
+        public bool Active => continuous || Time.time - startedAt < duration;
 
-        public void Configure(Transform[] puffTransforms, Collider block, Light light, AudioSource sound)
+        public void Configure(Transform[] puffTransforms, Collider block, Light light, AudioSource sound, Vector3? exit = null)
         {
             puffs = puffTransforms; blocker = block; glow = light; hiss = sound;
+            if (exit.HasValue) exitDirection = exit.Value;
+        }
+
+        /// <summary>Steam that stays until switched off (a room with its ventilation down).
+        /// Switching off fades it out over 1.5 s.</summary>
+        public void SetContinuous(bool on)
+        {
+            if (on == continuous) return;
+            continuous = on;
+            if (on)
+            {
+                startedAt = Time.time;
+                duration = float.MaxValue;
+                SetVisible(true);
+                if (hiss != null && !hiss.isPlaying) hiss.Play();
+                PushPlayerOut();
+            }
+            else
+            {
+                // Jump to the fade-out part of a 6 s burst: 1.5 s left.
+                duration = 6f;
+                startedAt = Time.time - 4.5f;
+            }
         }
 
         private void Awake()
@@ -84,11 +108,12 @@ namespace TheDescent.Puzzles
         {
             if (startedAt < 0f || !renderers[0].enabled) return;
             float t = Time.time - startedAt;
-            if (t >= duration) { SetVisible(false); return; }
-            float k = t / duration;
+            if (!continuous && t >= duration) { SetVisible(false); return; }
+            float k = continuous ? 0.5f : t / duration;
             if (cam == null) cam = Camera.main;
             Quaternion face = cam != null ? cam.transform.rotation : Quaternion.identity;
-            float alpha = k < 0.08f ? k / 0.08f : k > 0.75f ? (1f - k) / 0.25f : 1f;   // swell in, hold, thin out
+            float alpha = continuous ? Mathf.Clamp01(t / 0.8f)
+                : k < 0.08f ? k / 0.08f : k > 0.75f ? (1f - k) / 0.25f : 1f;   // swell in, hold, thin out
             for (int i = 0; i < puffs.Length; i++)
             {
                 float s = seed[i];

@@ -26,6 +26,12 @@ namespace TheDescent.Core
             if (IsOpen) return;
             IsOpen = true;
             if (statusLamp != null && openLampMaterial != null) statusLamp.sharedMaterial = openLampMaterial;
+            if (!isActiveAndEnabled)
+            {
+                // Restored while the floor is unloaded (save loaded on another floor): no sound, no animation.
+                if (panel != null) panel.localPosition += openOffset;
+                return;
+            }
             if (source != null && clip != null) source.PlayOneShot(clip);
             StartCoroutine(Slide());
         }

@@ -316,3 +316,68 @@ vanalar sağdan sola diziliydi; yataklar vanaları kapatıyordu; odalar çok kar
 - Sera bitkileri basit kutulardan oluşuyor; Blender modeli yok.
 - Kayıt klasöründe şu an testten kalan bir Kat 5 kaydı var.
 - 1280×720 çökmesi hâlâ açık.
+
+## Aşama 7 — Kat 4: Makine Katı (2026-12-20)
+
+**İçerik**
+- Kat 4 seviyesi: asansör holü, şalter odası, 32×20 m jeneratör salonu (G1, G2, sandıklar, borular),
+  kazan dairesi (G3, kazan, döngü şeması, enerji defteri). Sodyum ışıkları şebekeye bağlı; kırmızı acil lambalar hep yanık.
+- NPC **Usta Bekir**: ilk karşılaşma, ipucu konuşması, G3 sonrası ve asansör sonrası konuşmaları.
+  Döngü şemasını okuduysan "Bir denek iner, bir denek uyanır" sorusu açılıyor (`F4_BEKIR_TRUTH`).
+- Muhafız **Kazancı**: jeneratörler dönerken adımları duyamıyor (duyma çarpanı 0,15), makineler susunca
+  1,3'e çıkıyor. Işıklar kapalıyken görüş mesafesi %45. Sigorta atması ve ana şalter sesi onu odaya çekiyor.
+- Bulmaca (`PowerGrid`): 4 tüketici (Işıklar 1, Kapı 1, Havalandırma 1, Asansör 6), 2 birimlik 3 jeneratör.
+  Kapasite aşılırsa sigorta 8 sn atıyor. G3 yalnız boş hatta senkronlanıyor: ana şalteri indir (30 sn), kazan
+  dairesine yürü, kolu çevir. Asansör 6 birim istediği için ışıkları da kapatmak gerekiyor.
+- 5 ipucu (yük çizelgesi, Bekir'in defteri, acil kapatma sırası, döngü şeması, enerji defteri), 5 adımlı görev zinciri,
+  Kat 3 için geçici iniş alanı, "BÖLÜM IV — SON" kartı. Menü: "Kat 7–4 oynanabilir".
+- Yeni sesler (numpy ile üretildi): jeneratör uğultusu (döngü), şalter, sigorta patlaması, güç iniş/çıkış, krank senkronu, Kazancı servo sesi.
+- `SteamCloud` sürekli mod kazandı (havalandırma kapalıyken kazan dairesi buharla dolu kalıyor).
+- `GuardAI`: `FootstepHearingScale` ve `SightScale`.
+
+**Düzeltilen eski hatalar**
+- Kat 6'nın arşiv kapısı, Kat 6 yüklü değilken (Kat 4 kaydından devam) `StartCoroutine` hatası veriyordu ve editörde
+  oyunu duraklatıyordu. `SlidingDoor` artık pasifken animasyonsuz açılıyor.
+- `SceneOptimizer` hareketli bulmaca parçalarını (Kat 5 vanaları, pompa kolu, buhar, kapılar) statik işaretliyordu;
+  static batching bunları build'de yerinde dondurabilirdi. Artık bunlar ve `KeepDynamic` işaretli nesneler statik değil.
+
+**Test (editör, betikle: `AgentScripts/PlaytestF4.cs`)**
+
+| Kontrol | Sonuç |
+|---|---|
+| Kat 4 kaydından devam: kat, hedef, asansör kilitli, yük 1/4 | GEÇTİ |
+| Bekir ilk konuşma → `MET`, hedef ilerliyor | GEÇTİ |
+| 3 ipucu nesnesi (defter, çizelge, etiket) | GEÇTİ |
+| Asansörü 4 birimde açmaya çalışmak → sigorta atar, makineler durur, 8 sn sonra geri gelir | GEÇTİ |
+| Aşırı yükte Kazancı sese geliyor, hareketsiz oyuncuyu yakalıyor | GEÇTİ (tasarlandığı gibi) |
+| Kapı + havalandırma → `BOILER_OPEN`, buhar kalkıyor | GEÇTİ |
+| Dolu hatta G3 kolu → reddediliyor, uyarı veriyor | GEÇTİ |
+| Uğultuda 3,5 m'deki yürüme adımı duyulmuyor (0,06 < 0,10) | GEÇTİ |
+| Ana şalter → 30 sn boş hat; sessizlikte aynı adım duyuluyor (Investigate) | GEÇTİ |
+| Boş hatta G3 → `G3_ONLINE`; şalter kendini kurunca kapasite 6 | GEÇTİ |
+| Diğerlerini kapat + asansör → `LIFT_POWERED`, sodyum ışıkları 0/5, Kazancı görüşü 0,45 | GEÇTİ |
+| Döngü şeması + enerji defteri → `READ_CYCLE`; Bekir gerçeği anlatıyor → `BEKIR_TRUTH` | GEÇTİ |
+| Otomatik kayıt: 9 Kat 4 bayrağı, 4 ipucu, karartma sayacı | GEÇTİ |
+| Asansörü çağır → bin → Kat 3, bölüm sonu kartı | GEÇTİ |
+| Kayıttan yükleme (G3 bağlı / asansör açık): şebeke, kapı, ışıklar, Kazancı ölçekleri doğru | GEÇTİ |
+| Yürüme rotası (şalter → servis kapısı → kazan): ~47 m, yürüyerek ~20 sn, eğilerek ~36 sn (pencere 30 sn) | ölçüldü (NavMesh) |
+| Ekran görüntüleri: hol, şalter odası, pano, salon, kazan kapısı, kazan dairesi | kontrol edildi |
+
+Ekran görüntüleriyle bulunup düzeltilenler: salon soğuk mavi görünüyordu (metalik ızgara gökyüzünü yansıtıyordu);
+Bekir panonun önünde duruyordu; ana şalter kutusu ve kapı pervazı emisyonla beyaza taşıyordu; pano ve kazan kapısı karanlıktı.
+Testte görülen zorluk: ana şalterin sesi Kazancı'yı ön kapıdan getiriyor, bu yüzden Bekir ve görev ipucu artık "servis kapısından çık" diyor.
+
+**Build (TheDescent_20261220_2116, 106 MB, 0 hata, 0 uyarı)**
+- Benchmark (Yüksek, 1920×1080): Kat 7 611–650 FPS; Kat 5 sera 432 FPS (GPU 0,76 ms); Kat 5 buhar 501 FPS;
+  **Kat 4 jeneratör salonu 495 FPS (GPU 0,63 ms)**. Hepsinde GC 0 KB.
+- Gerçek ayarlar (3 çalıştırma): 60 FPS, p99 16,86–16,90 ms, GC 0 KB, GPU 1,78–2,10 ms, süreç CPU %81–86.
+- Player.log'da hata yok.
+
+**Bilinen sınırlar**
+- Kat 4 build'de elle oynanmadı; editörde betikle test edildi. Gürültü testleri `NoiseSystem.Emit` ile yapıldı, gerçek tuş girişiyle değil.
+- Kazancı kazan dairesine giremiyor (NavMesh kapı kapalıyken pişiriliyor); kazan dairesi güvenli bölge.
+- Görev adımları sıralı: Bekir'le konuşmadan kapıyı açan oyuncu hedefte hâlâ "bakımcıyı bul" görür.
+- Acil kapatma sırası (3·1·4·2) Kat 2 için konuldu, henüz kullanılmıyor.
+- Kat 3 yalnızca boş bir iniş alanı.
+- Kayıt klasöründe şu an testten kalan bir Kat 4 başlangıç kaydı var.
+- 1280×720 çökmesi hâlâ açık.

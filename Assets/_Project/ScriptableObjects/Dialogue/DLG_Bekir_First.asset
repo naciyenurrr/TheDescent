@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Bekir_First
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "(Bir jenerat\xF6r\xFCn kapa\u011F\u0131na yar\u0131 g\xF6m\xFClm\xFC\u015F,
+      elinde bir \u0130ngiliz anahtar\u0131.) Kap\u0131y\u0131 aral\u0131k b\u0131rakma,
+      u\u011Fultu ka\xE7mas\u0131n. ...Yeni misin? Burada herkes yeni. Ben Bekir.
+      Eskiden Usta Bekir derlerdi, diyecek kimse kalmad\u0131."
+    choices:
+    - text: "Asans\xF6r neden inmiyor?"
+      nextNodeId: lift
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F4_MET_BEKIR
+        clue: {fileID: 0}
+    - text: "Salonda dola\u015Fan o \u015Fey ne?"
+      nextNodeId: kazanci
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F4_MET_BEKIR
+        clue: {fileID: 0}
+    nextNodeId: 
+    onEnter: []
+  - id: lift
+    speaker: 
+    text: "Asans\xF6r\xFCn motoru alt\u0131 birim \xE7eker. Bu iki jenerat\xF6r ancak
+      d\xF6rt verir. \xDC\xE7\xFCnc\xFCs\xFC, G3, kazan dairesinde sustu. Senkronu
+      ka\xE7t\u0131."
+    choices: []
+    nextNodeId: plan
+    onEnter: []
+  - id: kazanci
+    speaker: 
+    text: "Kazanc\u0131. Bu kat\u0131n bek\xE7isi. G\xF6z\xFC var ama as\u0131l kula\u011F\u0131
+      keskin. Makineler d\xF6nerken u\u011Fultudan bir \u015Fey duymaz. Sustuklar\u0131nda
+      nefesini bile duyar."
+    choices: []
+    nextNodeId: plan
+    onEnter: []
+  - id: plan
+    speaker: 
+    text: "Kazan dairesinin kap\u0131s\u0131 elektrikli. \u0130\xE7erisi buhar dolu,
+      \xE7\xFCnk\xFC havaland\u0131rma kapal\u0131. Panodan ikisine g\xFC\xE7 ver.
+      Sonra G3: dolu hatta senkron olmaz. Ana \u015Falteri indirirsen her \u015Fey
+      susar. Otuz saniyen olur."
+    choices:
+    - text: Otuz saniye mi?
+      nextNodeId: thirty
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Anlad\u0131m."
+      nextNodeId: end
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: thirty
+    speaker: 
+    text: "Ana \u015Falter kendini yeniden kurar; eski bir emniyet. \u015Ealterden
+      kazana y\xFCr\xFCyerek yeti\u015Firsin. \u015Ealterin sesi onu buraya \xE7eker,
+      sen servis kap\u0131s\u0131ndan \xE7\u0131k. Ko\u015Farsan duyar. E\u011Filirsen
+      ge\xE7 kal\u0131rs\u0131n. Y\xFCr\xFC."
+    choices: []
+    nextNodeId: end
+    onEnter: []
+  - id: end
+    speaker: 
+    text: "Ben buraday\u0131m. Hep buradayd\u0131m."
+    choices: []
+    nextNodeId: 
+    onEnter: []
