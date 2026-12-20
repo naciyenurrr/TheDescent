@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69150efc935f5bf4aa00483f4a38acc4, type: 3}
+  m_Name: DLG_Director_Offer_Handed
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Dialogue.DialogueData
+  startNodeId: start
+  nodes:
+  - id: start
+    speaker: 
+    text: "(Hoparl\xF6rden tan\u0131d\u0131k bir ses. Fazla tan\u0131d\u0131k.) K\u0131rk
+      birinci ini\u015F. \xD6l\xE7\xFCm tamamland\u0131. Ho\u015F geldin."
+    choices: []
+    nextNodeId: voice
+    onEnter: []
+  - id: voice
+    speaker: 
+    text: "Bu ses sana yabanc\u0131 gelmiyor, de\u011Fil mi? \xC7\xFCnk\xFC bu ses
+      senin. Ben Dr. Ilgaz Eren'in kay\u0131tlar\u0131y\u0131m. Tortu Program\u0131'n\u0131
+      o tasarlad\u0131. Sonra kendini program\u0131n i\xE7ine koydu."
+    choices:
+    - text: Neden?
+      nextNodeId: why
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Yalan s\xF6yl\xFCyorsun."
+      nextNodeId: lie
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: lie
+    speaker: 
+    text: "Ar\u015Fivdeki el yaz\u0131s\u0131n\u0131 g\xF6rd\xFCn. Kendi elini tan\u0131mamak,
+      bu program\u0131n en ba\u015Far\u0131l\u0131 sonucu."
+    choices: []
+    nextNodeId: why
+    onEnter: []
+  - id: why
+    speaker: 
+    text: "Soru \u015Fuydu: bir insan\u0131n haf\u0131zas\u0131 silinirse ayn\u0131
+      insan olarak geri d\xF6ner mi? K\u0131rk kez d\xF6nd\xFCn. K\u0131rk kez ayn\u0131
+      kap\u0131lar\u0131 a\xE7t\u0131n, ayn\u0131 insanlar\u0131 kurtarmaya \xE7al\u0131\u015Ft\u0131n.
+      Cevap belli: d\xF6n\xFCyorsun."
+    choices: []
+    nextNodeId: director
+    onEnter: []
+  - id: director
+    speaker: 
+    text: "M\xFCd\xFCr sensin. Ya da senden geriye kalan. Bu tesisi kendini cezaland\u0131rmak
+      i\xE7in kurdun ve her seferinde nedenini unuttun."
+    choices: []
+    nextNodeId: decide
+    onEnter:
+    - type: 2
+      value: 
+      clue: {fileID: 11400000, guid: 2140fc1e6e859f441bab461afefcc323, type: 2}
+    - type: 0
+      value: F1_TRUTH
+      clue: {fileID: 0}
+  - id: decide
+    speaker: 
+    text: "Kaan'\u0131 n\xF6bet\xE7iye verdin. Bir can\u0131 bir kap\u0131yla takas
+      etmeyi biliyorsun. Bir teklifim var: <b>Kay\u0131t 42</b>. Sen son kez silinirsin,
+      d\xF6ng\xFC benim sesimle s\xFCrer. Kar\u015F\u0131l\u0131\u011F\u0131nda Denek
+      17, <b>Mara</b>, y\xFCzeye \xE7\u0131kar. \xD6l\xE7\xFCm biter, o \xF6zg\xFCr
+      kal\u0131r."
+    choices:
+    - text: "Teklifi kabul et. (Kay\u0131t 42)"
+      nextNodeId: accept
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: ENDING_42
+        clue: {fileID: 0}
+      - type: 0
+        value: F1_DECIDED
+        clue: {fileID: 0}
+    - text: "Hay\u0131r. D\xF6ng\xFCy\xFC k\u0131r\u0131yorum. \u0130kimiz birden
+        \xE7\u0131kaca\u011F\u0131z."
+      nextNodeId: surface
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F1_SURFACE_OPEN
+        clue: {fileID: 0}
+      - type: 0
+        value: F1_DECIDED
+        clue: {fileID: 0}
+    - text: "Biraz d\xFC\u015F\xFCneyim."
+      nextNodeId: 
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: surface
+    speaker: 
+    text: "(Uzun bir sessizlik.) ...K\u0131rk kez sordum, ilk kez cevap verdin. Merdiven
+      g\xFCneyde, Y\xDCZEY yazan kap\u0131n\u0131n ard\u0131nda. Git."
+    choices: []
+    nextNodeId: 
+    onEnter: []
+  - id: accept
+    speaker: 
+    text: "Ak\u0131ll\u0131ca. I\u015F\u0131klar birazdan beyaza d\xF6ner. Mara'ya
+      s\xF6yleyece\u011Fin bir \u015Fey varsa... hay\u0131r. Hat\u0131rlamayacaks\u0131n."
+    choices: []
+    nextNodeId: 
+    onEnter: []

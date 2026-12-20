@@ -164,6 +164,30 @@ namespace TheDescent.Core
                 yield return Sample("Kat 3 yemekhane", report);
             }
 
+            // Floor 2: archive hall from the entry gate (shelf maze, beacons, both hunters).
+            FloorEntry f2 = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(2) : null;
+            if (f2 != null)
+            {
+                FloorManager.Instance.SetCurrentFloor(2);
+                var rig2 = player.GetComponent<TheDescent.CameraSystem.PlayerCameraRig>();
+                player.Teleport(f2.root.transform.position + new Vector3(0f, 0f, -14f), Quaternion.Euler(0, 200f, 0));
+                if (rig2 != null) rig2.SetYaw(200f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return Sample("Kat 2 arşiv", report);
+            }
+
+            // Floor 1: the void, looking at the shutdown station under the one shadowed light.
+            FloorEntry f1 = FloorManager.Instance != null ? FloorManager.Instance.GetFloor(1) : null;
+            if (f1 != null)
+            {
+                FloorManager.Instance.SetCurrentFloor(1);
+                var rig1 = player.GetComponent<TheDescent.CameraSystem.PlayerCameraRig>();
+                player.Teleport(f1.root.transform.position + new Vector3(6f, 0f, -18f), Quaternion.Euler(0, 210f, 0));
+                if (rig1 != null) rig1.SetYaw(210f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return Sample("Kat 1 temel", report);
+            }
+
             string path = Path.Combine(Application.persistentDataPath, "benchmark.txt");
             File.WriteAllText(path, report.ToString());
             Debug.Log(report.ToString());

@@ -94,6 +94,7 @@ namespace TheDescent.EditorTools
             GameObject floor4 = Group("Floor_04_Machine", world, new Vector3(0, FloorY(4), 0));
             GameObject floor3 = Group("Floor_03_Ward", world, new Vector3(0, FloorY(3), 0));
             GameObject floor2 = Group("Floor_02_Archive", world, new Vector3(0, FloorY(2), 0));
+            GameObject floor1 = Group("Floor_01_Foundation", world, new Vector3(0, FloorY(1), 0));
 
             // ---------------- player & camera ----------------
             InputActionAsset actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Input/DescentControls.inputactions");
@@ -123,7 +124,10 @@ namespace TheDescent.EditorTools
             BuildFloor3(floor3.transform, content);
             Transform spawn2 = Group("PlayerSpawn", floor2.transform, new Vector3(0, 0, -5.6f)).transform;
             spawn2.localRotation = Quaternion.Euler(0, 180f, 0);
-            BuildFloor2(floor2.transform);
+            BuildFloor2(floor2.transform, content);
+            Transform spawn1 = Group("PlayerSpawn", floor1.transform, new Vector3(0, 0, -5.6f)).transform;
+            spawn1.localRotation = Quaternion.Euler(0, 180f, 0);
+            BuildFloor1(floor1.transform, content);
 
             floorManager.Configure(new List<FloorEntry>
             {
@@ -133,6 +137,7 @@ namespace TheDescent.EditorTools
                 new FloorEntry { data = content.floor4, root = floor4, spawnPoint = spawn4 },
                 new FloorEntry { data = content.floor3, root = floor3, spawnPoint = spawn3 },
                 new FloorEntry { data = content.floor2, root = floor2, spawnPoint = spawn2 },
+                new FloorEntry { data = content.floor1, root = floor1, spawnPoint = spawn1 },
             }, 7);
 
             // ---------------- post-processing ----------------
@@ -148,17 +153,23 @@ namespace TheDescent.EditorTools
             BuildKeypadUI();
             BuildMainMenu();
 
-            var ending = systems.AddComponent<FlagEndingTrigger>();
-            ending.Configure(ContentFactory.ArrivedF2, "BÖLÜM V — SON",
-                "Koğuşun sesi kabinin kapısında kaldı. Bir yerde bir kurutucu hâlâ dönüyordu.\n\n" +
-                "14 Mart. Söz verdiğin gece. Aşağıda biri sana bu tarihi soracak.\n\n" +
-                "<size=70%><color=#8A9099>Kat 2–1 geliştirme aşamasında.</color></size>");
+            systems.AddComponent<FlagEndingTrigger>().Configure(ContentFactory.EndingSurface, "SON — YÜZEY",
+                "Merdivenin son basamağında rüzgâr var. Gerçek rüzgâr.\n\n" +
+                "Arkanda tesis susuyor. Hücre 41'de bu gece kimse uyanmayacak. Kırk bir iniş, tek bir çıkış.\n\n" +
+                "Bir süre sonra merdivende ikinci bir ayak sesi duyuyorsun. Dönüp bakmıyorsun; kim olduğunu biliyorsun. " +
+                "14 Mart'ta verilen söz tutuldu.\n\nAdın aklına geliyor. Bu sefer unutmuyorsun.");
+            systems.AddComponent<FlagEndingTrigger>().Configure(ContentFactory.Ending42, "SON — KAYIT 42",
+                "Işık beyaza dönüyor. Bir ses, senin sesin, numaranı son kez okuyor.\n\n" +
+                "Çok yukarıda bir kapı açılıyor ve Mara güneşe çıkıyor. Arkasına bakmıyor.\n\n" +
+                "Hücre 41'de bir yatak gıcırdıyor. Duvarda kırk bir çentik var. Masada bir kâğıt: YENİDEN KAYIT.\n\n" +
+                "<i>\"Kayıt 42'ye izin verme.\"</i> Bu sefer de unuttun.");
 
             // ---------------- navigation ----------------
             BakeNavMesh(floor7);
             BakeNavMesh(floor6);
             BakeNavMesh(floor4);
             BakeNavMesh(floor3);
+            BakeNavMesh(floor2);
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -255,6 +266,8 @@ namespace TheDescent.EditorTools
                 ["M_GenPaint"] = Mat("M_GenPaint", new Color(0.26f, 0.32f, 0.27f), 0.1f, 0.35f),
                 ["M_Sodium"] = Mat("M_Sodium", Color.black, 0f, 0.5f, emission: new Color(1f, 0.45f, 0.12f) * 1.6f),
                 ["M_SodiumOff"] = Mat("M_SodiumOff", new Color(0.12f, 0.1f, 0.08f), 0.2f, 0.5f),
+                ["M_IndGreen"] = Mat("M_IndGreen", new Color(0.1f, 0.5f, 0.2f), 0f, 0.5f, emission: new Color(0.2f, 0.9f, 0.35f) * 0.9f),
+                ["M_IndRed"] = Mat("M_IndRed", new Color(0.5f, 0.08f, 0.05f), 0f, 0.5f, emission: new Color(1f, 0.15f, 0.1f) * 0.9f),
                 ["M_IndOff"] = Mat("M_IndOff", new Color(0.08f, 0.08f, 0.08f), 0.1f, 0.6f),
                 ["M_Fire"] = Mat("M_Fire", Color.black, 0f, 0.3f, emission: new Color(1f, 0.4f, 0.1f) * 4f),
                 ["M_Suit_Bekir"] = Mat("M_Suit_Bekir", new Color(0.24f, 0.3f, 0.38f), 0f, 0.15f),
@@ -438,7 +451,7 @@ namespace TheDescent.EditorTools
             controller.Configure(cabin.transform, cabinAudio, hum, A["SFX_AccessDenied"], A["SFX_ElevatorStart"], A["SFX_ElevatorArrive"], impulse);
 
             // A stop + landing doors for every built floor.
-            foreach (int f in new[] { 7, 6, 5, 4, 3, 2 })
+            foreach (int f in new[] { 7, 6, 5, 4, 3, 2, 1 })
             {
                 Transform stop = Group($"Stop_F{f}", root.transform, new Vector3(0, FloorY(f), 0)).transform;
                 ElevatorDoors doors = BuildLandingDoors(root.transform, f);
@@ -1927,18 +1940,417 @@ namespace TheDescent.EditorTools
             src.spatialBlend = 1f; src.minDistance = 2.5f; src.maxDistance = maxDistance; src.rolloffMode = AudioRolloffMode.Linear;
         }
 
-        /// <summary>Kat 2 placeholder: the landing only, so the elevator has somewhere to arrive.</summary>
-        private static void BuildFloor2(Transform f)
+        // =====================================================================================
+        //  FLOOR 2 — ARCHIVE & SECURITY ("Arşiv ve Güvenlik")
+        //  vestibule + checkpoint  x -5..5,    z -12..-3.4
+        //  archive hall (maze)     x -18..18,  z -38..-12   shelf rows at z -16.5, -22, -27.5, -33
+        //  interrogation room      x -26..-18, z -30..-19   (door at z -25.6..-23.6)
+        //  Director's office       x 18..27,   z -30..-19   (door opened by the access terminal)
+        // =====================================================================================
+        private static void BuildFloor2(Transform f, ContentFactory.Content content)
         {
             float o = ShaftHalf + WallT;
+            const float VesH = 4.5f, H = 5f, RoomH = 3.4f;
             Transform geo = Group("Geometry", f).transform;
-            BoxMinMax("Floor", geo, new Vector3(-6, -0.4f, -12), new Vector3(6, 0, -o), M["Floor"]);
-            BoxMinMax("Ceiling", geo, new Vector3(-6.4f, 4.5f, -12.4f), new Vector3(6.4f, 4.9f, -o), M["ConcreteDark"]);
-            BoxMinMax("Wall_W", geo, new Vector3(-6.4f, 0, -12.4f), new Vector3(-6, 4.5f, -o), M["Concrete"]);
-            BoxMinMax("Wall_E", geo, new Vector3(6, 0, -12.4f), new Vector3(6.4f, 4.5f, -o), M["Concrete"]);
-            BoxMinMax("Wall_S", geo, new Vector3(-6, 0, -12.4f), new Vector3(6, 4.5f, -12), M["Concrete"]);
-            WorldText(f, "Sign", "KAT 2 — ARŞİV", new Vector3(0, 3.2f, -11.95f), 180f, 5f, new Color(1f, 0.35f, 0.3f));
-            SpotLight("Lamp", Group("Lights", f).transform, new Vector3(0, 4.2f, -7f), new Vector3(90, 0, 0), new Color(1f, 0.4f, 0.35f), 30f, 9f, 120f, false);
+            Transform props = Group("Props", f).transform;
+            Transform lights = Group("Lights", f).transform;
+            Material wall = M["Concrete"], dark = M["ConcreteDark"], floorMat = M["Floor"];
+            Color red = new Color(1f, 0.16f, 0.1f), cold = new Color(0.6f, 0.72f, 1f), paper = Palette.Paper;
+
+            // ---- slabs ----
+            BoxMinMax("Floor", geo, new Vector3(-26.4f, -0.4f, -38.4f), new Vector3(27.4f, 0, -o), floorMat);
+            BoxMinMax("Ceiling_Ves", geo, new Vector3(-5.4f, VesH, -12f), new Vector3(5.4f, VesH + 0.4f, -o), dark);
+            BoxMinMax("Ceiling_Hall", geo, new Vector3(-18.4f, H, -38.4f), new Vector3(18.4f, H + 0.4f, -12f), dark);
+            BoxMinMax("Ceiling_Int", geo, new Vector3(-26.4f, RoomH, -30.4f), new Vector3(-18.4f, RoomH + 0.4f, -18.6f), dark);
+            BoxMinMax("Ceiling_Off", geo, new Vector3(18.4f, RoomH, -30.4f), new Vector3(27.4f, RoomH + 0.4f, -18.6f), dark);
+
+            // ---- vestibule & security checkpoint ----
+            BoxMinMax("Ves_W", geo, new Vector3(-5.4f, 0, -12f), new Vector3(-5f, VesH, -o), wall);
+            BoxMinMax("Ves_E", geo, new Vector3(5f, 0, -12f), new Vector3(5.4f, VesH, -o), wall);
+            BoxMinMax("Ves_N_W", geo, new Vector3(-5f, 0, -3.8f), new Vector3(-o, VesH, -3.4f), wall);
+            BoxMinMax("Ves_N_E", geo, new Vector3(o, 0, -3.8f), new Vector3(5f, VesH, -3.4f), wall);
+            BoxMinMax("Hall_N_W", geo, new Vector3(-18.4f, 0, -12.4f), new Vector3(-1.4f, H, -12f), wall);
+            BoxMinMax("Hall_N_E", geo, new Vector3(1.4f, 0, -12.4f), new Vector3(18.4f, H, -12f), wall);
+            BoxMinMax("Hall_N_L", geo, new Vector3(-1.4f, 3f, -12.4f), new Vector3(1.4f, H, -12f), wall);
+            WorldText(f, "Sign_Floor", "KAT 2 — ARŞİV VE GÜVENLİK", new Vector3(0, 3.8f, -3.85f), 0f, 4f, new Color(1f, 0.45f, 0.4f));
+            WorldText(f, "Sign_Archive", "ARŞİV — YETKİSİZ GİRİŞ YASAK", new Vector3(0, 3.6f, -11.95f), 180f, 2.4f, new Color(1f, 0.45f, 0.4f));
+            // booth: counter + glass, monitor, chair
+            BoxMinMax("Booth_Counter", props, new Vector3(2.6f, 0, -9.4f), new Vector3(3.2f, 1.1f, -5.4f), M["M_Steel"]);
+            BoxMinMax("Booth_Glass", props, new Vector3(2.85f, 1.1f, -9.4f), new Vector3(2.95f, 2.6f, -5.4f), M["M_GlassPanel"]);
+            BoxMinMax("Booth_Desk", props, new Vector3(3.4f, 0, -8.4f), new Vector3(4.8f, 0.9f, -6f), M["M_Dark"]);
+            BoxMinMax("Booth_Monitor", props, new Vector3(3.6f, 0.9f, -7.6f), new Vector3(3.7f, 1.4f, -6.9f), M["M_Monitor"]);
+            Model("SM_Chair", props, new Vector3(4.2f, 0, -9f), 0f);
+            // metal detector frame at the gate
+            Box("Detector_L", props, new Vector3(-1.25f, 1.3f, -11.6f), new Vector3(0.2f, 2.6f, 0.4f), M["M_Steel"]);
+            Box("Detector_R", props, new Vector3(1.25f, 1.3f, -11.6f), new Vector3(0.2f, 2.6f, 0.4f), M["M_Steel"]);
+            Box("Detector_T", props, new Vector3(0f, 2.7f, -11.6f), new Vector3(2.7f, 0.2f, 0.4f), M["M_Steel"]);
+            Object.DestroyImmediate(Box("Detector_Lamp", props, new Vector3(0f, 2.85f, -11.6f), new Vector3(0.3f, 0.1f, 0.2f), M["M_LampRed"], false).GetComponent<Collider>());
+            // notice board
+            BoxMinMax("NoticeBoard", props, new Vector3(-5f, 1.2f, -8.2f), new Vector3(-4.96f, 2.2f, -6.8f), M["M_Paper"]);
+            Inspect(f, "Notice_Interact", new Vector3(-4.6f, 1.7f, -7.5f), new Vector3(0.7f, 1.0f, 1.4f), "Talimatı oku",
+                "GÜVENLİK TALİMATI", content.f2Notice.description, content.f2Notice, "F2_READ_NOTICE");
+            SpotLight("Ves_Lamp", lights, new Vector3(0, VesH - 0.3f, -6.5f), new Vector3(90, 0, 0), cold, 32f, 8f, 120f, false);
+            RedBeacon(f, lights, "Ves_Beacon", new Vector3(0, VesH - 0.15f, -10f), red);
+
+            // archive entry: progress flag + capture checkpoint
+            GameObject entry = Group("ArchiveEntry", f, new Vector3(0, 1f, -13.6f));
+            entry.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            var entryCol = entry.AddComponent<BoxCollider>(); entryCol.isTrigger = true; entryCol.size = new Vector3(4f, 2f, 1.6f);
+            entry.AddComponent<FlagTriggerZone>().Configure(ContentFactory.F2InArchive);
+            entry.AddComponent<Checkpoint>();
+
+            // ---- archive hall walls ----
+            foreach (float x in new[] { -18.2f, 18.2f })
+            {
+                string s = x < 0 ? "W" : "E";
+                BoxMinMax($"Hall_{s}_S", geo, new Vector3(x - 0.2f, 0, -38.4f), new Vector3(x + 0.2f, H, -25.6f), wall);
+                BoxMinMax($"Hall_{s}_N", geo, new Vector3(x - 0.2f, 0, -23.6f), new Vector3(x + 0.2f, H, -12f), wall);
+                BoxMinMax($"Hall_{s}_L", geo, new Vector3(x - 0.2f, 2.8f, -25.6f), new Vector3(x + 0.2f, H, -23.6f), wall);
+            }
+            BoxMinMax("Hall_S", geo, new Vector3(-18.4f, 0, -38.4f), new Vector3(18.4f, H, -38f), wall);
+
+            // ---- shelf maze ----
+            const float ShelfH = 2.6f;
+            void Shelf(float x0, float x1, float z)
+            {
+                BoxMinMax("Shelf", geo, new Vector3(x0, 0, z - 0.4f), new Vector3(x1, ShelfH, z + 0.4f), M["M_Dark"]);
+                for (int k = 0; k < 3; k++)
+                {
+                    GameObject files = BoxMinMax("Files", props, new Vector3(x0 + 0.1f, 0.35f + k * 0.75f, z - 0.43f), new Vector3(x1 - 0.1f, 0.7f + k * 0.75f, z + 0.43f),
+                        k == 1 ? M["M_Wood"] : M["M_Paper"]);
+                    Object.DestroyImmediate(files.GetComponent<Collider>());
+                }
+            }
+            foreach (float z in new[] { -16.5f, -27.5f }) { Shelf(-15f, -2.5f, z); Shelf(2.5f, 15f, z); }
+            foreach (float z in new[] { -22f, -33f }) { Shelf(-18f, -9f, z); Shelf(-5f, 7f, z); Shelf(11f, 18f, z); }
+            Model("SM_Cabinet", props, new Vector3(-17.4f, 0, -13f), 90f);
+            Model("SM_Cabinet", props, new Vector3(17.4f, 0, -37.4f), 270f);
+            Model("SM_Crate", props, new Vector3(-8f, 0, -37.2f), 20f);
+            Model("SM_Crate", props, new Vector3(12.5f, 0, -13f), -10f);
+            WorldText(f, "Sign_Row_A", "A — KABUL", new Vector3(-8f, 2.9f, -16.05f), 180f, 1.6f, paper);
+            WorldText(f, "Sign_Row_D", "D — BUDAMA", new Vector3(1f, 2.9f, -32.55f), 180f, 1.6f, paper);
+            foreach (float z in new[] { -19.2f, -24.7f, -30.2f, -35.5f })
+                SpotLight("Hall_Lamp", lights, new Vector3(0, H - 0.3f, z), new Vector3(90, 0, 0), cold, 34f, 8f, 140f, false);
+            RedBeacon(f, lights, "Hall_Beacon_W", new Vector3(-10f, H - 0.15f, -24.7f), red);
+            RedBeacon(f, lights, "Hall_Beacon_E", new Vector3(10f, H - 0.15f, -30.2f), red);
+            AmbientLoop(f, "Archive_Hum", new Vector3(0, 3f, -25f), A["SFX_GeneratorHum"], 0.12f, 30f);
+
+            // ---- interrogation room (west) ----
+            BoxMinMax("Int_N", geo, new Vector3(-26.4f, 0, -19f), new Vector3(-18.4f, RoomH, -18.6f), wall);
+            BoxMinMax("Int_S", geo, new Vector3(-26.4f, 0, -30.4f), new Vector3(-18.4f, RoomH, -30f), wall);
+            BoxMinMax("Int_W", geo, new Vector3(-26.4f, 0, -30f), new Vector3(-26f, RoomH, -19f), wall);
+            Model("SM_Table", props, new Vector3(-22.4f, 0, -24.6f), 90f);
+            Model("SM_Chair", props, new Vector3(-23.5f, 0, -24.6f), 90f);
+            Model("SM_Chair", props, new Vector3(-21.3f, 0, -24.6f), 270f);
+            Object.DestroyImmediate(Box("Transcript", props, new Vector3(-22.4f, 0.8f, -24.6f), new Vector3(0.3f, 0.02f, 0.42f), M["M_Paper"], false).GetComponent<Collider>());
+            BoxMinMax("Int_Mirror", props, new Vector3(-25f, 1f, -19.05f), new Vector3(-20f, 2.5f, -18.98f), M["M_GlassPanel"]);
+            Inspect(f, "Transcript_Interact", new Vector3(-22.4f, 1f, -24.6f), new Vector3(1.1f, 0.6f, 1.1f), "Tutanağı oku",
+                "SORGU TUTANAĞI", content.f2Sample.description, content.f2Sample, ContentFactory.F2ReadSample);
+            SpotLight("Int_Bulb", lights, new Vector3(-22.4f, RoomH - 0.2f, -24.6f), new Vector3(90, 0, 0), new Color(1f, 0.95f, 0.85f), 35f, 6f, 80f, false);
+            Object.DestroyImmediate(Box("Int_BulbMesh", props, new Vector3(-22.4f, RoomH - 0.1f, -24.6f), new Vector3(0.12f, 0.12f, 0.12f), M["M_LightPanel"], false).GetComponent<Collider>());
+            WorldText(f, "Sign_Int", "SORGU", new Vector3(-17.95f, 3.3f, -24.6f), -90f, 2f, paper);
+
+            // ---- Director's office (east) ----
+            BoxMinMax("Off_N", geo, new Vector3(18.4f, 0, -19f), new Vector3(27.4f, RoomH, -18.6f), wall);
+            BoxMinMax("Off_S", geo, new Vector3(18.4f, 0, -30.4f), new Vector3(27.4f, RoomH, -30f), wall);
+            BoxMinMax("Off_E", geo, new Vector3(27f, 0, -30f), new Vector3(27.4f, RoomH, -19f), M["M_WarmWall"]);
+            BoxMinMax("Off_Rug", props, new Vector3(20.5f, 0.001f, -27f), new Vector3(25.5f, 0.02f, -22.2f), M["M_Fabric"], false);
+            Model("SM_Table", props, new Vector3(23f, 0, -24.6f), 90f);
+            Model("SM_Chair", props, new Vector3(24.1f, 0, -24.6f), 270f);
+            Model("SM_Cabinet", props, new Vector3(26.4f, 0, -20f), 270f);
+            Model("SM_Cabinet", props, new Vector3(26.4f, 0, -20.7f), 270f);
+            Object.DestroyImmediate(Box("Docs", props, new Vector3(23f, 0.8f, -24.4f), new Vector3(0.35f, 0.06f, 0.5f), M["M_Paper"], false).GetComponent<Collider>());
+            Inspect(f, "Docs_Interact", new Vector3(23f, 1f, -24.6f), new Vector3(1.1f, 0.6f, 1.4f), "Belgeleri oku",
+                "PROGRAM BELGELERİ", content.f2Docs.description, content.f2Docs, ContentFactory.F2ReadDocs);
+            Inspect(f, "Kayit42_Interact", new Vector3(25.9f, 1.2f, -20.35f), new Vector3(0.8f, 1.2f, 1.4f), "Dosyaya bak",
+                "KAYIT 42", content.f2Kayit42.description, content.f2Kayit42, "F2_READ_K42");
+            PointLight("Off_DeskLamp", lights, new Vector3(23f, 1.5f, -25.4f), new Color(1f, 0.8f, 0.55f), 2.5f, 5f);
+            SpotLight("Off_Lamp", lights, new Vector3(22.5f, RoomH - 0.2f, -24.6f), new Vector3(90, 0, 0), cold, 22f, 6f, 130f, false);
+            WorldText(f, "Sign_Office", "MÜDÜRLÜK", new Vector3(17.95f, 3.3f, -24.6f), 90f, 2f, paper);
+            WallLever(f, lights, "ElevatorLockLever_F2", new Vector3(26.9f, 1.3f, -27.5f), 0f, ContentFactory.F2Unlocked,
+                "Asansör kilidini aç", "Asansör kilidi açık", "Uzakta, kuyunun dibinde bir kilit boşaldı.");
+            WorldText(f, "Sign_Lever", "ASANSÖR KİLİDİ", new Vector3(26.95f, 2.35f, -27.5f), 90f, 1.5f, paper);
+
+            GameObject officeDoor = Group("OfficeDoor", f, new Vector3(18.2f, 0, -24.6f));
+            GameObject odPanel = Box("Panel", officeDoor.transform, new Vector3(0, 1.4f, 0), new Vector3(0.14f, 2.8f, 2f), M["M_Steel"], false);
+            AudioSource odAudio = officeDoor.AddComponent<AudioSource>();
+            odAudio.spatialBlend = 1f; odAudio.playOnAwake = false; odAudio.minDistance = 2f; odAudio.maxDistance = 18f;
+            var odDoor = officeDoor.AddComponent<SlidingDoor>();
+            odDoor.Configure(odPanel.transform, new Vector3(0, 0, 2.05f), odAudio, A["SFX_DoorSlide"], null, null);
+            var odReact = officeDoor.AddComponent<FlagReaction>();
+            odReact.Configure(ContentFactory.F2OfficeOpen);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(odReact.OnSet, odDoor.Open);
+
+            // ---- the hunters ----
+            GuardConfig avci = GuardAsset("Guard_Avci", c =>
+            {
+                c.displayName = "Avcı";
+                c.viewDistance = 12f; c.viewAngle = 70f; c.peripheralDistance = 1.6f; c.crouchVisibility = 0.55f;
+                c.secondsToDetect = 0.9f; c.suspicionDecay = 0.2f; c.investigateThreshold = 0.35f;
+                c.hearing = 1f; c.hearingThreshold = 0.15f; c.noiseSuspicion = 0.25f;
+                c.patrolSpeed = 1.5f; c.investigateSpeed = 2.6f; c.chaseSpeed = 4.3f; c.waitAtPoint = 2f;
+                c.loseSightTime = 3f; c.searchDuration = 14f; c.searchRadius = 7f; c.captureDistance = 1.3f;
+                c.alertRadius = 45f; c.torch = true; c.torchColor = new Color(0.85f, 0.9f, 1f); c.idleSoundInterval = 0f;
+            });
+            GuardAI hunter1 = Guard("Avci_1", f, new Vector3(-15f, 0, -19.2f), 90f, avci,
+                new[] { new Vector3(-15f, 0, -19.2f), new Vector3(9f, 0, -19.2f), new Vector3(9f, 0, -24.7f), new Vector3(-15f, 0, -24.7f) }, M["M_Suit_Guard"]);
+            GuardAI hunter2 = Guard("Avci_2", f, new Vector3(15f, 0, -35.5f), 270f, avci,
+                new[] { new Vector3(15f, 0, -35.5f), new Vector3(-15f, 0, -35.5f), new Vector3(-7f, 0, -30.2f), new Vector3(15f, 0, -30.2f), new Vector3(15.5f, 0, -24.7f) }, M["M_Suit_Guard"]);
+
+            // ---- access terminal by the office door ----
+            BoxMinMax("Access_Body", props, new Vector3(17.7f, 0.9f, -23.5f), new Vector3(18f, 1.8f, -22.8f), M["M_Dark"]);
+            BoxMinMax("Access_Screen", props, new Vector3(17.66f, 1.2f, -23.4f), new Vector3(17.7f, 1.7f, -22.9f), M["M_TermScreen"]);
+            GameObject term = Group("AccessCodeTerminal", f, new Vector3(17.3f, 1.3f, -23.15f));
+            term.layer = LayerInteractable;
+            var termCol = term.AddComponent<BoxCollider>(); termCol.isTrigger = true; termCol.size = new Vector3(0.9f, 1f, 1f);
+            AudioSource termAudio = term.AddComponent<AudioSource>();
+            termAudio.spatialBlend = 1f; termAudio.playOnAwake = false; termAudio.minDistance = 3f; termAudio.maxDistance = 40f;
+            var stages = new List<AccessCodeTerminal.Stage>();
+            foreach (var st in ContentFactory.F2Code) stages.Add(new AccessCodeTerminal.Stage { label = st.label, question = st.question, answer = st.answer });
+            term.AddComponent<AccessCodeTerminal>().Configure(stages, ContentFactory.F2OfficeOpen, new[] { hunter1, hunter2 }, termAudio, A["SFX_Alarm"], A["SFX_KeypadBeep"]);
+            PointLight("Access_Glow", lights, new Vector3(17.1f, 1.6f, -23.15f), new Color(0.4f, 1f, 0.6f), 0.8f, 2.2f);
+        }
+
+        /// <summary>Red rotating alarm light: a static lamp body with a spinning spot under it.</summary>
+        private static void RedBeacon(Transform f, Transform lights, string name, Vector3 pos, Color red)
+        {
+            Object.DestroyImmediate(Box(name + "_Body", f, pos, new Vector3(0.3f, 0.2f, 0.3f), M["M_LampRed"], false).GetComponent<Collider>());
+            GameObject spin = Group(name, lights, pos - Vector3.up * 0.15f);
+            Light spot = SpotLight("Spot", spin.transform, Vector3.zero, new Vector3(55f, 0, 0), red, 40f, 9f, 55f, false);
+            spin.AddComponent<Rotator>().Configure(new Vector3(0, 140f, 0), spot);
+        }
+
+        /// <summary>A one-way wall lever (FlagLever). The lever's local -x faces the room; yaw turns it to the wall.</summary>
+        private static void WallLever(Transform f, Transform lights, string name, Vector3 pos, float yaw, string flag, string prompt, string done, string message)
+        {
+            Transform lever = Group(name, f, pos).transform;
+            lever.localRotation = Quaternion.Euler(0, yaw, 0);
+            Box("Plate", lever, new Vector3(0.05f, 0, 0), new Vector3(0.08f, 1.1f, 0.8f), M["M_Amber"], false);
+            Box("PlateFace", lever, new Vector3(0.0f, 0, 0), new Vector3(0.02f, 0.95f, 0.65f), M["M_GenPaint"], false);
+            Transform handle = Group("Handle", lever, new Vector3(-0.05f, 0.2f, 0)).transform;
+            Box("Arm", handle, new Vector3(-0.2f, 0, 0), new Vector3(0.4f, 0.07f, 0.07f), M["M_Steel"], false);
+            Box("Grip", handle, new Vector3(-0.4f, 0, 0), new Vector3(0.08f, 0.08f, 0.3f), M["M_LampRed"], false);
+            foreach (Collider c in lever.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            lever.gameObject.layer = LayerInteractable;
+            var col = lever.gameObject.AddComponent<BoxCollider>(); col.isTrigger = true; col.size = new Vector3(0.9f, 1.1f, 0.9f); col.center = new Vector3(-0.3f, 0, 0);
+            lever.gameObject.AddComponent<KeepDynamic>();
+            AudioSource audio = lever.gameObject.AddComponent<AudioSource>();
+            audio.spatialBlend = 1f; audio.playOnAwake = false; audio.minDistance = 2f; audio.maxDistance = 20f;
+            lever.gameObject.AddComponent<FlagLever>().Configure(flag, prompt, done, message, handle, audio, A["SFX_PowerUp"]);
+            // lamp 1.4 m out from the wall, 1.6 m up, tilted down at the plate
+            Vector3 lampLocal = pos + Quaternion.Euler(0, yaw, 0) * new Vector3(-1.4f, 1.6f, 0);
+            SpotLight(name + "_Lamp", lights, lampLocal, new Vector3(50, yaw + 90f, 0), new Color(1f, 0.85f, 0.6f), 22f, 5f, 70f, false);
+        }
+
+        // =====================================================================================
+        //  FLOOR 1 — THE FOUNDATION ("Temel")
+        //  vestibule            x -4..4,    z -8..-3.4
+        //  the void             x -24..24,  z -50..-8, 10 m high, one white light over the shutdown station
+        //  observation booth    x -24..-16, z -32..-22   (records terminal)
+        //  result room          x 16..24,   z -32..-22   (the Director; opens after the shutdown)
+        //  stairwell            x -2..2,    z -66..-50   (opens after the decision; rises 5 m to the surface exit)
+        // =====================================================================================
+        private static void BuildFloor1(Transform f, ContentFactory.Content content)
+        {
+            float o = ShaftHalf + WallT;
+            const float VesH = 4f, VH = 10f, RoomH = 3.2f;
+            Transform geo = Group("Geometry", f).transform;
+            Transform props = Group("Props", f).transform;
+            Transform lights = Group("Lights", f).transform;
+            Material conc = M["Concrete"], dark = M["ConcreteDark"], floorMat = M["Floor"];
+            Color white = new Color(0.95f, 0.97f, 1f), paper = Palette.Paper;
+
+            // ---- slabs ----
+            BoxMinMax("Floor", geo, new Vector3(-24.4f, -0.4f, -66.4f), new Vector3(24.4f, 0, -o), floorMat);
+            BoxMinMax("Ceiling_Ves", geo, new Vector3(-4.4f, VesH, -8f), new Vector3(4.4f, VesH + 0.4f, -o), dark);
+            BoxMinMax("Ceiling_Void", geo, new Vector3(-24.4f, VH, -50.4f), new Vector3(24.4f, VH + 0.4f, -8f), dark);
+
+            // ---- vestibule ----
+            BoxMinMax("Ves_W", geo, new Vector3(-4.4f, 0, -8f), new Vector3(-4f, VesH, -o), conc);
+            BoxMinMax("Ves_E", geo, new Vector3(4f, 0, -8f), new Vector3(4.4f, VesH, -o), conc);
+            BoxMinMax("Ves_N_W", geo, new Vector3(-4f, 0, -3.8f), new Vector3(-o, VesH, -3.4f), conc);
+            BoxMinMax("Ves_N_E", geo, new Vector3(o, 0, -3.8f), new Vector3(4f, VesH, -3.4f), conc);
+            WorldText(f, "Sign_Floor", "KAT 1 — TEMEL", new Vector3(0, 3.4f, -3.85f), 0f, 3.5f, paper);
+            PointLight("Ves_Lamp", lights, new Vector3(0, VesH - 0.4f, -5.8f), white, 2.2f, 6f);
+
+            // ---- the void ----
+            BoxMinMax("Void_N_W", geo, new Vector3(-24.4f, 0, -8.4f), new Vector3(-4f, VH, -8f), conc);
+            BoxMinMax("Void_N_E", geo, new Vector3(4f, 0, -8.4f), new Vector3(24.4f, VH, -8f), conc);
+            BoxMinMax("Void_N_L", geo, new Vector3(-4f, VesH, -8.4f), new Vector3(4f, VH, -8f), conc);
+            BoxMinMax("Void_W", geo, new Vector3(-24.4f, 0, -50.4f), new Vector3(-24f, VH, -8f), conc);
+            BoxMinMax("Void_E", geo, new Vector3(24f, 0, -50.4f), new Vector3(24.4f, VH, -8f), conc);
+            BoxMinMax("Void_S_W", geo, new Vector3(-24.4f, 0, -50.4f), new Vector3(-2f, VH, -50f), conc);
+            BoxMinMax("Void_S_E", geo, new Vector3(2f, 0, -50.4f), new Vector3(24.4f, VH, -50f), conc);
+            BoxMinMax("Void_S_L", geo, new Vector3(-2f, 3f, -50.4f), new Vector3(2f, VH, -50f), conc);
+            // the one white light
+            SpotLight("TheLight", lights, new Vector3(0, VH - 0.3f, -28f), new Vector3(90, 0, 0), white, 320f, 16f, 62f, true);
+            BoxMinMax("TheLight_Fixture", props, new Vector3(-0.5f, VH - 0.1f, -28.5f), new Vector3(0.5f, VH, -27.5f), M["M_LightPanel"], false);
+            // pillars far out in the dark
+            foreach (Vector3 p in new[] { new Vector3(-12f, 0, -16f), new Vector3(12f, 0, -16f), new Vector3(-12f, 0, -42f), new Vector3(12f, 0, -42f) })
+                BoxMinMax("Pillar", geo, p + new Vector3(-0.6f, 0, -0.6f), p + new Vector3(0.6f, VH, 0.6f), conc);
+            // faint floor guide strips: vestibule → light, light → booths, light → stairs
+            void Strip(Vector3 a, Vector3 b) => Object.DestroyImmediate(BoxMinMax("GuideStrip", props, a, b, M["M_Amber"], false).GetComponent<Collider>());
+            Strip(new Vector3(-0.06f, 0.005f, -24f), new Vector3(0.06f, 0.012f, -8.5f));
+            Strip(new Vector3(-0.06f, 0.005f, -49.5f), new Vector3(0.06f, 0.012f, -32f));
+            Strip(new Vector3(-15.5f, 0.005f, -27.06f), new Vector3(-5f, 0.012f, -26.94f));
+            Strip(new Vector3(5f, 0.005f, -27.06f), new Vector3(15.5f, 0.012f, -26.94f));
+
+            // ---- booths: concrete sill, glass front facing the void, door gap at z -28..-26 ----
+            void Booth(string tag, float xIn, float xOut)
+            {
+                float x0 = Mathf.Min(xIn, xOut), x1 = Mathf.Max(xIn, xOut);
+                BoxMinMax(tag + "_N", geo, new Vector3(x0, 0, -22.4f), new Vector3(x1, RoomH, -22f), conc);
+                BoxMinMax(tag + "_S", geo, new Vector3(x0, 0, -32f), new Vector3(x1, RoomH, -31.6f), conc);
+                BoxMinMax(tag + "_C", geo, new Vector3(x0, RoomH, -32f), new Vector3(x1, RoomH + 0.3f, -22f), dark);
+                float wx0 = xIn < 0 ? xIn : xIn - 0.4f, wx1 = wx0 + 0.4f;
+                foreach (var (z0, z1) in new[] { (-31.6f, -28f), (-26f, -22.4f) })
+                {
+                    BoxMinMax(tag + "_Low", geo, new Vector3(wx0, 0, z0), new Vector3(wx1, 1f, z1), conc);
+                    BoxMinMax(tag + "_Glass", geo, new Vector3(wx0 + 0.15f, 1f, z0), new Vector3(wx1 - 0.15f, RoomH - 0.3f, z1), M["M_GlassPanel"]);
+                    BoxMinMax(tag + "_Top", geo, new Vector3(wx0, RoomH - 0.3f, z0), new Vector3(wx1, RoomH, z1), conc);
+                }
+                BoxMinMax(tag + "_Lintel", geo, new Vector3(wx0, 2.7f, -28f), new Vector3(wx1, RoomH, -26f), conc);
+            }
+
+            // ---- observation booth (west) ----
+            Booth("Obs", -16f, -24f);
+            Model("SM_Table", props, new Vector3(-22.4f, 0, -27f), 90f);
+            Model("SM_Chair", props, new Vector3(-21.3f, 0, -27f), 270f);
+            BoxMinMax("Rec_Body", props, new Vector3(-23f, 0.76f, -27.5f), new Vector3(-22.4f, 1.05f, -26.5f), M["M_Dark"]);
+            BoxMinMax("Rec_Screen", props, new Vector3(-23f, 1.05f, -27.4f), new Vector3(-22.9f, 1.55f, -26.6f), M["M_TermScreen"]);
+            for (int i = 0; i < 4; i++)
+                BoxMinMax("Obs_Monitor", props, new Vector3(-23.98f, 1.3f + (i / 2) * 0.8f, -30.5f + (i % 2) * 5f), new Vector3(-23.94f, 1.9f + (i / 2) * 0.8f, -29.3f + (i % 2) * 5f), M["M_MonitorDim"]);
+            GameObject rec = Group("RecordTerminal", f, new Vector3(-22.4f, 1.2f, -27f));
+            rec.layer = LayerInteractable;
+            var recCol = rec.AddComponent<BoxCollider>(); recCol.isTrigger = true; recCol.size = new Vector3(1f, 1f, 1.2f);
+            AudioSource recAudio = rec.AddComponent<AudioSource>();
+            recAudio.spatialBlend = 1f; recAudio.playOnAwake = false; recAudio.minDistance = 2f; recAudio.maxDistance = 15f;
+            rec.AddComponent<RecordTerminal>().Configure(new List<RecordTerminal.Record>
+            {
+                new RecordTerminal.Record { clueId = "F7_SCRATCHES", line = "Kat 7 — Duvardaki 40 çentik" },
+                new RecordTerminal.Record { clueId = "F6_TAPE_39", line = "Kat 6 — Arşiv kaydı: İniş 39" },
+                new RecordTerminal.Record { clueId = "F5_PROTOCOL", line = "Kat 5 — Budama Protokolü" },
+                new RecordTerminal.Record { clueId = "F4_CYCLE_DIAGRAM", line = "Kat 4 — Döngü Şeması" },
+                new RecordTerminal.Record { clueId = "F3_MARA_DATE", line = "Kat 3 — Mara'nın tarihi: 14 Mart" },
+                new RecordTerminal.Record { clueId = "F2_DOCS", line = "Kat 2 — Program belgeleri (el yazısı)" },
+            }, ContentFactory.F1Records, recAudio, A["SFX_KeypadBeep"]);
+            PointLight("Obs_Lamp", lights, new Vector3(-20f, RoomH - 0.4f, -27f), new Color(0.75f, 0.85f, 1f), 3f, 7f);
+            WorldText(f, "Sign_Obs", "GÖZLEM", new Vector3(-15.55f, 2.95f, -27f), -90f, 1.8f, paper);
+
+            // ---- result room (east) ----
+            Booth("Res", 16f, 24f);
+            GameObject resDoor = Group("ResultDoor", f, new Vector3(15.8f, 0, -27f));
+            GameObject rdPanel = Box("Panel", resDoor.transform, new Vector3(0, 1.35f, 0), new Vector3(0.14f, 2.7f, 2f), M["M_Steel"], false);
+            AudioSource rdAudio = resDoor.AddComponent<AudioSource>();
+            rdAudio.spatialBlend = 1f; rdAudio.playOnAwake = false; rdAudio.minDistance = 2f; rdAudio.maxDistance = 25f;
+            var rdDoor = resDoor.AddComponent<SlidingDoor>();
+            rdDoor.Configure(rdPanel.transform, new Vector3(0, 0, -2.05f), rdAudio, A["SFX_DoorSlide"], null, null);
+            var rdReact = resDoor.AddComponent<FlagReaction>();
+            rdReact.Configure(ContentFactory.F1Shutdown);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(rdReact.OnSet, rdDoor.Open);
+            Model("SM_Chair", props, new Vector3(19.5f, 0, -27f), 90f);
+            BoxMinMax("Res_Console", props, new Vector3(22.6f, 0, -28.2f), new Vector3(23.4f, 1.05f, -25.8f), M["M_Dark"]);
+            BoxMinMax("Res_Grille", props, new Vector3(22.55f, 0.5f, -27.5f), new Vector3(22.6f, 0.95f, -26.5f), M["M_Grate"]);
+            BoxMinMax("Res_Screen", props, new Vector3(23.92f, 1.3f, -29f), new Vector3(23.98f, 2.9f, -25f), M["M_MonitorDim"]);
+            WorldText(f, "Res_ScreenText", "DENEK 41\nİNİŞ 41\nSONUÇ: DÖNÜYOR", new Vector3(23.88f, 2.1f, -27f), 90f, 1.4f, new Color(0.75f, 0.85f, 1f));
+            GameObject director = Group("Director", f, new Vector3(22.9f, 1.1f, -27f));
+            director.layer = LayerNPC;
+            var dCol = director.AddComponent<BoxCollider>(); dCol.size = new Vector3(1f, 1.4f, 2.4f);
+            var dTalk = director.AddComponent<NPCDialogue>();
+            dTalk.Configure("Müdür", director.transform);
+            dTalk.Conversations.AddRange(content.director);
+            PointLight("Res_Lamp", lights, new Vector3(20f, RoomH - 0.4f, -27f), white, 2.4f, 7f);
+            WorldText(f, "Sign_Res", "SONUÇ", new Vector3(15.55f, 2.95f, -27f), 90f, 1.8f, paper);
+
+            // ---- shutdown station (under the light) ----
+            Transform sd = Group("Shutdown", f, new Vector3(0, 1f, -28f)).transform;
+            AudioSource sdAudio = sd.gameObject.AddComponent<AudioSource>();
+            sdAudio.spatialBlend = 0.5f; sdAudio.playOnAwake = false; sdAudio.minDistance = 4f; sdAudio.maxDistance = 40f;
+            var sequence = sd.gameObject.AddComponent<ShutdownSequence>();
+            BoxMinMax("Manifold", props, new Vector3(-4.6f, 0.85f, -26.25f), new Vector3(4.6f, 1.15f, -25.95f), M["M_Rust"]);
+            BoxMinMax("Riser_W", props, new Vector3(-4.6f, 0, -26.25f), new Vector3(-4.3f, 1.15f, -25.95f), M["M_Rust"]);
+            BoxMinMax("Riser_E", props, new Vector3(4.3f, 0, -26.25f), new Vector3(4.6f, 1.15f, -25.95f), M["M_Rust"]);
+            var valves = new ShutdownValve[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var line = ContentFactory.F5Lines[i];
+                float x = 3f - i * 2f;   // viewed from the north (+z): A on the left
+                Box("Stem", props, new Vector3(x, 1.3f, -26.1f), new Vector3(0.08f, 0.3f, 0.08f), M["M_Steel"], false);
+                GameObject vg = Group("Valve_" + line.valve, f, new Vector3(x, 1.55f, -25.85f));
+                vg.layer = LayerInteractable;
+                var vc = vg.AddComponent<BoxCollider>(); vc.isTrigger = true; vc.size = new Vector3(0.9f, 1.2f, 0.7f);
+                vg.AddComponent<KeepDynamic>();
+                Transform wheel = Group("Wheel", vg.transform).transform;
+                foreach (Vector3 sz in new[] { new Vector3(0.6f, 0.05f, 0.05f), new Vector3(0.05f, 0.6f, 0.05f) })
+                    Object.DestroyImmediate(Box("Spoke", wheel, Vector3.zero, sz, M["M_Rust"], false).GetComponent<Collider>());
+                foreach (var (c, s) in new[] { (new Vector3(0, 0.3f, 0), new Vector3(0.62f, 0.06f, 0.06f)), (new Vector3(0, -0.3f, 0), new Vector3(0.62f, 0.06f, 0.06f)),
+                                               (new Vector3(0.3f, 0, 0), new Vector3(0.06f, 0.62f, 0.06f)), (new Vector3(-0.3f, 0, 0), new Vector3(0.06f, 0.62f, 0.06f)) })
+                    Object.DestroyImmediate(Box("Rim", wheel, c, s, M["M_Steel"], false).GetComponent<Collider>());
+                GameObject ind = Box("Indicator", vg.transform, new Vector3(0, 0.55f, -0.1f), new Vector3(0.14f, 0.14f, 0.14f), M["M_IndGreen"], false);
+                Object.DestroyImmediate(ind.GetComponent<Collider>());
+                WorldText(f, "ValveLabel_" + line.valve, $"{line.valve} · {line.plant.ToUpper()}", new Vector3(x, 1.0f, -25.92f), 180f, 1.0f, paper);
+                AudioSource va = vg.AddComponent<AudioSource>();
+                va.spatialBlend = 1f; va.playOnAwake = false; va.minDistance = 2f; va.maxDistance = 15f;
+                valves[i] = vg.AddComponent<ShutdownValve>();
+                valves[i].Configure(line.valve, wheel, ind.GetComponent<Renderer>(), M["M_IndGreen"], M["M_IndRed"], sequence, va, A["SFX_ValveTurn"]);
+            }
+            BoxMinMax("BreakerPanel", props, new Vector3(-3.2f, 0, -31f), new Vector3(3.2f, 2.4f, -30.6f), M["M_GenPaint"]);
+            WorldText(f, "Sign_Shutdown", "KAPATMA — ÖNCE BASINÇ, SONRA GÜÇ", new Vector3(0, 2.2f, -30.55f), 180f, 1.3f, paper);
+            var breakers = new ShutdownBreaker[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 2.1f - i * 1.4f;   // 1 on the left as seen from the north
+                BoxMinMax("BreakerSocket", props, new Vector3(x - 0.2f, 1.15f, -30.62f), new Vector3(x + 0.2f, 1.65f, -30.5f), M["M_Dark"]);
+                GameObject bg = Group("Breaker_" + (i + 1), f, new Vector3(x, 1.4f, -30.45f));
+                bg.layer = LayerInteractable;
+                var bc = bg.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(0.6f, 0.8f, 0.6f); bc.center = new Vector3(0, 0, 0.2f);
+                bg.AddComponent<KeepDynamic>();
+                Transform h = Group("Handle", bg.transform).transform;
+                Object.DestroyImmediate(Box("Arm", h, new Vector3(0, 0.2f, 0), new Vector3(0.08f, 0.4f, 0.08f), M["M_Steel"], false).GetComponent<Collider>());
+                Object.DestroyImmediate(Box("Knob", h, new Vector3(0, 0.42f, 0), new Vector3(0.14f, 0.1f, 0.14f), M["M_LampRed"], false).GetComponent<Collider>());
+                WorldText(f, "BreakerNo_" + (i + 1), (i + 1).ToString(), new Vector3(x, 1.88f, -30.55f), 180f, 2f, paper);
+                AudioSource ba = bg.AddComponent<AudioSource>();
+                ba.spatialBlend = 1f; ba.playOnAwake = false; ba.minDistance = 2f; ba.maxDistance = 15f;
+                breakers[i] = bg.AddComponent<ShutdownBreaker>();
+                breakers[i].Configure(i + 1, h, sequence, ba, A["SFX_Switch"]);
+            }
+            sequence.Configure(valves, breakers, ContentFactory.F1Records, ContentFactory.F1Shutdown, sdAudio, A["SFX_Overload"], A["SFX_Switch"], A["SFX_PowerDown"]);
+
+            // ---- stairwell to the surface (south) ----
+            BoxMinMax("Stair_W", geo, new Vector3(-2.4f, 0, -66.4f), new Vector3(-2f, 9f, -50.4f), conc);
+            BoxMinMax("Stair_E", geo, new Vector3(2f, 0, -66.4f), new Vector3(2.4f, 9f, -50.4f), conc);
+            BoxMinMax("Stair_S", geo, new Vector3(-2.4f, 0, -66.4f), new Vector3(2.4f, 9f, -66f), conc);
+            BoxMinMax("Stair_C", geo, new Vector3(-2.4f, 9f, -66.4f), new Vector3(2.4f, 9.4f, -50.4f), dark);
+            const float rise = 5f, run = 10f;
+            float slope = Mathf.Atan2(rise, run) * Mathf.Rad2Deg, len = Mathf.Sqrt(rise * rise + run * run);
+            Vector3 nrm = Quaternion.Euler(slope, 0, 0) * Vector3.up;
+            GameObject ramp = Box("Stair_Ramp", geo, new Vector3(0, rise * 0.5f, -51f - run * 0.5f) - nrm * 0.15f, new Vector3(4f, 0.3f, len), conc);
+            ramp.transform.localRotation = Quaternion.Euler(slope, 0, 0);
+            for (int k = 0; k < 20; k++)   // painted step edges
+            {
+                float t = (k + 0.5f) / 20f;
+                GameObject edge = Box("StepEdge", props, new Vector3(0, rise * t + 0.01f, -51f - run * t), new Vector3(3.8f, 0.02f, 0.06f), M["M_Paper"], false);
+                edge.transform.localRotation = Quaternion.Euler(slope, 0, 0);
+                Object.DestroyImmediate(edge.GetComponent<Collider>());
+            }
+            BoxMinMax("Stair_Landing", geo, new Vector3(-2f, rise - 0.3f, -66f), new Vector3(2f, rise, -61f), conc);
+            BoxMinMax("Surface_Hatch", props, new Vector3(-1.4f, 8.95f, -65f), new Vector3(1.4f, 9f, -62f), M["M_LightPanel"], false);
+            SpotLight("Daylight", lights, new Vector3(0, 8.8f, -63.5f), new Vector3(90, 0, 0), new Color(0.85f, 0.92f, 1f), 60f, 11f, 110f, false);
+            GameObject exit = Group("SurfaceExit", f, new Vector3(0, rise + 1f, -64f));
+            var exitCol = exit.AddComponent<BoxCollider>(); exitCol.isTrigger = true; exitCol.size = new Vector3(4f, 2f, 3.5f);
+            exit.AddComponent<FlagTriggerZone>().Configure(ContentFactory.EndingSurface, ContentFactory.F1SurfaceOpen);
+
+            GameObject stairDoor = Group("StairDoor", f, new Vector3(0, 0, -50.2f));
+            GameObject stPanel = Box("Panel", stairDoor.transform, new Vector3(0, 1.5f, 0), new Vector3(4f, 3f, 0.14f), M["M_Steel"], false);
+            AudioSource stAudio = stairDoor.AddComponent<AudioSource>();
+            stAudio.spatialBlend = 1f; stAudio.playOnAwake = false; stAudio.minDistance = 3f; stAudio.maxDistance = 40f;
+            var stDoor = stairDoor.AddComponent<SlidingDoor>();
+            stDoor.Configure(stPanel.transform, new Vector3(4.1f, 0, 0), stAudio, A["SFX_DoorSlide"], null, null);
+            var stReact = stairDoor.AddComponent<FlagReaction>();
+            stReact.Configure(ContentFactory.F1SurfaceOpen);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(stReact.OnSet, stDoor.Open);
+            WorldText(f, "Sign_Surface", "YÜZEY", new Vector3(0, 3.6f, -49.95f), 180f, 2.2f, paper);
+            PointLight("StairDoor_Lamp", lights, new Vector3(0, 3.4f, -49.3f), white, 1.6f, 4.5f);
         }
 
         // TextMeshPro reads correctly when its forward (+z) points AWAY from the viewer:
@@ -2398,7 +2810,7 @@ namespace TheDescent.EditorTools
             Button creditsBtn = Button("Credits", menuBg.transform, "Emeği geçenler", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
             Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -320), new Vector2(560, -250), 32);
             TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -400), new Vector2(1100, -340), new Color(0.9f, 0.45f, 0.35f));
-            Text("Version", menuBg.transform, "sürüm 0.4 · geliştirme yapısı · Kat 7–3 oynanabilir", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
+            Text("Version", menuBg.transform, "sürüm 1.0 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
 
             // ---- confirm: new game over an existing save ----
             Image confirmBg = Panel("ConfirmNewGame", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.85f));

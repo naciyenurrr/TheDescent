@@ -448,3 +448,93 @@ ayna gibi okunuyordu; odalar ve duvarlar fazla koyuydu. Testte bulunan: teslim y
 - Güven puanı şimdilik yalnızca Kat 3 içinde etkili; Kat 1'e yalnızca teslim/kurtar kararı taşınıyor.
 - Kat 2 yalnızca boş bir iniş alanı. 1280×720 çökmesi hâlâ açık.
 - Kayıt klasöründe şu an testten kalan bir Kat 3 başlangıç kaydı var.
+
+## Aşama 9 — Kat 2, Kat 1, iki son ve son build (2026-12-20)
+
+**Kat 2 — Arşiv ve Güvenlik**
+- Güvenlik kulübesi, metal dedektörü, 36×26 m arşiv salonu (kırmızı dönen alarm lambaları, raf labirenti),
+  sorgu odası, Müdürlük ofisi.
+- Bekçi: iki **Avcı** (`Guard_Avci`, görüş 12 m / 70°, telsiz yarıçapı 45 m). Biri oyuncuyu görüp kovalarsa
+  diğeri telsizle oraya gelir. Raflar görüşü kesiyor.
+- Bulmaca (`AccessCodeTerminal`, yeni `IKeypadTerminal` arayüzüyle mevcut tuş takımı yeniden kullanıldı):
+  üç aşama, önceki katların bilgisini birleştiriyor. 952 (Kat 6 kamerası), 3142 (Kat 4 acil kapatma sırası),
+  1403 (Kat 3'te Mara'nın verdiği 14 Mart). Yanlış kod alarm çaldırıyor, kodu başa sarıyor, iki Avcı da terminale geliyor.
+- Açığa çıkan: sorgu tutanağındaki "Bu sefer kendini hatırla" notu ve program belgelerinde Dr. Ilgaz Eren'in
+  el yazısının oyuncununkiyle aynı olması. Kayıt 42 dosyası.
+- 6 adımlı görev zinciri. Asansör kilidi ofisteki kolla açılıyor.
+
+**Kat 1 — Temel**
+- 48×42 m, 10 m yüksekliğinde boş beton boşluk ve ortada tek bir beyaz ışık. Gözlem kabini, sonuç odası, kapatma
+  istasyonu, yüzeye çıkan merdiven boşluğu (26,6° rampa, gün ışığı).
+- `RecordTerminal`: önceki katlardan toplanan 6 kaydı listeliyor (bulunan/toplam).
+- `ShutdownSequence`: önce basınç (vana A, C, D açık, B kapalı; Kat 5 bilgisi), sonra güç (şalterler 3-1-4-2;
+  Kat 4 bilgisi). Yanlışta sistem sıfırlanıyor. Kayıttan yüklenince vana ve şalter konumları geri geliyor.
+- Müdür: sonuç odasındaki ses. Gerçek: Müdür, oyuncunun kendisi. 6 koşullu diyalog sürümü (önce/sonra,
+  hap alınmış, muhbir teslim edilmiş, kararsız).
+- **İki son** (`FlagEndingTrigger`):
+  - **SON — YÜZEY:** "Döngüyü kırıyorum" → merdiven kapısı açılıyor → yüzeye çıkış.
+  - **SON — KAYIT 42:** yalnızca Kat 5'te hapı alan ya da Kat 3'te Kaan'ı teslim eden oyuncuya sunuluyor.
+- Yeni kodlar: `IKeypadTerminal`, `AccessCodeTerminal`, `FlagTriggerZone`, `RecordTerminal`, `ShutdownSequence`,
+  `ShutdownValve`, `ShutdownBreaker`. Menü: "sürüm 1.0 · Kat 7–1 · iki son".
+
+**Test (editör, betikle: `AgentScripts/PlaytestF21.cs`)**
+
+| Kontrol | Sonuç |
+|---|---|
+| Kat 2 kaydından devam: kat, hedef, asansör kilitli, iki Avcı devriyede | GEÇTİ |
+| Duyuru ipucu; arşiv girişi → `F2_IN_ARCHIVE`, kontrol noktası | GEÇTİ |
+| Sorgu tutanağı → ipucu, hedef ilerliyor | GEÇTİ |
+| Raf arkasında Avcı 1 görmüyor; Avcı 2 görünce kovalıyor, Avcı 1 telsizle Investigate'e geçiyor | GEÇTİ |
+| Yakalanma → arşiv girişinde uyanma, gardiyanlar devriyeye dönüyor | GEÇTİ |
+| Yanlış kod (418) → alarm, aşama 0, iki Avcı da terminale | GEÇTİ |
+| 952 / 3142 / 1403 (hane sayısı aşamaya göre 3/4/4) → ofis kapısı açılıyor | GEÇTİ |
+| Belgeler + Kayıt 42 → ipuçları; kol → asansör açık | GEÇTİ |
+| Gerçek asansörle Kat 1'e iniş, varışta otomatik kayıt | GEÇTİ |
+| Kayıtlar işlenmeden şalter → "Panel kilitli" | GEÇTİ |
+| Gözlem terminali (5/6 kayıt bulunan kayıtla) → `F1_RECORDS` | GEÇTİ |
+| Yanlış vanalar → hata, sıfırlanma; yanlış şalter sırası → hata, sıfırlanma | GEÇTİ |
+| Doğru vanalar + 3-1-4-2 → `F1_SHUTDOWN`, sonuç odası açık, vanalar kilitli | GEÇTİ |
+| Müdür (hap yok, kurtarıldı) → gerçek, ipucu; "Biraz düşüneyim" konuşmayı kapatıyor | GEÇTİ |
+| "Döngüyü kırıyorum" → merdiven kapısı açık; rampa çıkılıyor (5 m) → **SON — YÜZEY** | GEÇTİ |
+| Hap alınmış kayıt → teklif → kabul → **SON — KAYIT 42** | GEÇTİ |
+| Teslim edilmiş kayıt → teklifin teslim sürümü → kabul → **SON — KAYIT 42** | GEÇTİ |
+| Kat 1 ortasında kayıttan yükleme: hedef, kapılar, vana ve şalter konumları doğru | GEÇTİ |
+| Ekran görüntüleri: Kat 2 hol, arşiv, sorgu, terminal, ofis; Kat 1 boşluk, istasyon, gözlem, merdiven | kontrol edildi |
+
+Testte bulunan: test betiği, gizli (koşulu sağlanmayan) bir diyalog seçeneğini seçebiliyordu; oyunda değil betikte hataydı.
+Ekran görüntüleriyle bulunup düzeltilenler: kapatma istasyonunda vanalar ve şalterler oyuncunun baktığı yönden
+D-C-B-A ve 4-3-2-1 diye ters okunuyordu; açık/kapalı göstergeleri beyaza patlıyordu (yeni `M_IndGreen`/`M_IndRed`);
+tek beyaz ışık zayıftı (140 → 320); Kat 2 terminali bir rafın içindeydi; arşiv koridoru fazla karanlıktı.
+
+**1280×720 çökmesinin çözümü**
+- Belirti: 1920×1080 ve 2560×1440 dışındaki her pencere boyutunda (1280×720, 1366×768, 1600×900, tam ekran 720p)
+  build açılırken D3D "device removed" (887a0005) ile çöküyordu. D3D12 ve Vulkan'da da çöktü. `-adapter` ile GPU seçmek
+  işe yaramadı (Optimus: ekran Intel'de, oyun NVIDIA'da).
+- Neden (deneyle bulundu): DXGI flip-model takas zinciri. `PlayerSettings.useFlipModelSwapchain = false` ile
+  aynı denemelerin hepsi açıldı (`AgentScripts/FlipModel.cs`).
+- Bedeli: sınırsız benchmark modunda FPS düştü (Kat 7 593 → 186, en kötü Kat 3 512 → 154). Gerçek oyunda VSync/60 FPS
+  sınırı olduğu için fark yok: 60 FPS, p99 16,8–17,1 ms. Sunum bilgisayarının çözünürlüğü bilinmediği için
+  çökmemek tercih edildi.
+
+**Son build (TheDescent_20261220_2248, 107 MB, 0 hata, 0 uyarı, flip-model kapalı)**
+
+| Görüş (benchmark, Yüksek, 1920×1080, sınırsız) | 2240 (flip açık) | **2248 (flip kapalı)** |
+|---|---|---|
+| Kat 7 hücre | 593 FPS | 186 FPS |
+| Kat 7 salon | 449 | 182 |
+| Kat 5 sera / vanalar | 436 / 509 | 164 / 186 |
+| Kat 4 jeneratör salonu | 467 | 165 |
+| Kat 3 yemekhane | 512 | 154 |
+| Kat 2 arşiv | 539 | 246 |
+| Kat 1 temel | 555 | 279 |
+
+- Gerçek ayarlar (2248): 1920×1080 pencerede 3 çalıştırma, 1280×720 pencere, 1920×1080 tam ekran. Hepsinde 60 FPS,
+  GC 0 KB, GPU 1,5–2,5 ms. Player.log'da hata yok.
+- Önceki build'ler (2144, 2240) silinmedi.
+
+**Bilinen sınırlar**
+- Kat 2 ve Kat 1 build'de elle baştan sona oynanmadı; editörde betikle test edildi. Oyunun tamamı tek seferde
+  Kat 7'den Kat 1'e elle oynanmadı. Katlar, bir önceki katın test kaydından devam edilerek zincirleme test edildi.
+- Kat 1'de Müdür bir ses ve bir konsol; yürüyen bir karakter değil.
+- Merdiven çıkışı fizik kapsülüyle (CharacterController.Move) test edildi.
+- Gamepad elle denenmedi.

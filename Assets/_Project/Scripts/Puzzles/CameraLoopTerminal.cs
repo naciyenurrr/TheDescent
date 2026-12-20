@@ -19,7 +19,7 @@ namespace TheDescent.Puzzles
     /// An alarm is a loud noise at the terminal: the blind guardian comes to listen.
     /// All required cameras looped → <see cref="solvedFlag"/>.
     /// </summary>
-    public class CameraLoopTerminal : MonoBehaviour, IInteractable
+    public class CameraLoopTerminal : MonoBehaviour, IInteractable, IKeypadTerminal
     {
         [Serializable]
         public class CameraEntry
@@ -46,6 +46,8 @@ namespace TheDescent.Puzzles
         public bool Solved => ProgressionManager.Instance.HasFlag(solvedFlag);
         public int AlarmCount { get; private set; }
         public IReadOnlyList<CameraEntry> Cameras => cameras;
+        public int CodeLength => 3;
+        public string Instruction => "Kamera direğindeki 3 haneli döngü kodunu gir.";
 
         public void Configure(List<CameraEntry> entries, string solved, AudioSource alarm)
         {

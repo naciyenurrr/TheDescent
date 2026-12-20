@@ -25,8 +25,8 @@ namespace TheDescent.UI
         [SerializeField] private Button clearButton, enterButton, closeButton;
         [SerializeField] private AudioSource clickSource;
 
-        private const int CodeLength = 3;
-        private CameraLoopTerminal terminal;
+        private IKeypadTerminal terminal;
+        private int CodeLength => terminal != null ? terminal.CodeLength : 3;
         private string typed = "";
         private float openedAt;
 
@@ -55,12 +55,12 @@ namespace TheDescent.UI
             closeButton.onClick.AddListener(Close);
         }
 
-        public void Open(CameraLoopTerminal t)
+        public void Open(IKeypadTerminal t)
         {
             terminal = t;
             typed = "";
             openedAt = Time.unscaledTime;
-            feedback.text = t.Solved ? "" : "Kamera direğindeki 3 haneli döngü kodunu gir.";
+            feedback.text = t.Solved ? "" : t.Instruction;
             Refresh();
             SetVisible(true);
             GameStateManager.Instance.SetState(GameState.Dialogue);
@@ -109,7 +109,7 @@ namespace TheDescent.UI
             if (terminal == null || typed.Length < CodeLength) return;
             string result = terminal.Submit(typed, out bool alarm);
             typed = "";
-            feedback.text = result;
+            feedback.text = terminal.Solved || alarm ? result : result + "\n\n" + terminal.Instruction;
             Refresh();
             if (alarm) StartCoroutine(CloseAfter(1.6f)); // the player must get away from the terminal
         }

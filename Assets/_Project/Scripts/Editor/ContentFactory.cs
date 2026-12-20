@@ -56,6 +56,29 @@ namespace TheDescent.EditorTools
         public const string F3MaraPromise = "F3_MARA_PROMISE";
         public const string ArrivedF2 = "ARRIVED_F2";
 
+        public const string F2InArchive = "F2_IN_ARCHIVE";
+        public const string F2ReadSample = "F2_READ_SAMPLE";
+        public const string F2OfficeOpen = "F2_OFFICE_OPEN";
+        public const string F2ReadDocs = "F2_READ_DOCS";
+        public const string F2Unlocked = "F2_UNLOCKED";            // unlocks the elevator
+        public const string ArrivedF1 = "ARRIVED_F1";
+
+        public const string F1Records = "F1_RECORDS";
+        public const string F1Shutdown = "F1_SHUTDOWN";
+        public const string F1Truth = "F1_TRUTH";
+        public const string F1Decided = "F1_DECIDED";
+        public const string F1SurfaceOpen = "F1_SURFACE_OPEN";
+        public const string EndingSurface = "ENDING_SURFACE";
+        public const string Ending42 = "ENDING_42";
+
+        /// <summary>Floor 2 access code: pieces learned on floors 6, 4 and 3.</summary>
+        public static readonly (string label, string question, string answer)[] F2Code =
+        {
+            ("KAMERA", "1/3 · KAMERA — K1 bozuk. Arşiv kapısını onun yerine izleyen kameranın döngü kodu (3 hane).", "952"),
+            ("KAPATMA SIRASI", "2/3 · KAPATMA SIRASI — Makine katındaki acil durum kapatma sırası (4 hane).", "3142"),
+            ("TARİH", "3/3 · TARİH — Söz verilen gece. Gün ve ay, GGAA (4 hane).", "1403"),
+        };
+
         /// <summary>Irrigation lines: which days each plant bed is watered. Today (lab calendar) is Thursday.</summary>
         public static readonly (string valve, string plant, string days, float bar)[] F5Lines =
         {
@@ -78,7 +101,9 @@ namespace TheDescent.EditorTools
         public class Content
         {
             public ClueData intakeForm, rules, maraWarning, scratches;
-            public FloorData floor7, floor6, floor5, floor4, floor3, floor2;
+            public FloorData floor7, floor6, floor5, floor4, floor3, floor2, floor1;
+            public ClueData f2Notice, f2Sample, f2Docs, f2Kayit42, f1Truth;
+            public List<ConditionalDialogue> director = new List<ConditionalDialogue>();
             public ClueData maraAccount, roster, seating, laundryLog, hookKey, kaanStatement, defneStatement, kaanLetter, defnePhoto, maraDate;
             public List<ConditionalDialogue> mara3 = new List<ConditionalDialogue>(), defne = new List<ConditionalDialogue>(), kaan = new List<ConditionalDialogue>();
             public ClueData loadChart, bekirLog, breakerSequence, cycleDiagram, energyLedger;
@@ -229,6 +254,8 @@ namespace TheDescent.EditorTools
             BuildFloor5Content(c);
             BuildFloor4Content(c);
             BuildFloor3Content(c);
+            BuildFloor2Content(c);
+            BuildFloor1Content(c);
 
             // ---------------- Teo (Denek 29): paranoid former technician ----------------
             DialogueData teoAfterLoop = Dialogue("DLG_Teo_AfterLoop",
@@ -554,11 +581,6 @@ namespace TheDescent.EditorTools
                  "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
             c.floor3.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Koğuş 3'te sayım sürüyor.";
             EditorUtility.SetDirty(c.floor3);
-
-            c.floor2 = Floor("Floor_02_Archive", 2, "Arşiv ve Güvenlik", "Her şeyin yazıldığı yer.", "F2_UNLOCKED",
-                new Color(0.1f, 0.03f, 0.03f), 0.02f, new Color(0.4f, 0.3f, 0.32f),
-                ("Kat 2'yi keşfet.", "F2_EXPLORED", "Bu kat henüz yapım aşamasında."));
-
             // ---------------- Mara ----------------
             DialogueData MaraReveal(string asset, string decisionLine) => Dialogue(asset,
                 N("start", "(Uzun süre yüzüne bakıyor.) Yedinci katta, hücrenin altına o notu ben bıraktım. Çünkü seni tanıyordum.", "two"),
@@ -678,6 +700,127 @@ namespace TheDescent.EditorTools
             c.kaan.Add(Cond("Kurtarıldıktan sonra", kaanSpared, required: new[] { F3Spared }));
             c.kaan.Add(Cond("Muhbir bulundu", kaanConfront, required: new[] { F3InformantKnown }));
             c.kaan.Add(Cond("Dostça (henüz bilinmiyor)", kaanFriendly));
+        }
+
+        private static void BuildFloor2Content(Content c)
+        {
+            c.f2Notice = Clue("F2_NOTICE", "Güvenlik Talimatı", 2,
+                "GÜVENLİK NOKTASI — TALİMAT 4\n\"Arşivde iki <b>Avcı</b> görev yapar. Telsizle bağlıdırlar: biri izinsiz birini görürse diğeri de gelir.\"\n" +
+                "\"Müdürlük kapısındaki terminal üç aşamalıdır. <b>Hatalı giriş alarm verir</b> ve sırayı sıfırlar.\"");
+            c.f2Sample = Clue("F2_SAMPLE", "Sorgu Tutanağı", 2,
+                "SORGU TUTANAĞI — DENEK 41, İNİŞ 38\n\"Denekten el yazısı örneği istendi. Denek tek bir cümle yazdı: <b>'Bu sefer kendini hatırla.'</b>\"\n" +
+                "Sorgulayanın notu: \"Kabul formundaki yazıyla aynı. <b>Direktörün dosyalarıyla da karşılaştırın.</b>\"");
+            c.f2Docs = Clue("F2_DOCS", "Program Belgeleri", 2,
+                "TORTU PROGRAMI — KURUCU DOSYA. Kenarlar el yazısı notlarla dolu; imza: <b>Dr. Ilgaz Eren</b>.\n" +
+                "Sorgu tutanağındaki örneği yanına koyuyorsun: aynı eğik 'k', aynı kapanmayan 'a', satır sonunda aynı küçük çizgi.\n" +
+                "<b>Notları yazan el ile örneği yazan el aynı. Senin elin.</b>\n" +
+                "Son sayfada, aynı yazıyla: \"Program başarısız olursa haklıydım. Başarılı olursa beni de içine koyun.\"");
+            c.f2Kayit42 = Clue("F2_KAYIT42", "Kayıt 42 Taslağı", 2,
+                "MÜDÜRLÜK TASLAĞI — <b>KAYIT 42</b>\n\"Ölçüm başarılı sayılırsa denek son kez silinir; döngü onun yerine kendi sesiyle sürer.\"\n" +
+                "\"Karşılığında bir denek serbest bırakılabilir. Öneri: <b>Denek 17</b>.\"\nKenarda, aynı el yazısıyla, sonradan çizilmiş: \"İzin verme.\"");
+            c.allClues.AddRange(new[] { c.f2Notice, c.f2Sample, c.f2Docs, c.f2Kayit42 });
+
+            c.floor2 = Floor("Floor_02_Archive", 2, "Arşiv ve Güvenlik", "Her şeyin yazıldığı yer.", F2Unlocked,
+                new Color(0.1f, 0.03f, 0.03f), 0.02f, new Color(0.45f, 0.34f, 0.36f),
+                ("Güvenlik noktasını geç, arşive gir.", F2InArchive,
+                 "Güvenlik noktası holün güneyinde. Arşivde iki <b>Avcı</b> dolaşıyor; biri seni görürse diğerini çağırır. " +
+                 "<color=#E0A33A>[C]</color> ile eğil, rafların arkasında kal, koşma."),
+                ("Sorgu odasını ara.", F2ReadSample,
+                 "Sorgu odası arşivin <b>batısında</b>. Masadaki tutanağı oku."),
+                ("Müdür'ün ofisinin kapısını aç.", F2OfficeOpen,
+                 "Ofis arşivin <b>doğusunda</b>; kapıdaki terminal üç parça ister: Kat 6'da <b>K1'in yerine</b> arşiv kapısını izleyen kameranın kodu, " +
+                 "Kat 4'teki <b>acil durum kapatma sırası</b> ve Mara'nın verdiği <b>tarih</b> (GGAA). <color=#E0A33A>[Tab]</color> ile defterine bak."),
+                ("Program belgelerini oku.", F2ReadDocs,
+                 "Belgeler ofisteki masada."),
+                ("Asansörün kilidini aç.", F2Unlocked,
+                 "Kilit kolu ofisin arka duvarında."),
+                ("Asansörle Temel'e in.", ArrivedF1,
+                 "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
+            c.floor2.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Müdürlük onayı gerekli.";
+            EditorUtility.SetDirty(c.floor2);
+        }
+
+        private static void BuildFloor1Content(Content c)
+        {
+            c.f1Truth = Clue("F1_TRUTH", "Müdür'ün Sesi", 1,
+                "Tesisi yöneten ses, Dr. Ilgaz Eren'in eski kayıtları. Programı o tasarladı, sonra kendini deneğe dönüştürdü: <b>Denek 41</b>.\n" +
+                "Müdür sensin. Ya da senden geriye kalan.");
+            c.allClues.Add(c.f1Truth);
+
+            c.floor1 = Floor("Floor_01_Foundation", 1, "Temel", "Her şeyin başladığı yer.", "F1_NO_FURTHER",
+                new Color(0.02f, 0.02f, 0.025f), 0.012f, new Color(0.2f, 0.2f, 0.22f),
+                ("Kayıtları gözlem terminaline işle.", F1Records,
+                 "Gözlem odası boşluğun <b>batısında</b>, ışıklı kabin. Yerdeki ince çizgiyi izle."),
+                ("Sistemi boşalt: vanaları ayarla, kesicileri sırayla indir.", F1Shutdown,
+                 "Ortadaki ışığın altında. <b>Vanalar</b> Kat 5'in sulama hatları: bugün Perşembe, yalnızca o günün hatları açık kalmalı. " +
+                 "<b>Kesiciler</b> Kat 4'teki acil durum kapatma sırasıyla indirilir. Yanlış vana ya da yanlış sıra kesicileri geri attırır."),
+                ("Sonuç odasında Müdür'le yüzleş.", F1Truth,
+                 "Sonuç odası boşluğun <b>doğusunda</b>; kapısı sistem boşalınca açılır."),
+                ("Son kararını ver.", F1Decided,
+                 "Müdür'le konuş."),
+                ("Merdivenlerden yüzeye çık.", EndingSurface,
+                 "Merdiven boşluğu boşluğun en dibinde, <b>güneyde</b>: YÜZEY yazan kapı."));
+            EditorUtility.SetDirty(c.floor1);
+
+            // ---------------- the Director (your own recorded voice) ----------------
+            DialogueNode[] Truth(string next) => new[]
+            {
+                N("start", "(Hoparlörden tanıdık bir ses. Fazla tanıdık.) Kırk birinci iniş. Ölçüm tamamlandı. Hoş geldin.", "voice"),
+                N("voice", "Bu ses sana yabancı gelmiyor, değil mi? Çünkü bu ses senin. Ben Dr. Ilgaz Eren'in kayıtlarıyım. " +
+                           "Tortu Programı'nı o tasarladı. Sonra kendini programın içine koydu.", null,
+                    Ch("Neden?", "why"), Ch("Yalan söylüyorsun.", "lie")),
+                N("lie", "Arşivdeki el yazısını gördün. Kendi elini tanımamak, bu programın en başarılı sonucu.", "why"),
+                N("why", "Soru şuydu: bir insanın hafızası silinirse aynı insan olarak geri döner mi? Kırk kez döndün. " +
+                         "Kırk kez aynı kapıları açtın, aynı insanları kurtarmaya çalıştın. Cevap belli: dönüyorsun.", "director"),
+                N("director", "Müdür sensin. Ya da senden geriye kalan. Bu tesisi kendini cezalandırmak için kurdun ve her seferinde nedenini unuttun.", next,
+                    new[] { GiveClue(c.f1Truth), SetFlag(F1Truth) }),
+            };
+            DialogueNode Decide(string id, string line, bool offer) => offer
+                ? N(id, line, null,
+                    Ch("Teklifi kabul et. (Kayıt 42)", "accept", SetFlag(Ending42), SetFlag(F1Decided)),
+                    Ch("Hayır. Döngüyü kırıyorum. İkimiz birden çıkacağız.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
+                    Ch("Biraz düşüneyim.", ""))
+                : N(id, line, null,
+                    Ch("Döngüyü kırıyorum. Yukarı çıkacağım.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
+                    Ch("Biraz düşüneyim.", ""));
+            DialogueNode surface = N("surface", "(Uzun bir sessizlik.) ...Kırk kez sordum, ilk kez cevap verdin. Merdiven güneyde, YÜZEY yazan kapının ardında. Git.", "");
+            DialogueNode accept = N("accept", "Akıllıca. Işıklar birazdan beyaza döner. Mara'ya söyleyeceğin bir şey varsa... hayır. Hatırlamayacaksın.", "");
+
+            const string plainLine = "Sistem boşaldı. Döngü artık yalnızca bir kararla dönüyor. Merdiven yukarı çıkar ve kimse seni durdurmayacak. Durduracak kimse kalmadı.";
+            const string offerTail = " Bir teklifim var: <b>Kayıt 42</b>. Sen son kez silinirsin, döngü benim sesimle sürer. Karşılığında Denek 17, <b>Mara</b>, yüzeye çıkar. Ölçüm biter, o özgür kalır.";
+
+            var plainNodes = new List<DialogueNode>(Truth("decide")) { Decide("decide", plainLine, false), surface };
+            var pillNodes = new List<DialogueNode>(Truth("decide"))
+            {
+                Decide("decide", "Bahçıvan'ın hapını aldın. Unutmanın ne kadar kolay olduğunu biliyorsun." + offerTail, true), surface, accept
+            };
+            var handedNodes = new List<DialogueNode>(Truth("decide"))
+            {
+                Decide("decide", "Kaan'ı nöbetçiye verdin. Bir canı bir kapıyla takas etmeyi biliyorsun." + offerTail, true), surface, accept
+            };
+            DialogueData plain = Dialogue("DLG_Director_Truth", plainNodes.ToArray());
+            DialogueData pill = Dialogue("DLG_Director_Offer_Pill", pillNodes.ToArray());
+            DialogueData handed = Dialogue("DLG_Director_Offer_Handed", handedNodes.ToArray());
+
+            DialogueData again = Dialogue("DLG_Director_Undecided",
+                N("start", "Hâlâ buradasın. Karar bekliyor.", null,
+                    Ch("Döngüyü kırıyorum. Yukarı çıkacağım.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
+                    ChIf("Teklifi kabul et. (Kayıt 42)", "accept", new[] { F5TookPill }, null, null, true, SetFlag(Ending42), SetFlag(F1Decided)),
+                    ChIf("Teklifi kabul et. (Kayıt 42)", "accept", new[] { F3HandedOver }, new[] { F5TookPill }, null, true, SetFlag(Ending42), SetFlag(F1Decided)),
+                    Ch("Biraz daha.", "")),
+                N("surface", "Merdiven güneyde, YÜZEY yazan kapının ardında. Git.", ""),
+                N("accept", "Işıklar birazdan beyaza döner.", ""));
+            DialogueData after = Dialogue("DLG_Director_After",
+                N("start", "Merdiven güneyde, YÜZEY yazan kapının ardında. Kırk bir iniş, tek bir çıkış. Git.", ""));
+            DialogueData before = Dialogue("DLG_Director_Before",
+                N("start", "(Hoparlör cızırdıyor.) ...Sistem hâlâ çalışıyor. Önce onu sustur. Sonra konuşuruz.", ""));
+
+            c.director.Add(Cond("Karar verildi", after, required: new[] { F1Decided }));
+            c.director.Add(Cond("Gerçek söylendi, karar bekliyor", again, required: new[] { F1Truth }));
+            c.director.Add(Cond("Teklif (hap)", pill, required: new[] { F1Shutdown, F5TookPill }));
+            c.director.Add(Cond("Teklif (teslim)", handed, required: new[] { F1Shutdown, F3HandedOver }));
+            c.director.Add(Cond("Gerçek", plain, required: new[] { F1Shutdown }));
+            c.director.Add(Cond("Sistem çalışırken", before));
         }
 
         private static string TrustFlag(string id) => "F3_TRUST_" + id;

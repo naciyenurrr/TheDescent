@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bac9354b5b497048934cd3bbac5a759, type: 3}
+  m_Name: Floor_01_Foundation
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Core.FloorData
+  floorNumber: 1
+  displayName: Temel
+  subtitle: "Her \u015Feyin ba\u015Flad\u0131\u011F\u0131 yer."
+  objectives:
+  - text: "Kay\u0131tlar\u0131 g\xF6zlem terminaline i\u015Fle."
+    completeFlag: F1_RECORDS
+    hint: "G\xF6zlem odas\u0131 bo\u015Flu\u011Fun <b>bat\u0131s\u0131nda</b>, \u0131\u015F\u0131kl\u0131
+      kabin. Yerdeki ince \xE7izgiyi izle."
+  - text: "Sistemi bo\u015Falt: vanalar\u0131 ayarla, kesicileri s\u0131rayla indir."
+    completeFlag: F1_SHUTDOWN
+    hint: "Ortadaki \u0131\u015F\u0131\u011F\u0131n alt\u0131nda. <b>Vanalar</b>
+      Kat 5'in sulama hatlar\u0131: bug\xFCn Per\u015Fembe, yaln\u0131zca o g\xFCn\xFCn
+      hatlar\u0131 a\xE7\u0131k kalmal\u0131. <b>Kesiciler</b> Kat 4'teki acil durum
+      kapatma s\u0131ras\u0131yla indirilir. Yanl\u0131\u015F vana ya da yanl\u0131\u015F
+      s\u0131ra kesicileri geri att\u0131r\u0131r."
+  - text: "Sonu\xE7 odas\u0131nda M\xFCd\xFCr'le y\xFCzle\u015F."
+    completeFlag: F1_TRUTH
+    hint: "Sonu\xE7 odas\u0131 bo\u015Flu\u011Fun <b>do\u011Fusunda</b>; kap\u0131s\u0131
+      sistem bo\u015Fal\u0131nca a\xE7\u0131l\u0131r."
+  - text: "Son karar\u0131n\u0131 ver."
+    completeFlag: F1_DECIDED
+    hint: "M\xFCd\xFCr'le konu\u015F."
+  - text: "Merdivenlerden y\xFCzeye \xE7\u0131k."
+    completeFlag: ENDING_SURFACE
+    hint: "Merdiven bo\u015Flu\u011Fu bo\u015Flu\u011Fun en dibinde, <b>g\xFCneyde</b>:
+      Y\xDCZEY yazan kap\u0131."
+  elevatorUnlockFlag: F1_NO_FURTHER
+  elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
+  fogColor: {r: 0.02, g: 0.02, b: 0.025, a: 1}
+  fogDensity: 0.012
+  ambientColor: {r: 0.2, g: 0.2, b: 0.22, a: 1}
