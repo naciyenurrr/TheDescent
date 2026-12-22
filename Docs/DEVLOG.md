@@ -609,3 +609,8 @@ Yeni davranışlar: Kat 4 onarım, Kat 3 sorgu, Kat 2 yol kesme. Kat 5 ve 1'e Na
 
 - Editörde, oyun modunda: yedi katın düşman davranışları betikle denendi, hepsi geçti, hata kaydı yok. 71 etkileşim nesnesinin erişilebilirliği denetlendi.
 - Kullanılmayan eski dosyalar (silinmedi): `CH_Humanoid.fbx`, `CH_*.anim`, `M_Suit_*`, `T_Concrete_*`.
+- **Son build:** `TheDescent_20261222_1730` (297 MB, 0 hata, 0 uyarı). Önceki sürüm 107 MB idi; fark karakter ve yüzey dokularından geliyor.
+- **Tam oyun testi (editör, betikle, tek oturum):** Kat 7 → Kat 1 bütün bulmacalar, asansör yolculukları, kayıttan yükleme ve iki son ("Yüzey", "Kayıt 42"). Konsolda 0 hata, 0 uyarı.
+- **Elle (build 1718):** menü, yeni oyun onayı, rehber kartı, yürüme, koşma, eğilme, kamera, duraklatma. Bulunan üç kusur 1730'da düzeltildi: kazak eteğinden pantolon görünmesi, hücrelerin karşısındaki siyah asansör duvarı, kopuk zemin derzleri.
+- **Benchmark (1730, sınırsız, editör açıkken):** 138–207 FPS; 1610'da 156–241 idi. Gerçek ayarlarda 60 FPS sınırında sabit, GC 0 KB, Player.log'da hata yok.
+- **Denenmeyen:** oyun kolu, baştan sona elle oynama, 1730'un elle oynanması (yalnızca ölçüm modları çalıştırıldı), başka bir bilgisayar.

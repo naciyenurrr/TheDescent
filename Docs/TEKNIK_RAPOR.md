@@ -9,7 +9,7 @@
 | Kod | 97 C# dosyası, yaklaşık 13.000 satır (`Assets/_Project/Scripts`) |
 | İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 43 ipucu, 37 diyalog, 2 son |
 | Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
-| Son build | `Builds/Windows/TheDescent_20261222_1610` (107 MB) |
+| Son build | `Builds/Windows/TheDescent_20261222_1730` (297 MB) |
 
 ## 2. Mimari
 
@@ -92,14 +92,15 @@
 - 4 kalite seviyesi (Düşük/Orta/Yüksek/Ultra). SSAO yarım çözünürlükte, Düşük/Orta'da kapalı.
 - Her karede bellek ayırmayan HUD ve AI (GC 0 KB/kare, build'de ölçüldü).
 
-### 3.2 Ölçümler (build 2248; RTX 4060 Laptop, i7-13700H)
+### 3.2 Ölçümler (build 1730; RTX 4060 Laptop, i7-13700H)
 | Ölçüm | Sonuç |
 |---|---|
-| Gerçek ayarlarda FPS (1920×1080 pencere ×3, 1280×720, 1920×1080 tam ekran) | **60 FPS**, p99 16,8–17,1 ms |
+| Gerçek ayarlarda FPS (tam ekran, Kat 7) | **60 FPS** (sınır), p99 17,0 ms |
 | GC ayırma | **0 KB** (hiçbir karede ayırma yok) |
-| GPU süresi / kare (60 FPS'te) | 1,5–2,5 ms |
-| En ağır görüş, sınırsız benchmark | Kat 3 yemekhane, 154 FPS (6,5 ms) |
-| Yönetilen bellek | 7–8 MB |
+| GPU süresi / kare (60 FPS'te) | 5,8 ms |
+| Sınırsız benchmark, 8 görüş | 138–207 FPS; en ağırı Kat 7 salonu, 138 FPS (7,2 ms) |
+| Görsel yenilemeden önce (build 1610), aynı ölçüm | 156–241 FPS |
+| Yönetilen bellek | 7 MB |
 | Player.log | hata yok |
 
 Ölçüm yöntemi: `TheDescent.exe -benchmark` her kattan sabit görüşlerde sınırsız FPS ölçüyor (`benchmark.txt`).
@@ -123,8 +124,8 @@ Sorun D3D11, D3D12 ve Vulkan'da da vardı. Bu makinede ekran Intel, oyun NVIDIA 
 - Ayrıntılı test tabloları: `Docs/DEVLOG.md`.
 
 ## 5. Bilinen sınırlar (dürüst durum)
-- Oyun, Kat 7'den Kat 1'e **tek seferde elle** oynanmadı. Her kat betikle, bir önceki katın kaydından devam edilerek
-  test edildi. Build'de yalnızca açılış, menü ve ölçüm modları çalıştırıldı.
+- Oyun, Kat 7'den Kat 1'e **tek seferde elle** oynanmadı. Editörde betikle tek oturumda baştan sona
+  oynatıldı ve iki sona da ulaşıldı (oyuncu bulmacalar arasında ışınlanarak taşındı). Build'de elle yalnızca menü ve Kat 7 başlangıcı denendi.
 - Mahkûmlar yürümüyor; olduğu yerde duruyor, etrafa bakınıyor ve konuşuyor. Oturma klibi hazır ama oyunda henüz kullanılmıyor.
 - Konuşurken çene oynuyor ama dudaklar sözcüklerle eşleşmiyor (ses kaydı da yok).
 - Kat 1'deki Müdür bir ses ve konsol, yürüyen bir karakter değil.

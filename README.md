@@ -12,7 +12,7 @@ gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 ## Çalıştırma
 
-Hazır build: `Builds/Windows/TheDescent_20261222_1610/TheDescent.exe`
+Hazır build: `Builds/Windows/TheDescent_20261222_1730/TheDescent.exe`
 (Build klasörü git'e eklenmiyor. Başka bilgisayara götürmek için bu klasörün tamamı kopyalanmalı.)
 
 Editörden: `Assets/_Project/Scenes/Game/Game.unity` sahnesini aç ve Play'e bas.
