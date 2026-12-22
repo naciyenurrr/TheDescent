@@ -1,0 +1,1447 @@
+{
+ "characters": [
+  {
+   "name": "Avci1",
+   "height": 1.87,
+   "materials": [
+    {
+     "slot": "Skin__middleage_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_casualsuit05",
+     "kind": "Cloth",
+     "color": [
+      0.17,
+      0.18,
+      0.2
+     ],
+     "diffuse": "T_male_casualsuit05_D.jpg",
+     "normal": "T_male_casualsuit05_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__short02",
+     "kind": "Hair",
+     "color": [
+      0.1,
+      0.09,
+      0.09
+     ],
+     "diffuse": "T_short02_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__grey",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_grey_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow002",
+     "kind": "Brow",
+     "color": [
+      0.1,
+      0.09,
+      0.09
+     ],
+     "diffuse": "T_eyebrow002_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Avci2",
+   "height": 1.81,
+   "materials": [
+    {
+     "slot": "Skin__young_african_female",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_african_female_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_casualsuit05",
+     "kind": "Cloth",
+     "color": [
+      0.17,
+      0.18,
+      0.2
+     ],
+     "diffuse": "T_male_casualsuit05_D.jpg",
+     "normal": "T_male_casualsuit05_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__ponytail01",
+     "kind": "Hair",
+     "color": [
+      0.05,
+      0.045,
+      0.045
+     ],
+     "diffuse": "T_ponytail01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow009",
+     "kind": "Brow",
+     "color": [
+      0.05,
+      0.045,
+      0.045
+     ],
+     "diffuse": "T_eyebrow009_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Bekir",
+   "height": 1.77,
+   "materials": [
+    {
+     "slot": "Skin__middleage_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_worksuit01",
+     "kind": "Cloth",
+     "color": [
+      0.36,
+      0.46,
+      0.62
+     ],
+     "diffuse": "T_male_worksuit01_D.jpg",
+     "normal": "T_male_worksuit01_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__culturalibre_hair_02",
+     "kind": "Hair",
+     "color": [
+      0.2,
+      0.18,
+      0.17
+     ],
+     "diffuse": "T_culturalibre_hair_02_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow002",
+     "kind": "Brow",
+     "color": [
+      0.2,
+      0.18,
+      0.17
+     ],
+     "diffuse": "T_eyebrow002_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Budayici",
+   "height": 1.83,
+   "materials": [
+    {
+     "slot": "Skin__old_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_old_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_worksuit01",
+     "kind": "Cloth",
+     "color": [
+      0.26,
+      0.44,
+      0.24
+     ],
+     "diffuse": "T_male_worksuit01_D.jpg",
+     "normal": "T_male_worksuit01_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      0.7,
+      0.6,
+      0.5
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Cloth__fedora01",
+     "kind": "Cloth",
+     "color": [
+      0.55,
+      0.62,
+      0.45
+     ],
+     "diffuse": "T_fedora01_D.jpg",
+     "normal": "T_fedora01_N.jpg"
+    },
+    {
+     "slot": "Eyes__green",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_green_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow011",
+     "kind": "Brow",
+     "color": [
+      0.3,
+      0.28,
+      0.26
+     ],
+     "diffuse": "T_eyebrow011_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Defne",
+   "height": 1.64,
+   "materials": [
+    {
+     "slot": "Skin__young_caucasian_female",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_caucasian_female_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_fisherman_sweater",
+     "kind": "Cloth",
+     "color": [
+      0.6,
+      0.3,
+      0.38
+     ],
+     "diffuse": "T_toigo_fisherman_sweater_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__cortu_cargo_pants",
+     "kind": "Cloth",
+     "color": [
+      0.62,
+      0.6,
+      0.7
+     ],
+     "diffuse": "T_cortu_cargo_pants_D.jpg",
+     "normal": "T_cortu_cargo_pants_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_mj_cloth_shoes",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_toigo_mj_cloth_shoes_D.jpg",
+     "normal": "T_toigo_mj_cloth_shoes_N.jpg"
+    },
+    {
+     "slot": "Hair__braid01",
+     "kind": "Hair",
+     "color": [
+      0.16,
+      0.09,
+      0.07
+     ],
+     "diffuse": "T_braid01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brownlight",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brownlight_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow009",
+     "kind": "Brow",
+     "color": [
+      0.16,
+      0.09,
+      0.07
+     ],
+     "diffuse": "T_eyebrow009_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Golge",
+   "height": 1.99,
+   "materials": [
+    {
+     "slot": "Skin__middleage_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_elegantsuit01",
+     "kind": "Cloth",
+     "color": [
+      0.12,
+      0.12,
+      0.14
+     ],
+     "diffuse": "T_male_elegantsuit01_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__shoes03",
+     "kind": "Cloth",
+     "color": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "diffuse": "T_shoes03_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Hair__short04",
+     "kind": "Hair",
+     "color": [
+      0.02,
+      0.02,
+      0.025
+     ],
+     "diffuse": "T_short04_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__ice",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_ice_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Gozcu",
+   "height": 1.85,
+   "materials": [
+    {
+     "slot": "Skin__young_caucasian_male2",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_caucasian_male2_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_casualsuit01",
+     "kind": "Cloth",
+     "color": [
+      0.95,
+      0.95,
+      0.92
+     ],
+     "diffuse": "T_male_casualsuit01_D.jpg",
+     "normal": "T_male_casualsuit01_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      0.35,
+      0.35,
+      0.36
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__short04",
+     "kind": "Hair",
+     "color": [
+      0.58,
+      0.44,
+      0.26
+     ],
+     "diffuse": "T_short04_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__lightblue",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_lightblue_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow005",
+     "kind": "Brow",
+     "color": [
+      0.58,
+      0.44,
+      0.26
+     ],
+     "diffuse": "T_eyebrow005_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Kaan",
+   "height": 1.82,
+   "materials": [
+    {
+     "slot": "Skin__young_african_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_african_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__namuhekam_male_polo_shirt",
+     "kind": "Cloth",
+     "color": [
+      0.62,
+      0.52,
+      0.28
+     ],
+     "diffuse": "T_namuhekam_male_polo_shirt_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__cortu_cargo_pants",
+     "kind": "Cloth",
+     "color": [
+      0.85,
+      0.8,
+      0.65
+     ],
+     "diffuse": "T_cortu_cargo_pants_D.jpg",
+     "normal": "T_cortu_cargo_pants_N.jpg"
+    },
+    {
+     "slot": "Cloth__shoes02",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_shoes02_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Hair__afro01",
+     "kind": "Hair",
+     "color": [
+      0.07,
+      0.06,
+      0.05
+     ],
+     "diffuse": "T_afro01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow004",
+     "kind": "Brow",
+     "color": [
+      0.07,
+      0.06,
+      0.05
+     ],
+     "diffuse": "T_eyebrow004_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Kazanci",
+   "height": 1.93,
+   "materials": [
+    {
+     "slot": "Skin__middleage_african_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_african_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_worksuit01",
+     "kind": "Cloth",
+     "color": [
+      0.52,
+      0.34,
+      0.2
+     ],
+     "diffuse": "T_male_worksuit01_D.jpg",
+     "normal": "T_male_worksuit01_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow012",
+     "kind": "Brow",
+     "color": [
+      0.3,
+      0.28,
+      0.26
+     ],
+     "diffuse": "T_eyebrow012_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Mara",
+   "height": 1.63,
+   "materials": [
+    {
+     "slot": "Skin__old_caucasian_female",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_old_caucasian_female_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_fisherman_sweater",
+     "kind": "Cloth",
+     "color": [
+      0.72,
+      0.62,
+      0.45
+     ],
+     "diffuse": "T_toigo_fisherman_sweater_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_wool_pants",
+     "kind": "Cloth",
+     "color": [
+      0.75,
+      0.7,
+      0.62
+     ],
+     "diffuse": "T_toigo_wool_pants_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_mj_cloth_shoes",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_toigo_mj_cloth_shoes_D.jpg",
+     "normal": "T_toigo_mj_cloth_shoes_N.jpg"
+    },
+    {
+     "slot": "Hair__toigo_curled_under_bob",
+     "kind": "Hair",
+     "color": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "diffuse": "T_toigo_curled_under_bob_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__grey",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_grey_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow010",
+     "kind": "Brow",
+     "color": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "diffuse": "T_eyebrow010_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Nobetci",
+   "height": 1.78,
+   "materials": [
+    {
+     "slot": "Skin__middleage_asian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_asian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__male_casualsuit01",
+     "kind": "Cloth",
+     "color": [
+      0.2,
+      0.25,
+      0.36
+     ],
+     "diffuse": "T_male_casualsuit01_D.jpg",
+     "normal": "T_male_casualsuit01_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      0.35,
+      0.35,
+      0.36
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__short01",
+     "kind": "Hair",
+     "color": [
+      0.16,
+      0.16,
+      0.17
+     ],
+     "diffuse": "T_short01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow001",
+     "kind": "Brow",
+     "color": [
+      0.16,
+      0.16,
+      0.17
+     ],
+     "diffuse": "T_eyebrow001_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Player",
+   "height": 1.79,
+   "materials": [
+    {
+     "slot": "Skin__young_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_fisherman_sweater",
+     "kind": "Cloth",
+     "color": [
+      0.3,
+      0.42,
+      0.52
+     ],
+     "diffuse": "T_toigo_fisherman_sweater_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__cortu_cargo_pants",
+     "kind": "Cloth",
+     "color": [
+      0.75,
+      0.72,
+      0.66
+     ],
+     "diffuse": "T_cortu_cargo_pants_D.jpg",
+     "normal": "T_cortu_cargo_pants_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_ankle_boots_male",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_toigo_ankle_boots_male_D.jpg",
+     "normal": "T_toigo_ankle_boots_male_N.jpg"
+    },
+    {
+     "slot": "Hair__short02",
+     "kind": "Hair",
+     "color": [
+      0.28,
+      0.19,
+      0.13
+     ],
+     "diffuse": "T_short02_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow001",
+     "kind": "Brow",
+     "color": [
+      0.28,
+      0.19,
+      0.13
+     ],
+     "diffuse": "T_eyebrow001_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Registrar",
+   "height": 1.9,
+   "materials": [
+    {
+     "slot": "Skin__middleage_caucasian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_caucasian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_male_double-breasted_suit",
+     "kind": "Cloth",
+     "color": [
+      0.75,
+      0.72,
+      0.8
+     ],
+     "diffuse": "T_toigo_male_double-breasted_suit_D.jpg",
+     "normal": "T_toigo_male_double-breasted_suit_N.jpg"
+    },
+    {
+     "slot": "Cloth__shoes03",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_shoes03_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Hair__short04",
+     "kind": "Hair",
+     "color": [
+      0.34,
+      0.34,
+      0.36
+     ],
+     "diffuse": "T_short04_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__ice",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_ice_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow003",
+     "kind": "Brow",
+     "color": [
+      0.34,
+      0.34,
+      0.36
+     ],
+     "diffuse": "T_eyebrow003_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Selin",
+   "height": 1.72,
+   "materials": [
+    {
+     "slot": "Skin__middleage_caucasian_female",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_middleage_caucasian_female_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_female_double-breasted_suit",
+     "kind": "Cloth",
+     "color": [
+      1.25,
+      1.28,
+      1.28
+     ],
+     "diffuse": "T_toigo_female_double-breasted_suit_D.jpg",
+     "normal": "T_toigo_female_double-breasted_suit_N.jpg"
+    },
+    {
+     "slot": "Cloth__toigo_flats",
+     "kind": "Cloth",
+     "color": [
+      0.25,
+      0.25,
+      0.27
+     ],
+     "diffuse": "T_toigo_flats_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Hair__rehmanpolanski_hair_bun_brown",
+     "kind": "Hair",
+     "color": [
+      0.42,
+      0.26,
+      0.15
+     ],
+     "diffuse": "T_rehmanpolanski_hair_bun_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__green",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_green_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow008",
+     "kind": "Brow",
+     "color": [
+      0.42,
+      0.26,
+      0.15
+     ],
+     "diffuse": "T_eyebrow008_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  },
+  {
+   "name": "Teo",
+   "height": 1.73,
+   "materials": [
+    {
+     "slot": "Skin__young_asian_male",
+     "kind": "Skin",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_young_asian_male_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__namuhekam_male_polo_shirt",
+     "kind": "Cloth",
+     "color": [
+      0.55,
+      0.62,
+      0.48
+     ],
+     "diffuse": "T_namuhekam_male_polo_shirt_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__toigo_wool_pants",
+     "kind": "Cloth",
+     "color": [
+      0.9,
+      0.88,
+      0.8
+     ],
+     "diffuse": "T_toigo_wool_pants_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Cloth__shoes02",
+     "kind": "Cloth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_shoes02_D.jpg",
+     "normal": ""
+    },
+    {
+     "slot": "Hair__short01",
+     "kind": "Hair",
+     "color": [
+      0.07,
+      0.06,
+      0.06
+     ],
+     "diffuse": "T_short01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Eyes__brown",
+     "kind": "Eyes",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_brown_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Brow__eyebrow001",
+     "kind": "Brow",
+     "color": [
+      0.07,
+      0.06,
+      0.06
+     ],
+     "diffuse": "T_eyebrow001_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Lash__eyelashes01",
+     "kind": "Lash",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_eyelashes01_D.png",
+     "normal": ""
+    },
+    {
+     "slot": "Teeth__teeth_base",
+     "kind": "Teeth",
+     "color": [
+      1,
+      1,
+      1
+     ],
+     "diffuse": "T_teeth_base_D.jpg",
+     "normal": ""
+    }
+   ]
+  }
+ ]
+}

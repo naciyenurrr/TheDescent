@@ -65,7 +65,9 @@ namespace TheDescent.EditorTools
             ConfigureRenderer();
             GraphicsSetup.Setup();
             SceneOptimizer.PrepareModelImports();
+            ResetBoxMeshes();
             CreateMaterials();
+            CharacterFactory.Prepare();
             LoadAudio();
             ContentFactory.Content content = ContentFactory.CreateAll();
 
@@ -132,6 +134,23 @@ namespace TheDescent.EditorTools
             spawn1.localRotation = Quaternion.Euler(0, 180f, 0);
             BuildFloor1(floor1.transform, content);
 
+            // ---------------- dressing: painted bands, skirting boards, small props ----------------
+            DressWalls(floor7.transform.Find("Geometry"), M["Band_Blue"]);
+            DressWalls(floor6.transform.Find("Geometry"), M["Band_Blue"]);
+            DressWalls(floor5.transform.Find("Geometry"), M["Band_Green"]);
+            DressWalls(floor4.transform.Find("Geometry"), M["Band_Rust"]);
+            DressWalls(floor3.transform.Find("Geometry"), M["Band_Green"]);
+            DressWalls(floor2.transform.Find("Geometry"), M["Band_Rust"]);
+            DressWalls(floor1.transform.Find("Geometry"), null);
+            float shaftWall = -(ShaftHalf + WallT) - 0.09f;
+            foreach (GameObject fl in new[] { floor7, floor6, floor5, floor4, floor3, floor2, floor1 })
+                Decor(fl.transform.Find("Props"),
+                    ("SM_Extinguisher", new Vector3(-2.45f, 0.75f, shaftWall), 180f),
+                    ("SM_Clipboard", new Vector3(-2.05f, 1.45f, shaftWall + 0.09f), 180f));
+            Decor(floor7.transform.Find("Props"), ("SM_Papers", new Vector3(2.1f, 0.004f, -9.7f), 30f), ("SM_Papers", new Vector3(-9.5f, 0.004f, -12.5f), 80f),
+                ("SM_Bucket", new Vector3(15.2f, 0, 8.4f), 20f), ("SM_Bucket", new Vector3(-15.4f, 0, -17.3f), 0f));
+            for (float x = -13f; x <= 13f; x += 2f) Decor(floor7.transform.Find("Props"), ("SM_Duct", new Vector3(x, HallHeight - 0.85f, 7.6f), 0f));
+
             floorManager.Configure(new List<FloorEntry>
             {
                 new FloorEntry { data = content.floor7, root = floor7, spawnPoint = spawn7 },
@@ -177,12 +196,7 @@ namespace TheDescent.EditorTools
             BakeNavMesh(floor1);
 
             RenderSettings.skybox = null;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = content.floor7.ambientColor;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = content.floor7.fogColor;
-            RenderSettings.fogDensity = content.floor7.fogDensity;
+            FloorManager.ApplyAtmosphere(content.floor7);
 
             // ---------------- static batching, shadow casters ----------------
             SceneOptimizer.Optimize();
@@ -191,6 +205,7 @@ namespace TheDescent.EditorTools
             // (filling the list at AddComponent time did not survive into the saved scene).
             FillClueDatabase(inventory);
 
+            SaveBoxMeshes();
             System.IO.Directory.CreateDirectory("Assets/_Project/Scenes/Game");
             EditorSceneManager.SaveScene(scene, ScenePath);
             SceneOptimizer.ClearOcclusion();
@@ -219,37 +234,21 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         private static void CreateMaterials()
         {
-            Texture2D concrete = ConcreteTexture("T_Concrete_Wall", new Color(0.62f, 0.61f, 0.58f), 0.8f, 11, false);
-            Texture2D floorTex = ConcreteTexture("T_Concrete_Floor", new Color(0.45f, 0.45f, 0.46f), 1f, 23, true);
-            Texture2D concreteN = NormalFromHeight(concrete, "T_Concrete_Wall_N", 0.08f);
-            Texture2D floorN = NormalFromHeight(floorTex, "T_Concrete_Floor_N", 0.06f);
-
             M = new Dictionary<string, Material>
             {
-                ["Concrete"] = Mat("M_ConcreteWall", Color.white, 0f, 0.15f, concrete, concreteN, new Vector2(0.25f, 0.25f)),
-                ["Floor"] = Mat("M_ConcreteFloor", Color.white, 0f, 0.35f, floorTex, floorN, new Vector2(0.25f, 0.25f)),
-                ["ConcreteDark"] = Mat("M_ConcreteDark", new Color(0.45f, 0.45f, 0.47f), 0f, 0.1f, concrete, concreteN, new Vector2(0.2f, 0.2f)),
-                ["M_Concrete"] = Mat("M_Concrete", new Color(0.55f, 0.54f, 0.52f), 0f, 0.15f, concrete, concreteN, Vector2.one),
-                ["M_Steel"] = Mat("M_Steel", Palette.Steel, 0.85f, 0.55f),
-                ["M_Rust"] = Mat("M_Rust", Palette.Rust, 0.5f, 0.25f),
-                ["M_Fabric"] = Mat("M_Fabric", Palette.Canvas, 0f, 0.05f),
-                ["M_Dark"] = Mat("M_Dark", Palette.Graphite, 0.3f, 0.4f),
+                ["Concrete"] = Surface("M_ConcreteWall", "Plaster", Color.white, 0.33f),
+                ["Floor"] = Surface("M_ConcreteFloor", "ConcreteFloor", Color.white, 0.25f),
+                ["ConcreteDark"] = Surface("M_ConcreteDark", "Plaster", new Color(0.55f, 0.55f, 0.57f), 0.33f),
+                ["M_Concrete"] = Surface("M_Concrete", "Plaster", new Color(0.85f, 0.84f, 0.82f), 1f),
+                ["M_Steel"] = Surface("M_Steel", "Steel", new Color(0.62f, 0.64f, 0.67f), 1f),
+                ["M_Rust"] = Surface("M_Rust", "Rust", Color.white, 1f),
+                ["M_Fabric"] = Surface("M_Fabric", "Fabric", Palette.Canvas, 1f),
+                ["M_Dark"] = Surface("M_Dark", "PaintedMetal", new Color(0.27f, 0.28f, 0.31f), 1f),
                 ["M_Amber"] = Mat("M_Amber", Palette.Amber, 0f, 0.6f, emission: Palette.Amber * 2.5f),
                 ["M_LightPanel"] = Mat("M_LightPanel", Palette.ColdLight, 0f, 0.7f, emission: Palette.ColdLight * 3f),
-                ["M_Wood"] = Mat("M_Wood", Palette.Wood, 0f, 0.2f),
+                ["M_Wood"] = Surface("M_Wood", "Wood", Color.white, 1f),
                 ["M_Paper"] = Mat("M_Paper", Palette.Paper, 0f, 0.05f),
-                ["M_Suit"] = Mat("M_Suit", Palette.Canvas, 0f, 0.1f),
-                ["M_Skin"] = Mat("M_Skin", Palette.Skin, 0f, 0.35f),
-                ["M_Boot"] = Mat("M_Boot", Palette.Graphite, 0.2f, 0.5f),
-                ["M_Patch"] = Mat("M_Patch", Palette.Amber, 0f, 0.4f, emission: Palette.Amber * 0.6f),
-                ["M_Suit_Player"] = Mat("M_Suit_Player", Palette.PlayerSuit, 0f, 0.15f),
-                ["M_Suit_Registrar"] = Mat("M_Suit_Registrar", Palette.RegistrarSuit, 0.1f, 0.35f),
                 ["M_Plant"] = Mat("M_Plant", Palette.Moss, 0f, 0.2f),
-                ["M_Suit_Guard"] = Mat("M_Suit_Guard", new Color(0.13f, 0.15f, 0.18f), 0.1f, 0.3f),
-                ["M_Suit_Budayici"] = Mat("M_Suit_Budayici", new Color(0.12f, 0.24f, 0.13f), 0f, 0.2f),
-                ["M_Suit_Golge"] = Mat("M_Suit_Golge", new Color(0.03f, 0.03f, 0.04f), 0f, 0.05f),
-                ["M_Suit_Gozcu"] = Mat("M_Suit_Gozcu", new Color(0.62f, 0.62f, 0.6f), 0f, 0.15f),
-                ["M_Suit_Teo"] = Mat("M_Suit_Teo", new Color(0.33f, 0.36f, 0.3f), 0f, 0.1f),
                 ["M_Monitor"] = Mat("M_Monitor", new Color(0.05f, 0.08f, 0.15f), 0f, 0.8f, emission: new Color(0.18f, 0.32f, 0.85f) * 0.8f),
                 ["M_MonitorDim"] = Mat("M_MonitorDim", new Color(0.03f, 0.04f, 0.06f), 0f, 0.8f, emission: new Color(0.18f, 0.32f, 0.85f) * 0.25f),
                 ["M_TermScreen"] = Mat("M_TermScreen", new Color(0.02f, 0.06f, 0.03f), 0f, 0.8f, emission: new Color(0.35f, 1f, 0.55f) * 1.4f),
@@ -257,44 +256,42 @@ namespace TheDescent.EditorTools
                 ["M_LampRed"] = Mat("M_LampRed", Color.black, 0f, 0.5f, emission: new Color(1f, 0.15f, 0.1f) * 3f),
                 ["M_LampGreen"] = Mat("M_LampGreen", Color.black, 0f, 0.5f, emission: new Color(0.3f, 1f, 0.45f) * 3f),
                 // Floor 5 (garden / infirmary)
-                ["M_ClinicWall"] = Mat("M_ClinicWall", new Color(0.78f, 0.82f, 0.8f), 0f, 0.35f, concrete, concreteN, new Vector2(0.25f, 0.25f)),
-                ["M_Tile"] = Mat("M_Tile", new Color(0.82f, 0.86f, 0.85f), 0f, 0.6f, floorTex, floorN, new Vector2(0.5f, 0.5f)),
-                ["M_Soil"] = Mat("M_Soil", new Color(0.2f, 0.15f, 0.1f), 0f, 0.1f, floorTex, floorN, new Vector2(0.3f, 0.3f)),
-                ["M_Leaf"] = Mat("M_Leaf", new Color(0.22f, 0.5f, 0.2f), 0f, 0.35f),
-                ["M_LeafDark"] = Mat("M_LeafDark", new Color(0.1f, 0.3f, 0.14f), 0f, 0.3f),
+                ["M_ClinicWall"] = Surface("M_ClinicWall", "PaintedWall", new Color(0.9f, 0.97f, 0.94f), 0.33f),
+                ["Band_Blue"] = Surface("M_BandBlue", "PaintedWall", new Color(0.36f, 0.44f, 0.5f), 0.33f),
+                ["Band_Green"] = Surface("M_BandGreen", "PaintedWall", new Color(0.38f, 0.5f, 0.42f), 0.33f),
+                ["Band_Rust"] = Surface("M_BandRust", "PaintedWall", new Color(0.62f, 0.45f, 0.38f), 0.33f),
+                ["M_Tile"] = Surface("M_Tile", "Tiles", Color.white, 0.5f),
+                ["M_Soil"] = Surface("M_Soil", "Soil", Color.white, 0.6f),
+                ["M_Leaf"] = Surface("M_Leaf", "Leaf", new Color(0.55f, 0.85f, 0.5f), 1f),
+                ["M_LeafDark"] = Surface("M_LeafDark", "Leaf", new Color(0.32f, 0.55f, 0.35f), 1f),
                 ["M_GrowLamp"] = Mat("M_GrowLamp", Color.black, 0f, 0.5f, emission: new Color(0.6f, 1f, 0.65f) * 2.2f),
                 ["M_GlassPanel"] = Mat("M_GlassPanel", new Color(0.12f, 0.2f, 0.16f), 0.1f, 0.92f, emission: new Color(0.45f, 0.7f, 0.5f) * 0.9f),
                 ["M_Brass"] = Mat("M_Brass", new Color(0.72f, 0.56f, 0.28f), 0.9f, 0.6f),
                 ["M_Bottle"] = Mat("M_Bottle", new Color(0.35f, 0.25f, 0.15f), 0.1f, 0.85f),
                 ["M_PillGreen"] = Mat("M_PillGreen", new Color(0.2f, 0.5f, 0.3f), 0f, 0.8f, emission: new Color(0.3f, 0.9f, 0.45f) * 0.5f),
-                ["M_Suit_Selin"] = Mat("M_Suit_Selin", new Color(0.9f, 0.92f, 0.9f), 0f, 0.25f),
                 // Floor 4 (machine floor)
-                ["M_Grate"] = Mat("M_Grate", new Color(0.34f, 0.31f, 0.28f), 0.1f, 0.3f, floorTex, floorN, new Vector2(0.6f, 0.6f)),
-                ["M_GenPaint"] = Mat("M_GenPaint", new Color(0.26f, 0.32f, 0.27f), 0.1f, 0.35f),
+                ["M_Grate"] = Surface("M_Grate", "ConcreteFloor", new Color(0.85f, 0.78f, 0.7f), 0.25f),
+                ["M_GenPaint"] = Surface("M_GenPaint", "PaintedMetal", new Color(0.36f, 0.46f, 0.38f), 0.5f),
                 ["M_Sodium"] = Mat("M_Sodium", Color.black, 0f, 0.5f, emission: new Color(1f, 0.45f, 0.12f) * 1.6f),
                 ["M_SodiumOff"] = Mat("M_SodiumOff", new Color(0.12f, 0.1f, 0.08f), 0.2f, 0.5f),
                 ["M_IndGreen"] = Mat("M_IndGreen", new Color(0.1f, 0.5f, 0.2f), 0f, 0.5f, emission: new Color(0.2f, 0.9f, 0.35f) * 0.9f),
                 ["M_IndRed"] = Mat("M_IndRed", new Color(0.5f, 0.08f, 0.05f), 0f, 0.5f, emission: new Color(1f, 0.15f, 0.1f) * 0.9f),
                 ["M_IndOff"] = Mat("M_IndOff", new Color(0.08f, 0.08f, 0.08f), 0.1f, 0.6f),
                 ["M_Fire"] = Mat("M_Fire", Color.black, 0f, 0.3f, emission: new Color(1f, 0.4f, 0.1f) * 4f),
-                ["M_Suit_Bekir"] = Mat("M_Suit_Bekir", new Color(0.24f, 0.3f, 0.38f), 0f, 0.15f),
-                ["M_Suit_Kazanci"] = Mat("M_Suit_Kazanci", new Color(0.32f, 0.21f, 0.12f), 0.7f, 0.45f),
                 // Floor 3 (ward)
-                ["M_WarmWall"] = Mat("M_WarmWall", new Color(0.8f, 0.72f, 0.56f), 0f, 0.15f),
-                ["M_Blanket"] = Mat("M_Blanket", new Color(0.55f, 0.16f, 0.14f), 0f, 0.05f),
-                ["M_BlanketBlue"] = Mat("M_BlanketBlue", new Color(0.2f, 0.27f, 0.42f), 0f, 0.05f),
-                ["M_Locker"] = Mat("M_Locker", new Color(0.36f, 0.42f, 0.36f), 0.2f, 0.35f),
-                ["M_Linen"] = Mat("M_Linen", new Color(0.82f, 0.8f, 0.74f), 0f, 0.3f),
-                ["M_Suit_Defne"] = Mat("M_Suit_Defne", new Color(0.5f, 0.38f, 0.42f), 0f, 0.15f),
-                ["M_Suit_Kaan"] = Mat("M_Suit_Kaan", new Color(0.35f, 0.33f, 0.24f), 0f, 0.15f),
+                ["M_WarmWall"] = Surface("M_WarmWall", "PaintedWall", new Color(1f, 0.9f, 0.7f), 0.33f),
+                ["M_Blanket"] = Surface("M_Blanket", "Fabric", new Color(0.6f, 0.17f, 0.15f), 1f),
+                ["M_BlanketBlue"] = Surface("M_BlanketBlue", "Fabric", new Color(0.23f, 0.31f, 0.48f), 1f),
+                ["M_Locker"] = Surface("M_Locker", "PaintedMetal", new Color(0.46f, 0.55f, 0.46f), 1f),
+                ["M_Linen"] = Surface("M_Linen", "Fabric", new Color(0.93f, 0.91f, 0.84f), 1f),
                 ["M_Steam"] = TransparentUnlit("M_Steam", new Color(0.92f, 0.96f, 0.95f, 0.4f), SoftPuffTexture()),
             };
 
             // Point every FBX's Blender material slots at these URP materials.
             var remap = new Dictionary<string, Material>();
-            foreach (string key in new[] { "M_Concrete", "M_Steel", "M_Rust", "M_Fabric", "M_Dark", "M_Amber", "M_LightPanel", "M_Wood", "M_Paper", "M_Suit", "M_Skin", "M_Boot", "M_Patch" })
+            foreach (string key in new[] { "M_Concrete", "M_Steel", "M_Rust", "M_Fabric", "M_Dark", "M_Amber", "M_LightPanel", "M_Wood", "M_Paper", "M_Leaf", "M_LeafDark", "M_Blanket" })
                 remap[key] = M[key];
-            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/Art" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Project/Art/Environment" }))
                 RemapModelMaterials(AssetDatabase.GUIDToAssetPath(guid), remap);
         }
 
@@ -587,7 +584,7 @@ namespace TheDescent.EditorTools
                 Group("Spot_North", npcs, new Vector3(7.5f, 0, 4.5f)).transform,
                 Group("Spot_Cells", npcs, new Vector3(-9.5f, 0, -10f)).transform,
             };
-            GameObject mara = Character("NPC_Mara_17", npcs, new Vector3(9.4f, 0, -5.5f), 200f, M["M_Suit"], 0.95f, 8f);
+            GameObject mara = Character("NPC_Mara_17", npcs, new Vector3(9.4f, 0, -5.5f), 200f, "Mara", 8f);
             AddNpcBody(mara, true);
             var maraTalk = mara.AddComponent<NPCDialogue>();
             maraTalk.Configure("17", mara.transform.Find("TalkPoint"));
@@ -595,7 +592,7 @@ namespace TheDescent.EditorTools
             mara.AddComponent<PrisonerBehaviour>().Configure(spots, player);
 
             // The Registrar: guardian of floor 7, stands behind the desk
-            GameObject registrar = Character("NPC_Registrar", npcs, new Vector3(0, 0, -6.3f), 180f, M["M_Suit_Registrar"], 1.08f, -3f);
+            GameObject registrar = Character("NPC_Registrar", npcs, new Vector3(0, 0, -6.3f), 180f, "Registrar", -3f);
             AddNpcBody(registrar, false);
             var regTalk = registrar.AddComponent<NPCDialogue>();
             regTalk.Configure("Kayıt Memuru", registrar.transform.Find("TalkPoint"));
@@ -832,7 +829,7 @@ namespace TheDescent.EditorTools
             PointLight("Nook_Candle", lights, new Vector3(-4.2f, 0.9f, 1.6f), Palette.Amber, 6f, 5.5f);
 
             Transform npcs = Group("NPCs", f).transform;
-            GameObject teo = Character("NPC_Teo_29", npcs, new Vector3(-4.2f, 0, 2.4f), 10f, M["M_Suit_Teo"], 0.98f, 16f);
+            GameObject teo = Character("NPC_Teo_29", npcs, new Vector3(-4.2f, 0, 2.4f), 10f, "Teo", 16f);
             AddNpcBody(teo, false);
             var teoTalk = teo.AddComponent<NPCDialogue>();
             teoTalk.Configure("Teo (29)", teo.transform.Find("TalkPoint"));
@@ -928,7 +925,7 @@ namespace TheDescent.EditorTools
             });
             GuardAI gozcuAI = Guard("Gozcu", f, new Vector3(-6f, 0, -12.5f), 90f, gozcu,
                 new[] { new Vector3(-6f, 0, -12.5f), new Vector3(6f, 0, -12.5f), new Vector3(7.5f, 0, -22.8f), new Vector3(-7.5f, 0, -22.8f) },
-                M["M_Suit_Gozcu"]);
+                "Gozcu");
             gozcuAI.transform.localScale = Vector3.one * 1.08f;
             gozcuAI.SetIdleSound(A["SFX_GozcuClick"]);
 
@@ -958,7 +955,7 @@ namespace TheDescent.EditorTools
             Transform props = Group("Props", f).transform;
             Transform lights = Group("Lights", f).transform;
             Material wall = M["M_ClinicWall"], tile = M["M_Tile"], dark = M["ConcreteDark"];
-            Color growGreen = new Color(0.55f, 1f, 0.6f), clinicWhite = new Color(0.9f, 0.96f, 1f);
+            Color growGreen = new Color(0.84f, 1f, 0.82f), clinicWhite = new Color(0.9f, 0.96f, 1f);
 
             // ---- floor slabs ----
             BoxMinMax("Floor_Reception", geo, new Vector3(-5.2f, -0.4f, -9.4f), new Vector3(5.2f, 0, -o), tile);
@@ -1011,6 +1008,8 @@ namespace TheDescent.EditorTools
             for (float z = -24.5f; z <= -11f; z += 3f)
             {
                 BoxMinMax("Glass_W", props, new Vector3(-13.98f, 1.6f, z - 1.2f), new Vector3(-13.94f, GH - 0.6f, z + 1.2f), M["M_GlassPanel"], false);
+                GlazingBars(props, new Vector3(-13.98f, 1.6f, z - 1.2f), new Vector3(-13.94f, GH - 0.6f, z + 1.2f), 2, 4);
+                GlazingBars(props, new Vector3(13.94f, 1.6f, z - 1.2f), new Vector3(13.98f, GH - 0.6f, z + 1.2f), 2, 4);
                 BoxMinMax("Glass_E", props, new Vector3(13.94f, 1.6f, z - 1.2f), new Vector3(13.98f, GH - 0.6f, z + 1.2f), M["M_GlassPanel"], false);
             }
 
@@ -1055,8 +1054,8 @@ namespace TheDescent.EditorTools
             for (int v = 0; v < 26; v++)
             {
                 float x = (float)(vr.NextDouble() * 26 - 13), z = (float)(vr.NextDouble() * -15 - 10.5), len = 1.2f + (float)vr.NextDouble() * 2.2f;
-                Box("Vine", props, new Vector3(x, GH - 0.5f - len * 0.5f, z), new Vector3(0.08f, len, 0.08f), v % 3 == 0 ? M["M_LeafDark"] : M["M_Leaf"], false)
-                    .GetComponent<Collider>().enabled = false;
+                GameObject vine = Model("SM_Vine", props, new Vector3(x, GH - 0.45f, z), v * 67f, false);
+                vine.transform.localScale = new Vector3(1.15f, len / 2.05f, 1.15f);
             }
             Model("SM_Table", props, new Vector3(-2.6f, 0, -15.0f), 90f);
             for (int p = 0; p < 4; p++) PlantShape(props, new Vector3(-2.6f, 0.77f, -15.9f + p * 0.6f), p % 4, new System.Random(p));
@@ -1164,8 +1163,7 @@ namespace TheDescent.EditorTools
 
             // ---------------- Dr. Selin Aras, the Gardener ----------------
             Transform npcs = Group("NPCs", f).transform;
-            GameObject selin = Character("NPC_Selin_Aras", npcs, new Vector3(-1.6f, 0, -15.2f), 60f, M["M_Suit_Selin"], 0.96f, 4f);
-            ReplaceMaterial(selin.transform.Find("Model").gameObject, "M_Patch", M["M_Suit_Selin"]); // a doctor, not a prisoner
+            GameObject selin = Character("NPC_Selin_Aras", npcs, new Vector3(-1.6f, 0, -15.2f), 60f, "Selin", 4f);
             AddNpcBody(selin, false);
             var selinTalk = selin.AddComponent<NPCDialogue>();
             selinTalk.Configure("Dr. Selin Aras", selin.transform.Find("TalkPoint"));
@@ -1188,9 +1186,21 @@ namespace TheDescent.EditorTools
                 Spot("Hide_NE", npcs, new Vector3(10.5f, 0, -10.9f), 260f),
                 Spot("Hide_SW", npcs, new Vector3(-9f, 0, -24.6f), 60f),
             };
-            GuardAI budayici = Guard("Budayici", f, new Vector3(-9f, 0, -10.9f), 100f, budayiciCfg, new Vector3[0], M["M_Suit_Budayici"]);
+            GuardAI budayici = Guard("Budayici", f, new Vector3(-9f, 0, -10.9f), 100f, budayiciCfg, new Vector3[0], "Budayici");
             budayici.SetIdleSound(A["SFX_Switch"]); // the snip of his shears tells where he hides
-            Box("Shears", budayici.transform, new Vector3(0.34f, 0.85f, 0.22f), new Vector3(0.05f, 0.06f, 0.5f), M["M_Steel"], false).GetComponent<Collider>().enabled = false;
+            Transform hand = budayici.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
+            Vector3 fingers = (hand.position - hand.parent.position).normalized; // the forearm continues into the hand
+            Transform shears = Group("Shears", hand).transform;
+            shears.position = hand.position + fingers * 0.09f;
+            shears.rotation = Quaternion.LookRotation(budayici.transform.forward, Vector3.up);
+            foreach (float a in new[] { -5f, 5f })
+            {
+                Transform blade = Group("Blade", shears).transform;
+                blade.localRotation = Quaternion.Euler(0, a, 0);
+                Box("Steel", blade, new Vector3(0, 0, 0.2f), new Vector3(0.012f, 0.035f, 0.26f), M["M_Steel"], false);
+                Box("Grip", blade, new Vector3(0, 0, -0.03f), new Vector3(0.025f, 0.03f, 0.2f), M["M_Blanket"], false);
+            }
+            foreach (Collider c in shears.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
             budayici.gameObject.AddComponent<AmbushBehaviour>().Configure(hiding, steam,
                 Spot("Greenhouse_Centre", npcs, new Vector3(0, 0, -17.7f), 0f), ContentFactory.F5MetSelin);
 
@@ -1275,35 +1285,65 @@ namespace TheDescent.EditorTools
         /// <summary>A small procedural plant (no colliders). Style differs per bed: fern, ivy, moss, linden.</summary>
         private static void PlantShape(Transform parent, Vector3 pos, int style, System.Random rnd)
         {
-            Transform plant = Group("Plant", parent, pos).transform;
-            plant.localRotation = Quaternion.Euler(0, (float)rnd.NextDouble() * 360f, 0);
-            Material leaf = style == 2 ? M["M_LeafDark"] : M["M_Leaf"];
-            switch (style)
+            string[] models = { "SM_PlantFern", "SM_PlantClimber", "SM_PlantGround", "SM_PlantTree" };
+            GameObject plant = Model(models[Mathf.Clamp(style, 0, 3)], parent, pos, (float)rnd.NextDouble() * 360f, false);
+            plant.name = "Plant";
+            plant.transform.localScale = Vector3.one * (0.85f + (float)rnd.NextDouble() * 0.35f);
+        }
+
+        // ------------------------------------------------------------------ dressing
+        /// <summary>
+        /// Institution look for every full-height wall of a floor: a painted band up to 1.15 m and a dark skirting board.
+        /// Both are a few millimetres thicker than the wall and have no collider, so nothing that touches the wall changes.
+        /// </summary>
+        private static void DressWalls(Transform geo, Material band)
+        {
+            var walls = new List<Transform>();
+            foreach (Transform w in geo) walls.Add(w);
+            foreach (Transform w in walls)
             {
-                case 0:
-                    for (int i = 0; i < 5; i++)
-                    {
-                        Transform fr = Group("Frond", plant).transform;
-                        fr.localRotation = Quaternion.Euler(-35f, i * 72f, 0);
-                        Box("Leaf", fr, new Vector3(0, 0.25f, 0.18f), new Vector3(0.14f, 0.02f, 0.55f), leaf, false);
-                    }
-                    break;
-                case 1:
-                    Box("Stake", plant, new Vector3(0, 0.6f, 0), new Vector3(0.03f, 1.2f, 0.03f), M["M_Wood"], false);
-                    for (int i = 0; i < 6; i++)
-                        Box("Leaf", plant, new Vector3(Mathf.Sin(i * 2.1f) * 0.09f, 0.2f + i * 0.17f, Mathf.Cos(i * 2.1f) * 0.09f), new Vector3(0.14f, 0.1f, 0.03f), leaf, false);
-                    break;
-                case 2:
-                    for (int i = 0; i < 3; i++)
-                        Box("Mound", plant, new Vector3((i - 1) * 0.18f, 0.05f, (float)rnd.NextDouble() * 0.2f), new Vector3(0.28f, 0.1f, 0.24f), leaf, false);
-                    break;
-                default:
-                    Box("Trunk", plant, new Vector3(0, 0.45f, 0), new Vector3(0.06f, 0.9f, 0.06f), M["M_Wood"], false);
-                    Box("Crown", plant, new Vector3(0, 1.0f, 0), new Vector3(0.55f, 0.4f, 0.55f), leaf, false);
-                    Box("Crown2", plant, new Vector3(0.1f, 1.25f, -0.05f), new Vector3(0.35f, 0.3f, 0.35f), leaf, false);
-                    break;
+                Renderer r = w.GetComponent<Renderer>();
+                if (r == null || w.GetComponent<BoxCollider>() == null) continue;
+                Material m = r.sharedMaterial;
+                if (m != M["Concrete"] && m != M["M_WarmWall"] && m != M["M_ClinicWall"]) continue;
+                Vector3 c = w.localPosition, s = w.localScale;
+                if (Mathf.Abs(c.y - s.y * 0.5f) > 0.02f || s.y < 2.3f) continue; // sills, lintels and beds stay plain
+                void Strip(string name, float y0, float y1, float d, Material mat)
+                {
+                    GameObject g = Box(name, geo, new Vector3(c.x, (y0 + y1) * 0.5f, c.z), new Vector3(s.x + d * 2f, y1 - y0, s.z + d * 2f), mat);
+                    Object.DestroyImmediate(g.GetComponent<Collider>());
+                    g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                if (band != null) Strip("WallBand", 0f, 1.15f, 0.004f, band);
+                Strip("Skirting", 0f, 0.12f, 0.02f, M["M_Dark"]);
             }
-            foreach (Collider c in plant.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+        }
+
+        /// <summary>Small non-blocking props: (model, position, yaw). They have no colliders and never change a walkway.</summary>
+        private static void Decor(Transform parent, params (string model, Vector3 pos, float yaw)[] items)
+        {
+            foreach (var (model, pos, yaw) in items) Model(model, parent, pos, yaw, false);
+        }
+
+        /// <summary>Steel glazing bars in front of a glass box, so a large pane reads as a window.</summary>
+        private static void GlazingBars(Transform parent, Vector3 min, Vector3 max, int columns, int rows)
+        {
+            Vector3 size = max - min;
+            bool alongZ = size.z > size.x;
+            const float w = 0.05f;
+            void Bar(Vector3 c, Vector3 s) => Object.DestroyImmediate(Box("GlazingBar", parent, c, s, M["M_Dark"]).GetComponent<Collider>());
+            Vector3 mid = (min + max) * 0.5f;
+            float depth = (alongZ ? size.x : size.z) + 0.03f;
+            for (int i = 0; i <= columns; i++)
+            {
+                float k = Mathf.Lerp(alongZ ? min.z : min.x, alongZ ? max.z : max.x, i / (float)columns);
+                Bar(alongZ ? new Vector3(mid.x, mid.y, k) : new Vector3(k, mid.y, mid.z), alongZ ? new Vector3(depth, size.y + w, w) : new Vector3(w, size.y + w, depth));
+            }
+            for (int i = 0; i <= rows; i++)
+            {
+                float y = Mathf.Lerp(min.y, max.y, i / (float)rows);
+                Bar(new Vector3(mid.x, y, mid.z), alongZ ? new Vector3(depth, w, size.z) : new Vector3(size.x, w, depth));
+            }
         }
 
         // =====================================================================================
@@ -1525,7 +1565,7 @@ namespace TheDescent.EditorTools
 
             // ---------------- Usta Bekir ----------------
             Transform npcs = Group("NPCs", f).transform;
-            GameObject bekir = Character("NPC_Bekir", npcs, new Vector3(7.4f, 0, 1.4f), 150f, M["M_Suit_Bekir"], 0.98f, 9f);
+            GameObject bekir = Character("NPC_Bekir", npcs, new Vector3(7.4f, 0, 1.4f), 150f, "Bekir", 9f);
             AddNpcBody(bekir, false);
             var bekirTalk = bekir.AddComponent<NPCDialogue>();
             bekirTalk.Configure("Usta Bekir", bekir.transform.Find("TalkPoint"));
@@ -1619,7 +1659,7 @@ namespace TheDescent.EditorTools
             });
             GuardAI kazanci = Guard("Kazanci", f, new Vector3(-12f, 0, -12f), 90f, kazanciCfg,
                 new[] { new Vector3(-12f, 0, -12f), new Vector3(9.5f, 0, -12f), new Vector3(11f, 0, -26.5f), new Vector3(0f, 0, -21.5f), new Vector3(-10f, 0, -27.5f) },
-                M["M_Suit_Kazanci"]);
+                "Kazanci");
             kazanci.transform.localScale = Vector3.one * 1.12f;
             kazanci.SetIdleSound(A["SFX_KazanciServo"]);
             Box("HeadLamp", kazanci.transform, new Vector3(0f, 1.72f, 0.16f), new Vector3(0.22f, 0.12f, 0.08f), M["M_Sodium"], false).GetComponent<Collider>().enabled = false;
@@ -1948,13 +1988,13 @@ namespace TheDescent.EditorTools
                 c.alertRadius = 0f; c.torch = true; c.torchColor = new Color(1f, 0.9f, 0.7f); c.idleSoundInterval = 0f;
             });
             GuardAI nightGuard = Guard("Nobetci", f, new Vector3(8.4f, 0, -6.4f), 270f, nightCfg,
-                new[] { new Vector3(8.4f, 0, -6.4f), new Vector3(9.6f, 0, -4.6f) }, M["M_Suit_Guard"]);
+                new[] { new Vector3(8.4f, 0, -6.4f), new Vector3(9.6f, 0, -4.6f) }, "Nobetci");
 
             // ---------------- inmates ----------------
-            WardWitness Inmate(string goName, string id, string display, Vector3 pos, float yaw, Material suit, float scale, float slouch,
+            WardWitness Inmate(string goName, string id, string display, Vector3 pos, float yaw, string who, float slouch,
                                List<ConditionalDialogue> talks, float viewDist, float viewAngle, float sweep, float period)
             {
-                GameObject npc = Character(goName, npcs, pos, yaw, suit, scale, slouch);
+                GameObject npc = Character(goName, npcs, pos, yaw, who, slouch);
                 AddNpcBody(npc, false);
                 var talk = npc.AddComponent<NPCDialogue>();
                 talk.Configure(display, npc.transform.Find("TalkPoint"));
@@ -1963,9 +2003,9 @@ namespace TheDescent.EditorTools
                 w.Configure(id, display, npc.transform.Find("TalkPoint"), viewDist, viewAngle, sweep, period, blockers);
                 return w;
             }
-            WardWitness mara = Inmate("NPC_Mara_F3", "MARA", "Mara", new Vector3(9.5f, 0, -15.7f), 180f, M["M_Suit"], 0.95f, 8f, content.mara3, 8f, 60f, 0f, 1f);
-            WardWitness defne = Inmate("NPC_Defne", "DEFNE", "Defne", new Vector3(1.7f, 0, -29.4f), 90f, M["M_Suit_Defne"], 0.93f, 6f, content.defne, 9f, 50f, 80f, 12f);
-            WardWitness kaan = Inmate("NPC_Kaan", "KAAN", "Kaan", new Vector3(-6.6f, 0, -16.2f), -30f, M["M_Suit_Kaan"], 1.02f, 10f, content.kaan, 10f, 55f, 65f, 10f);
+            WardWitness mara = Inmate("NPC_Mara_F3", "MARA", "Mara", new Vector3(9.5f, 0, -15.7f), 180f, "Mara", 8f, content.mara3, 8f, 60f, 0f, 1f);
+            WardWitness defne = Inmate("NPC_Defne", "DEFNE", "Defne", new Vector3(1.7f, 0, -29.4f), 90f, "Defne", 6f, content.defne, 9f, 50f, 80f, 12f);
+            WardWitness kaan = Inmate("NPC_Kaan", "KAAN", "Kaan", new Vector3(-6.6f, 0, -16.2f), -30f, "Kaan", 10f, content.kaan, 10f, 55f, 65f, 10f);
             nightGuard.gameObject.AddComponent<InformedGuard>().Configure(kaan);
             // Handed over: the guard takes Kaan away.
             var gone = kaan.gameObject.AddComponent<FlagReaction>();
@@ -2142,9 +2182,9 @@ namespace TheDescent.EditorTools
                 c.alertRadius = 45f; c.torch = true; c.torchColor = new Color(0.85f, 0.9f, 1f); c.idleSoundInterval = 0f;
             });
             GuardAI hunter1 = Guard("Avci_1", f, new Vector3(-15f, 0, -19.2f), 90f, avci,
-                new[] { new Vector3(-15f, 0, -19.2f), new Vector3(9f, 0, -19.2f), new Vector3(9f, 0, -24.7f), new Vector3(-15f, 0, -24.7f) }, M["M_Suit_Guard"]);
+                new[] { new Vector3(-15f, 0, -19.2f), new Vector3(9f, 0, -19.2f), new Vector3(9f, 0, -24.7f), new Vector3(-15f, 0, -24.7f) }, "Avci1");
             GuardAI hunter2 = Guard("Avci_2", f, new Vector3(15f, 0, -35.5f), 270f, avci,
-                new[] { new Vector3(15f, 0, -35.5f), new Vector3(-15f, 0, -35.5f), new Vector3(-7f, 0, -30.2f), new Vector3(15f, 0, -30.2f), new Vector3(15.5f, 0, -24.7f) }, M["M_Suit_Guard"]);
+                new[] { new Vector3(15f, 0, -35.5f), new Vector3(-15f, 0, -35.5f), new Vector3(-7f, 0, -30.2f), new Vector3(15f, 0, -30.2f), new Vector3(15.5f, 0, -24.7f) }, "Avci2");
 
             Transform exitBlock = Spot("Hunter_CutOff", f, new Vector3(0, 0, -13.4f), 180f);
             hunter1.gameObject.AddComponent<HunterTeam>().Configure(exitBlock);
@@ -2240,7 +2280,13 @@ namespace TheDescent.EditorTools
             BoxMinMax("TheLight_Fixture", props, new Vector3(-0.5f, VH - 0.1f, -28.5f), new Vector3(0.5f, VH, -27.5f), M["M_LightPanel"], false);
             // pillars far out in the dark
             foreach (Vector3 p in new[] { new Vector3(-12f, 0, -16f), new Vector3(12f, 0, -16f), new Vector3(-12f, 0, -42f), new Vector3(12f, 0, -42f) })
+            {
                 BoxMinMax("Pillar", geo, p + new Vector3(-0.6f, 0, -0.6f), p + new Vector3(0.6f, VH, 0.6f), conc);
+                // A dim bulkhead lamp on each pillar: the hall stays dark, but its size and walls can be read.
+                float side = Mathf.Sign(p.x);
+                BoxMinMax("Pillar_Lamp", props, p + new Vector3(side * 0.6f - 0.06f, 4.1f, -0.2f), p + new Vector3(side * 0.6f + 0.06f, 4.4f, 0.2f), M["M_LightPanel"], false);
+                PointLight("Pillar_Fill", lights, p + new Vector3(side * 1.6f, 4.2f, 0), new Color(0.7f, 0.8f, 1f), 14f, 17f);
+            }
             // faint floor guide strips: vestibule → light, light → booths, light → stairs
             void Strip(Vector3 a, Vector3 b) => Object.DestroyImmediate(BoxMinMax("GuideStrip", props, a, b, M["M_Amber"], false).GetComponent<Collider>());
             Strip(new Vector3(-0.06f, 0.005f, -24f), new Vector3(0.06f, 0.012f, -8.5f));
@@ -2260,6 +2306,7 @@ namespace TheDescent.EditorTools
                 {
                     BoxMinMax(tag + "_Low", geo, new Vector3(wx0, 0, z0), new Vector3(wx1, 1f, z1), conc);
                     BoxMinMax(tag + "_Glass", geo, new Vector3(wx0 + 0.15f, 1f, z0), new Vector3(wx1 - 0.15f, RoomH - 0.3f, z1), M["M_GlassPanel"]);
+                    GlazingBars(props, new Vector3(wx0 + 0.15f, 1f, z0), new Vector3(wx1 - 0.15f, RoomH - 0.3f, z1), 3, 1);
                     BoxMinMax(tag + "_Top", geo, new Vector3(wx0, RoomH - 0.3f, z0), new Vector3(wx1, RoomH, z1), conc);
                 }
                 BoxMinMax(tag + "_Lintel", geo, new Vector3(wx0, 2.7f, -28f), new Vector3(wx1, RoomH, -26f), conc);
@@ -2414,16 +2461,7 @@ namespace TheDescent.EditorTools
                 c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 0f;
             });
             Transform npcs = Group("NPCs", f).transform;
-            GuardAI golge = Guard("Golge", npcs, new Vector3(-18f, 0, -44f), 45f, golgeCfg, new Vector3[0], M["M_Suit_Golge"]);
-            ReplaceMaterial(golge.transform.Find("Model").gameObject, "M_Patch", M["M_Suit_Golge"]);
-            Transform golgeHead = null;
-            foreach (Transform joint in golge.GetComponentsInChildren<Transform>(true)) if (joint.name == "Head") golgeHead = joint;
-            foreach (float x in new[] { -0.045f, 0.045f }) // two pale eyes: the only thing visible far out in the dark
-            {
-                GameObject eye = Box("Eye", golge.transform, new Vector3(x, 1.84f, 0.17f), new Vector3(0.035f, 0.02f, 0.02f), M["M_LightPanel"], false);
-                eye.GetComponent<Collider>().enabled = false;
-                eye.transform.SetParent(golgeHead, true);
-            }
+            GuardAI golge = Guard("Golge", npcs, new Vector3(-18f, 0, -44f), 45f, golgeCfg, new Vector3[0], "Golge");
             Transform[] corners =
             {
                 Spot("Dark_NW", npcs, new Vector3(-20f, 0, -13f), 135f), Spot("Dark_NE", npcs, new Vector3(20f, 0, -13f), 225f),
@@ -2460,35 +2498,14 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         //  CHARACTERS
         // =====================================================================================
-        private static GameObject Character(string name, Transform parent, Vector3 pos, float yaw, Material suit, float scale, float slouch)
+        private static GameObject Character(string name, Transform parent, Vector3 pos, float yaw, string who, float slouch)
         {
             GameObject root = Group(name, parent, pos);
             root.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             root.layer = LayerNPC;
-            GameObject model = Model("Assets/_Project/Art/Characters/CH_Humanoid.fbx", root.transform, Vector3.zero, 0f, false, LayerNPC);
-            model.name = "Model";
-            model.transform.localScale = Vector3.one * scale;
-            ReplaceMaterial(model, "M_Suit", suit);
-            NormalizeRig(model);
-            var anim = AddAnimator(model);
-            anim.Slouch = slouch;
-            Group("TalkPoint", root.transform, new Vector3(0, 1.5f * scale, 0));
+            CharacterFactory.Create(who, root.transform, LayerNPC).Slouch = slouch;
+            Group("TalkPoint", root.transform, new Vector3(0, 0.87f * CharacterFactory.Height(who), 0));
             return root;
-        }
-
-        private static UnityEditor.Animations.AnimatorController humanoidController;
-
-        /// <summary>The first character of a build also (re)creates the clips and the controller.</summary>
-        private static CharacterAnimator AddAnimator(GameObject model)
-        {
-            if (humanoidController == null) humanoidController = AnimatorFactory.Build(model.transform);
-            var animator = model.GetComponent<Animator>();
-            if (animator == null) animator = model.AddComponent<Animator>();
-            animator.avatar = null;
-            animator.runtimeAnimatorController = humanoidController;
-            animator.applyRootMotion = false;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            return model.AddComponent<CharacterAnimator>();
         }
 
         private static void AddNpcBody(GameObject npc, bool moves)
@@ -2509,17 +2526,6 @@ namespace TheDescent.EditorTools
 
         private static AudioClip[] Steps() => new[] { A["SFX_Footstep_1"], A["SFX_Footstep_2"], A["SFX_Footstep_3"], A["SFX_Footstep_4"] };
 
-        private static void ReplaceMaterial(GameObject model, string slotName, Material replacement)
-        {
-            foreach (Renderer r in model.GetComponentsInChildren<Renderer>())
-            {
-                Material[] mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                    if (mats[i] != null && mats[i].name == slotName) mats[i] = replacement;
-                r.sharedMaterials = mats;
-            }
-        }
-
         private static (GameObject, PlayerInputReader, PlayerInteractor, Transform) BuildPlayer(InputActionAsset actions, Vector3 pos, float yaw)
         {
             GameObject player = new GameObject("Player");
@@ -2536,11 +2542,7 @@ namespace TheDescent.EditorTools
             controller.Input = input;
             var interactor = player.AddComponent<PlayerInteractor>();
 
-            GameObject model = Model("Assets/_Project/Art/Characters/CH_Humanoid.fbx", player.transform, Vector3.zero, 0f, false, LayerPlayer);
-            model.name = "Model";
-            ReplaceMaterial(model, "M_Suit", M["M_Suit_Player"]);
-            NormalizeRig(model);
-            AddAnimator(model);
+            CharacterAnimator body = CharacterFactory.Create("Player", player.transform, LayerPlayer);
 
             Transform target = Group("CameraTarget", player.transform, new Vector3(0, 1.55f, 0)).transform;
             Group("Eye", player.transform, new Vector3(0, 1.6f, 0));
@@ -2552,7 +2554,7 @@ namespace TheDescent.EditorTools
             var footsteps = player.AddComponent<FootstepAudio>();
             footsteps.Configure(Steps(), 0.45f);
             player.AddComponent<PlayerNoise>().Configure(controller, footsteps);
-            player.AddComponent<PlayerPresentation>().Configure(controller, interactor, model.GetComponent<CharacterAnimator>());
+            player.AddComponent<PlayerPresentation>().Configure(controller, interactor, body);
             return (player, input, interactor, target);
         }
 
@@ -2617,14 +2619,12 @@ namespace TheDescent.EditorTools
             profile.components.Clear();
 
             var tone = profile.Add<Tonemapping>(true); tone.mode.Override(TonemappingMode.ACES);
-            var bloom = profile.Add<Bloom>(true); bloom.intensity.Override(0.9f); bloom.threshold.Override(0.95f); bloom.scatter.Override(0.65f);
-            var vignette = profile.Add<Vignette>(true); vignette.intensity.Override(0.38f); vignette.smoothness.Override(0.45f);
+            var bloom = profile.Add<Bloom>(true); bloom.intensity.Override(0.45f); bloom.threshold.Override(1.1f); bloom.scatter.Override(0.6f);
+            var vignette = profile.Add<Vignette>(true); vignette.intensity.Override(0.24f); vignette.smoothness.Override(0.45f);
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.95f); color.contrast.Override(18f); color.saturation.Override(-28f);
-            color.colorFilter.Override(new Color(0.93f, 0.97f, 1.0f));
-            var grain = profile.Add<FilmGrain>(true); grain.intensity.Override(0.28f); grain.response.Override(0.8f);
-            var lift = profile.Add<LiftGammaGain>(true); lift.lift.Override(new Vector4(0.96f, 0.98f, 1.04f, -0.02f));
-            var ca = profile.Add<ChromaticAberration>(true); ca.intensity.Override(0.08f);
+            color.postExposure.Override(0.9f); color.contrast.Override(6f); color.saturation.Override(-10f);
+            color.colorFilter.Override(new Color(0.97f, 0.99f, 1.0f));
+            var grain = profile.Add<FilmGrain>(true); grain.intensity.Override(0.1f); grain.response.Override(0.8f);
             foreach (VolumeComponent c in profile.components)
             {
                 c.name = c.GetType().Name;
@@ -2908,7 +2908,7 @@ namespace TheDescent.EditorTools
             Debug.Log($"[Builder] clue database: {list.arraySize} clues");
         }
 
-        /// <summary>Title screen, new-game confirmation, credits and the loading card.</summary>
+        /// <summary>Title screen, new-game confirmation and the loading card.</summary>
         private static void BuildMainMenu()
         {
             Transform ui = Object.FindFirstObjectByType<Canvas>().transform;
@@ -2932,9 +2932,8 @@ namespace TheDescent.EditorTools
             TMP_Text contInfo = Text("ContinueInfo", menuBg.transform, "", 22, TextAlignmentOptions.MidlineLeft, a, a, new Vector2(590, 30), new Vector2(1100, 120), text);
             Button newGame = Button("NewGame", menuBg.transform, "Yeni oyun", a, a, new Vector2(120, -50), new Vector2(560, 20), 32);
             Button settings = Button("Settings", menuBg.transform, "Ayarlar", a, a, new Vector2(120, -140), new Vector2(560, -70), 32);
-            Button creditsBtn = Button("Credits", menuBg.transform, "Emeği geçenler", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
-            Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -320), new Vector2(560, -250), 32);
-            TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -400), new Vector2(1100, -340), new Color(0.9f, 0.45f, 0.35f));
+            Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
+            TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -310), new Vector2(1100, -250), new Color(0.9f, 0.45f, 0.35f));
             Text("Version", menuBg.transform, "sürüm 1.0 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
 
             // ---- confirm: new game over an existing save ----
@@ -2946,19 +2945,6 @@ namespace TheDescent.EditorTools
             Button yes = Button("Yes", confirmCard.transform, "Evet, yeni oyun", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-470, 40), new Vector2(-20, 110), 28);
             Button no = Button("No", confirmCard.transform, "Vazgeç", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(20, 40), new Vector2(470, 110), 28);
 
-            // ---- credits ----
-            Image creditsBg = Panel("Credits", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.012f, 0.016f, 0.96f));
-            Text("Title", creditsBg.transform, "EMEĞİ GEÇENLER", 52, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-700, -200), new Vector2(700, -110), Palette.Amber).characterSpacing = 10;
-            Text("Body", creditsBg.transform,
-                "<color=#8A9099>Oyun tasarımı ve yapım</color>\nNaciye Nur Akkuş\n\n" +
-                "<color=#8A9099>Kod, hikâye metinleri, 3B modeller ve ses efektlerinde yardımcı</color>\nClaude (Anthropic)\n\n" +
-                "<color=#8A9099>Araçlar</color>\nUnity 6 · Universal Render Pipeline · Cinemachine · AI Navigation\nBlender\n\n" +
-                "<color=#8A9099>Yazı tipi</color>\nLiberation Sans (SIL Open Font License 1.1)\n\n" +
-                "<color=#8A9099>Sesler</color>\nBu proje için prosedürel olarak üretildi.\n\n" +
-                "<size=80%><color=#8A9099>Bütün karakterler, mekânlar ve olaylar kurgudur.</color></size>",
-                28, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-700, -900), new Vector2(700, -230), text);
-            Button creditsBack = Button("Back", creditsBg.transform, "Geri", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-160, 60), new Vector2(160, 125), 28);
-
             // ---- loading card ----
             Image loadingBg = Panel("Loading", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.008f, 0.01f, 0.012f, 1f));
             TMP_Text loadingText = Text("Floor", loadingBg.transform, "", 72, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-900, -120), new Vector2(900, 160), text);
@@ -2966,8 +2952,8 @@ namespace TheDescent.EditorTools
             Text("Label", loadingBg.transform, "YÜKLENİYOR", 22, TextAlignmentOptions.Bottom, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-400, 80), new Vector2(400, 120), muted).characterSpacing = 12;
 
             var mm = menuBg.gameObject.AddComponent<MainMenu>();
-            mm.Configure(Group(menuBg.gameObject), cont, newGame, settings, creditsBtn, quit, contInfo,
-                Group(confirmBg.gameObject), yes, no, Group(creditsBg.gameObject), creditsBack, Group(loadingBg.gameObject), loadingText, error);
+            mm.Configure(Group(menuBg.gameObject), cont, newGame, settings, quit, contInfo,
+                Group(confirmBg.gameObject), yes, no, Group(loadingBg.gameObject), loadingText, error);
 
             // Menus must draw above everything, but the settings screen must draw above the menu.
             Transform settingsPanel = ui.Find("Settings");
@@ -3010,9 +2996,9 @@ namespace TheDescent.EditorTools
         }
 
         /// <summary>A guard: humanoid body in a dark uniform, NavMeshAgent, torch, voice, patrol route.</summary>
-        private static GuardAI Guard(string name, Transform parent, Vector3 pos, float yaw, GuardConfig cfg, Vector3[] route, Material uniform)
+        private static GuardAI Guard(string name, Transform parent, Vector3 pos, float yaw, GuardConfig cfg, Vector3[] route, string who)
         {
-            GameObject g = Character(name, parent, pos, yaw, uniform, 1.06f, -2f);
+            GameObject g = Character(name, parent, pos, yaw, who, -2f);
             var capsule = g.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0, 0.95f, 0); capsule.height = 1.9f; capsule.radius = 0.3f;
             return AddGuardBrain(g, parent, cfg, route);

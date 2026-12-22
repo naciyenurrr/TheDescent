@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Blanket
+    second: {fileID: 2100000, guid: 365a63dee5738c74a879c9bc7c9d8919, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Boot
     second: {fileID: 2100000, guid: ac6ead65f6c61c4468f1aebbbe268527, type: 2}
   - first:
@@ -29,6 +34,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fabric
     second: {fileID: 2100000, guid: 426b65332b4c4654c956ff9a05075365, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Leaf
+    second: {fileID: 2100000, guid: 8aa9fe898c930994290e89ab295cae7e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_LeafDark
+    second: {fileID: 2100000, guid: 9ce5b33a6fd63a346a1eaa20db8dc448, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -113,7 +113,7 @@ namespace TheDescent.EditorTools
 
         // ------------------------------------------------------------------ materials
         public static Material Mat(string name, Color color, float metallic = 0f, float smoothness = 0.2f,
-            Texture2D albedo = null, Texture2D normal = null, Vector2? tiling = null, Color? emission = null)
+            Texture2D albedo = null, Texture2D normal = null, Vector2? tiling = null, Color? emission = null, Texture2D mask = null)
         {
             string path = $"{ArtRoot}/Materials/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -132,6 +132,11 @@ namespace TheDescent.EditorTools
                 mat.SetTexture("_BumpMap", normal);
                 mat.EnableKeyword("_NORMALMAP");
             }
+            // Mask: metallic (R), occlusion (G), smoothness (A). With a mask, "smoothness" scales the alpha channel.
+            mat.SetTexture("_MetallicGlossMap", mask);
+            mat.SetTexture("_OcclusionMap", mask);
+            if (mask != null) { mat.EnableKeyword("_METALLICSPECGLOSSMAP"); mat.EnableKeyword("_OCCLUSIONMAP"); }
+            else { mat.DisableKeyword("_METALLICSPECGLOSSMAP"); mat.DisableKeyword("_OCCLUSIONMAP"); }
             Vector2 t = tiling ?? Vector2.one;
             mat.SetTextureScale("_BaseMap", t);
             mat.SetTextureScale("_BumpMap", t);
@@ -145,11 +150,40 @@ namespace TheDescent.EditorTools
             return mat;
         }
 
+        /// <summary>
+        /// PBR material from the surface textures T_&lt;surface&gt;_D / _N / _M (made by Tools/Blender/Textures).
+        /// <paramref name="tilesPerUnit"/>: 0.33 = the texture covers 3 metres.
+        /// </summary>
+        public static Material Surface(string name, string surface, Color tint, float tilesPerUnit, float smoothness = 1f)
+        {
+            Texture2D Tex(string suffix) => AssetDatabase.LoadAssetAtPath<Texture2D>(SurfaceTexture(surface, suffix));
+            return Mat(name, tint, 1f, smoothness, Tex("D"), Tex("N"), Vector2.one * tilesPerUnit, null, Tex("M"));
+        }
+
+        private static string SurfaceTexture(string surface, string suffix)
+        {
+            string path = $"{ArtRoot}/Textures/Surfaces/T_{surface}_{suffix}.png";
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+            TextureImporterType type = suffix == "N" ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            if (ti.textureType != type || ti.sRGBTexture != (suffix == "D") || ti.anisoLevel != 8)
+            {
+                ti.textureType = type; ti.sRGBTexture = suffix == "D"; ti.anisoLevel = 8; ti.maxTextureSize = 1024;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+            }
+            return path;
+        }
+
         /// <summary>Makes the FBX use our URP materials (matched by the material names set in Blender).</summary>
         public static void RemapModelMaterials(string modelPath, Dictionary<string, Material> byName)
         {
             var importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
             if (importer == null) return;
+            var current = importer.GetExternalObjectMap();
+            bool upToDate = importer.animationType == ModelImporterAnimationType.None;
+            foreach (var kv in byName)
+                if (!current.TryGetValue(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), out Object mapped) || mapped != kv.Value) upToDate = false;
+            if (upToDate) return;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.importAnimation = false;
             importer.animationType = ModelImporterAnimationType.None;
@@ -167,6 +201,51 @@ namespace TheDescent.EditorTools
             return go;
         }
 
+        private const string BoxMeshPath = ArtRoot + "/Environment/BoxMeshes.asset";
+        private static Dictionary<string, Mesh> boxMeshes;
+
+        /// <summary>Start of a build: forget the box meshes of the previous one.</summary>
+        public static void ResetBoxMeshes()
+        {
+            boxMeshes = new Dictionary<string, Mesh>();
+            AssetDatabase.DeleteAsset(BoxMeshPath);
+        }
+
+        /// <summary>End of a build: writes all box meshes into one asset file, so the scene file stays small.</summary>
+        public static void SaveBoxMeshes()
+        {
+            var container = new Mesh { name = "BoxMeshes" };
+            AssetDatabase.CreateAsset(container, BoxMeshPath);
+            foreach (Mesh m in boxMeshes.Values) AssetDatabase.AddObjectToAsset(m, container);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Unit cube whose texture coordinates are in metres. The built-in cube stretches one texture over every face,
+        /// however long the wall is. Boxes of the same size share one mesh.
+        /// </summary>
+        private static Mesh MetricCube(Vector3 size, bool grain)
+        {
+            if (boxMeshes == null) boxMeshes = new Dictionary<string, Mesh>();
+            string key = $"Box_{size.x:F2}x{size.y:F2}x{size.z:F2}{(grain ? "_g" : "")}";
+            if (boxMeshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
+            mesh = Object.Instantiate(Resources.GetBuiltinResource<Mesh>("Cube.fbx"));
+            mesh.name = key;
+            Vector3[] v = mesh.vertices, n = mesh.normals;
+            var uv = new Vector2[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                Vector3 p = Vector3.Scale(v[i], size), a = new Vector3(Mathf.Abs(n[i].x), Mathf.Abs(n[i].y), Mathf.Abs(n[i].z));
+                Vector2 q = a.x > 0.5f ? new Vector2(p.z * Mathf.Sign(n[i].x), p.y) : a.y > 0.5f ? new Vector2(p.x, p.z * Mathf.Sign(n[i].y)) : new Vector2(-p.x * Mathf.Sign(n[i].z), p.y);
+                Vector2 face = a.x > 0.5f ? new Vector2(size.z, size.y) : a.y > 0.5f ? new Vector2(size.x, size.z) : new Vector2(size.x, size.y);
+                uv[i] = grain && face.y > face.x ? new Vector2(q.y, -q.x) : q; // wood grain runs along the longer side
+            }
+            mesh.uv = uv;
+            mesh.RecalculateTangents();
+            boxMeshes[key] = mesh;
+            return mesh;
+        }
+
         /// <summary>Axis-aligned cube with a box collider. Position = centre, in parent space.</summary>
         public static GameObject Box(string name, Transform parent, Vector3 center, Vector3 size, Material mat, bool isStatic = true)
         {
@@ -176,6 +255,7 @@ namespace TheDescent.EditorTools
             go.transform.localPosition = center;
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = mat;
+            if (mat != null && mat.GetTexture("_BaseMap") != null) go.GetComponent<MeshFilter>().sharedMesh = MetricCube(size, mat.name == "M_Wood");
             go.layer = LayerEnvironment;
             if (isStatic) GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic |StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
             return go;
@@ -201,45 +281,6 @@ namespace TheDescent.EditorTools
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l;
             if (addCollider) AddBoundsCollider(go, colliderTop);
             return go;
-        }
-
-        /// <summary>
-        /// The Blender character arrives with 90° rotations baked into some joints (an FBX axis
-        /// conversion artefact). Procedural animation needs every joint to rest at identity rotation,
-        /// so this rebuilds the hierarchy: each joint becomes a clean, unrotated transform at the same
-        /// world position, and the visible mesh hangs under it keeping its exact original pose.
-        /// </summary>
-        private static readonly Dictionary<string, string> JointParents = new Dictionary<string, string>
-        {
-            ["Spine"] = "Hips", ["Neck"] = "Spine", ["Head"] = "Neck",
-            ["UpperArm_L"] = "Spine", ["Forearm_L"] = "UpperArm_L",
-            ["UpperArm_R"] = "Spine", ["Forearm_R"] = "UpperArm_R",
-            ["Thigh_L"] = "Hips", ["Shin_L"] = "Thigh_L",
-            ["Thigh_R"] = "Hips", ["Shin_R"] = "Thigh_R",
-        };
-
-        /// <summary>
-        /// The character FBX contains flat, unparented body parts whose origins sit on the joints
-        /// (exporting a parented hierarchy from Blender produced broken transforms).
-        /// This rebuilds the joint hierarchy (Hips > Spine > UpperArm > Forearm ...) in Unity,
-        /// keeping every part's world pose, so each joint rests at identity rotation.
-        /// </summary>
-        public static void NormalizeRig(GameObject model)
-        {
-            if (PrefabUtility.IsPartOfPrefabInstance(model))
-                PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-
-            var byName = new Dictionary<string, Transform>();
-            foreach (Transform t in model.GetComponentsInChildren<Transform>(true))
-            {
-                if (t == model.transform) continue;
-                string baseName = t.name.Split('.')[0];  // "Hips.001" -> "Hips"
-                t.name = baseName;
-                byName[baseName] = t;
-            }
-            foreach (var kv in JointParents)
-                if (byName.TryGetValue(kv.Key, out Transform child) && byName.TryGetValue(kv.Value, out Transform parent))
-                    child.SetParent(parent, true);
         }
 
         /// <summary>

@@ -89,14 +89,21 @@ namespace TheDescent.Core
             FloorChanged?.Invoke(entry);
         }
 
-        private static void ApplyAtmosphere(FloorData data)
+        public static void ApplyAtmosphere(FloorData data)
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = data.fogColor;
             RenderSettings.fogDensity = data.fogDensity;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            // Written as a probe instead of one flat colour: soft light from everywhere and a little more from
+            // above, so walls, floor and characters keep their shape outside the lamps.
+            Color c = data.ambientColor.linear;
+            var probe = new UnityEngine.Rendering.SphericalHarmonicsL2();
+            probe.AddAmbientLight(c * 0.8f);
+            probe.AddDirectionalLight(Vector3.up, c, 0.35f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
             RenderSettings.ambientLight = data.ambientColor;
+            RenderSettings.ambientProbe = probe;
         }
     }
 }

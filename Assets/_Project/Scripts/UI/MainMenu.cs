@@ -24,12 +24,10 @@ namespace TheDescent.UI
         public static MainMenu Instance { get; private set; }
 
         [SerializeField] private CanvasGroup menu;
-        [SerializeField] private Button continueButton, newGameButton, settingsButton, creditsButton, quitButton;
+        [SerializeField] private Button continueButton, newGameButton, settingsButton, quitButton;
         [SerializeField] private TMP_Text continueInfo;
         [SerializeField] private CanvasGroup confirm;
         [SerializeField] private Button confirmYes, confirmNo;
-        [SerializeField] private CanvasGroup credits;
-        [SerializeField] private Button creditsBack;
         [SerializeField] private CanvasGroup loading;
         [SerializeField] private TMP_Text loadingLabel;
         [SerializeField] private TMP_Text errorLabel;
@@ -38,19 +36,19 @@ namespace TheDescent.UI
 
         public bool IsOpen => menu.alpha > 0.5f;
 
-        public void Configure(CanvasGroup menuGroup, Button cont, Button newGame, Button settings, Button creditsBtn, Button quit,
-            TMP_Text contInfo, CanvasGroup confirmGroup, Button yes, Button no, CanvasGroup creditsGroup, Button back,
+        public void Configure(CanvasGroup menuGroup, Button cont, Button newGame, Button settings, Button quit,
+            TMP_Text contInfo, CanvasGroup confirmGroup, Button yes, Button no,
             CanvasGroup loadingGroup, TMP_Text loadingText, TMP_Text error)
         {
-            menu = menuGroup; continueButton = cont; newGameButton = newGame; settingsButton = settings; creditsButton = creditsBtn; quitButton = quit;
-            continueInfo = contInfo; confirm = confirmGroup; confirmYes = yes; confirmNo = no; credits = creditsGroup; creditsBack = back;
+            menu = menuGroup; continueButton = cont; newGameButton = newGame; settingsButton = settings; quitButton = quit;
+            continueInfo = contInfo; confirm = confirmGroup; confirmYes = yes; confirmNo = no;
             loading = loadingGroup; loadingLabel = loadingText; errorLabel = error;
         }
 
         private void Awake()
         {
             Instance = this;
-            Show(menu, false); Show(confirm, false); Show(credits, false); Show(loading, false);
+            Show(menu, false); Show(confirm, false); Show(loading, false);
         }
 
         private void Start()
@@ -58,8 +56,6 @@ namespace TheDescent.UI
             continueButton.onClick.AddListener(ContinueGame);
             newGameButton.onClick.AddListener(OnNewGamePressed);
             settingsButton.onClick.AddListener(OpenSettings);
-            creditsButton.onClick.AddListener(() => { Show(menu, false); Show(credits, true); MenuFocus.Select(creditsBack); });
-            creditsBack.onClick.AddListener(CloseCredits);
             quitButton.onClick.AddListener(PauseMenu.Quit);
             confirmYes.onClick.AddListener(() => { Show(confirm, false); StartNewGame(true); });
             confirmNo.onClick.AddListener(CloseConfirm);
@@ -119,13 +115,11 @@ namespace TheDescent.UI
 
         // Each panel gives the selection back to the button that opened it. Without this the keyboard kept pointing
         // at a hidden button, and the next arrow key + Enter could land on "Çıkış".
-        private void CloseCredits() { Show(credits, false); Show(menu, true); MenuFocus.Select(creditsButton); }
         private void CloseConfirm() { Show(confirm, false); Show(menu, true); MenuFocus.Select(newGameButton); }
 
-        /// <summary>Esc on the title screen: close the credits or the confirmation. False if neither is open.</summary>
+        /// <summary>Esc on the title screen: close the confirmation. False if it is not open.</summary>
         public bool CloseSubPanel()
         {
-            if (credits.interactable) { CloseCredits(); return true; }
             if (confirm.interactable) { CloseConfirm(); return true; }
             return false;
         }
