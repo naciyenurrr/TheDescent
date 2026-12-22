@@ -226,6 +226,20 @@ namespace TheDescent.Puzzles
             return true;
         }
 
+        /// <summary>The hall is dark because the light switch is off, and the bus could carry it.
+        /// Never true once the elevator has power: then the dark is the solution.</summary>
+        public bool LightsNeedRepair => Bus == BusState.Running && !consumers[Lights].on && !consumers[Lift].on &&
+            Load + consumers[Lights].load <= Capacity && !ProgressionManager.Instance.HasFlag(liftFlag);
+
+        /// <summary>The Boilerman puts the light switch back.</summary>
+        public void RestoreLights()
+        {
+            if (!LightsNeedRepair) return;
+            consumers[Lights].on = true;
+            Play(switchClip, 0.9f);
+            Apply();
+        }
+
         private void Restore()
         {
             Bus = BusState.Running;

@@ -24,21 +24,55 @@ Saniyede 2–10 kez iki iş yapılır (oyuncu yakınsa daha sık):
 - **Duyma (`OnNoiseHeard`)**: `NoiseSystem.Emit` sesin yarıçapındaki dinleyicilere haber verir. Yakın ses daha yüksektir. Duvarlar hesaba katılmaz.
 - **Haberleşme (`EnterChase` → `ReceiveAlert`)**: kovalayan gardiyan aynı kattaki, `alertRadius` içindeki diğerlerini çağırır.
 
-## 3. Kat farkları (`GuardConfig` dosyaları)
-| Düşman | Fark |
-|---|---|
-| Gözcü (Kat 6) | `viewDistance = 0`: kör. Duyması yüksek; tekrarlanan ses kovalamayı başlatır. |
-| Kazancı (Kat 4) | Makine gürültüsünde ayak sesini zor duyar, karanlıkta az görür (`PowerGrid`). |
-| Nöbetçi (Kat 3) | Normalde görüşü %25. İhbar gelince 25 sn tam görür (`WardWatch`). |
-| Avcılar (Kat 2) | İki kişi; `alertRadius = 45`, birbirini çağırır. |
+## 3. Her katın düşmanı (`AI/Behaviours/`)
+**Fikir:** ortak beyin `GuardAI`, kata özgü kısım küçük bir bileşen (`GuardBehaviour`). `GuardAI` her düşünmede önce
+bileşene sorar: `Think` **true** dönerse "kararı ben verdim", **false** dönerse "normal gardiyan gibi devam et".
+Alarm ya da çağrı gelince `OnAlert`, oyuncu yakalanıp geri dönünce `OnGuardReset` çağrılır.
 
-## 4. Kendini sına
+| Kat | Düşman | Kendi durumları | Tek cümleyle |
+|---|---|---|---|
+| 7 | Kayıt Memuru (`RegistrarBehaviour`) | Post | Yanlış cevaba kadar kör ve sağır; sonra 2,5 sn verip kovalar. |
+| 6 | Gözcü (yalnızca `GuardConfig`) | — | `viewDistance = 0`: görmez, sesle avlanır. |
+| 5 | Budayıcı (`AmbushBehaviour`) | Ambush, Flee | Devriye gezmez, saklanır; yaklaşana saldırır, buhardan kaçar. |
+| 4 | Kazancı (`MechanicBehaviour`) | Repair | Işıklar 6 sn kapalı kalırsa panele gidip 4 sn'de açar. |
+| 3 | Nöbetçi (`InformedGuard`) | Question | İhbar yerinde seni bulamazsa Muhbir'e sorar; o seni görüyorsa gösterir. |
+| 2 | Avcılar (`HunterTeam`) | CutOff | Gören kovalar, çağrılan tek çıkışı tutar. |
+| 1 | Gölge (`StalkerBehaviour`) | Stalk, Frozen, Flee | Bakınca donar, bakmayınca yaklaşır, 4 sn bakınca kaçar. |
+
+**Durum geçişleri**
+- **Memur:** Post → (yanlış cevap, konuşma kapandıktan 2,5 sn sonra) Chase → Capture; seni kaybederse Search → Return → Post. En çok 20 sn kovalar.
+- **Budayıcı:** Ambush → (yakında görür ya da ses duyar) Chase/Investigate → bitince başka saklanma yerinde Ambush. Buhar 10 m içindeyse Flee. Seradan çıkarsan bırakır. Selin'le konuşana kadar uyur (`F5_MET_SELIN`).
+- **Kazancı:** Patrol → (karanlık) Repair → Return → Patrol. Onarırken seni görür ya da duyarsa işi bırakır. Asansör çalışınca elektriğe dokunmaz, yoksa bulmacayı bozardı.
+- **Nöbetçi:** Investigate → Search → (5 sn) Question → Muhbir seni görüyorsa Investigate, görmüyorsa Return. İhbar başına bir kez sorar. Muhbir'e karar verilince (`F3_DECIDED`) bu yolu kapanır.
+- **Avcılar:** eşi kovalarken CutOff; kovalama bitince 8 sn daha bekler → Return. Terminal alarmında (çağıran yok, `caller == null`) ikisi de alarma gider.
+- **Gölge:** Idle → (kayıtlar işlenir) Stalk ↔ Frozen → Flee → Stalk. Yakalama mesafesi 1,2 m.
+
+**Gölge bakıldığını nasıl anlıyor? (`PlayerLooksAtMe`)** Dört şart: 16 m içinde mi, oyuncunun önünde mi, kameranın
+görüntüsünde mi (`WorldToViewportPoint`, 0–1 arası), arada duvar yok mu (`Linecast`).
+**Işığa neden giremiyor?** O alanlar NavMesh'ten kesildi (`NavMeshModifierVolume`, Not Walkable). Yol bulma oradan geçemez.
+
+**`GuardConfig` farkları:** Kazancı uğultuda ayak sesini zor duyar, karanlıkta az görür (`PowerGrid`). Nöbetçi'nin görüşü
+normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı menzili 45 m (`alertRadius`).
+
+## 4. Animasyon (`Animation/CharacterAnimator.cs`)
+- Karakterin gerçek hızı ölçülür ve Animator'daki `Speed` değerine yazılır.
+- **Blend tree** bu hıza göre üç klibi karıştırır: bekle (0), yürü (2,4 m/s), koş (5,2 m/s). Eğilmenin ayrı blend tree'si var.
+- Kollar için ikinci bir katman: konuşma, tetikte durma, uzanma. Bacaklar yürürken kollar başka şey yapabilir.
+- Klipler `Editor/AnimatorFactory.cs` ile üretildi. Controller: `Art/Characters/Animation/AC_Humanoid.controller` (Animator penceresinde aç, bak).
+
+## 5. Kendini sına
 1. Gardiyan neden her karede düşünmüyor?
 2. Neden önce mesafe, en son Raycast kontrol ediliyor?
 3. Eğilmek hangi iki değeri etkiliyor?
 4. Gözcü kör olduğu halde seni nasıl yakalıyor?
 5. Ayarlar neden kodda değil de ScriptableObject'te?
 6. Yakalandıktan hemen sonra neden tekrar yakalanmıyorsun?
+7. Yeni bir düşman eklemek isteseydin hangi dosyalara dokunurdun?
+8. `Think` neden true/false döndürüyor?
+9. İki Avcı neden aynı yere koşmuyor?
+10. Gölge ile diğer düşmanların görüşü arasındaki temel fark ne?
+11. Kazancı oyuncu için hem tehlike hem fırsat: neden?
+12. Blend tree ne işe yarıyor, `Speed` nereden geliyor?
 
 <details><summary>Cevaplar</summary>
 
@@ -48,4 +82,10 @@ Saniyede 2–10 kez iki iş yapılır (oyuncu yakınsa daha sık):
 4. Sesle yerini bulur, 1,6 m içindeyken seni hisseder (`peripheralDistance`).
 5. Aynı kodla farklı düşmanlar yapılır ve değerler Inspector'dan değişir.
 6. `CaptureManager.GraceUntil` süresince görmez ve duymaz; ayrıca en uzak devriye noktasından başlar.
+7. `GuardBehaviour`'dan türeyen yeni bir sınıf ve bir `GuardConfig` asset'i. `GuardAI` yalnızca yeni bir durum adı gerekiyorsa değişir.
+8. Kararı kimin verdiğini söyler: true ise ortak mantık atlanır, false ise görme/kovalama kodu tekrar yazılmadan kullanılır.
+9. Çağrılan Avcı `OnAlert`'te yolunu çıkışa çevirir (CutOff). Böylece oyuncu iki yönden sıkışır.
+10. Diğerlerinde düşmanın görüş konisi, Gölge'de oyuncunun kamerası önemlidir.
+11. Işığı kapatmak onu panele çeker: yeri bilinir, ama panelin yanında olmak tehlikelidir.
+12. Klipler arasında ani geçiş yerine yumuşak karışım verir. Hız, konum farkı / süre ile her karede ölçülür.
 </details>

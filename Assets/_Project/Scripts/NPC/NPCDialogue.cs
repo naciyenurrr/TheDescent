@@ -22,7 +22,7 @@ namespace TheDescent.NPC
         [Header("Facing")]
         [SerializeField] private float turnSpeed = 240f;
 
-        private ProceduralHumanoidAnimator animator;
+        private CharacterAnimator animator;
         private Transform talkTarget;
         private float lockedUntil;
 
@@ -35,7 +35,7 @@ namespace TheDescent.NPC
         public List<ConditionalDialogue> Conversations => conversations;
         public void Configure(string npcName, Transform point) { displayName = npcName; interactionPoint = point; }
 
-        private void Awake() => animator = GetComponentInChildren<ProceduralHumanoidAnimator>();
+        private void Awake() => animator = GetComponentInChildren<CharacterAnimator>();
 
         public bool CanInteract(PlayerInteractor interactor) => !IsTalking && DialogueManager.Instance != null;
 

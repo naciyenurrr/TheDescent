@@ -1,7 +1,7 @@
 # THE DESCENT — Sunum Notları (yaklaşık 12–15 dakika)
 
 ## Sunumdan önce (5 dk)
-1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261222_1424` (klasörün tamamı).
+1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261222_1610` (klasörün tamamı).
 2. Oyunu bir kez aç ve kapat. Ayarlar'dan çözünürlüğü projektöre göre seç.
 3. Hazır kayıtlar build klasörünün içinde de var: `SunumKayitlari\KayitYukle.ps1 kat2` (README'de anlatılıyor).
 4. Ses açık olsun. Oyunun havası büyük ölçüde seslerden geliyor.
@@ -17,34 +17,35 @@
 ### 2. Canlı oynanış: Kat 7 (3 dk)
 - **Yeni oyun.** Hücre, açılış rehberi, kontroller (WASD, Shift, C, E, Tab, H).
 - Formu oku → Tab ile defter → Mara'yla konuş.
-- Kayıt Memuru: önce yanlış bir cevap göster (alarm), sonra **"Ben Denek 41'im."**
+- Kayıt Memuru: önce yanlış bir cevap göster (alarm; Memur masasından kalkıp seni hücrene götürür), sonra **"Ben Denek 41'im."**
 - Asansör: fiziksel asansör, katlar arasında yükleme ekranı yok.
 - Vurgulanacak teknik nokta: ipucu olmadan doğru seçenek kapalı (koşullu diyalog sistemi).
 
 ### 3. Gardiyan yapay zekâsı: Kat 2 (3 dk) — `kat2` kaydı
 - İki Avcı devriyede. Eğilerek raf arkasından geç: raflar görüşü kesiyor.
-- Bilerek görün: biri kovalarken diğeri telsizle geliyor. Yakalanınca oyun bitmiyor, kontrol noktasına dönülüyor.
+- Bilerek görün: biri kovalarken diğeri çıkışa koşup yolu kesiyor. Yakalanınca oyun bitmiyor, kontrol noktasına dönülüyor.
 - Terminal: yanlış kod → alarm, iki Avcı da terminale geliyor. Doğru kodlar: **952 → 3142 → 1403**.
 - Anlatılacak: kodun her parçası başka bir kattan geliyor (Kat 6 kamerası, Kat 4 kapatma sırası, Kat 3'teki tarih).
 - Ofiste belgeler: "El yazısı senin."
 
 ### 4. Final: Kat 1 (3 dk) — `kat1` kaydı
-- Tek beyaz ışığın altındaki boşluk. Gözlem terminali → kayıtlar işlenir.
+- Tek beyaz ışığın altındaki boşluk. Gözlem terminali → kayıtlar işlenir ve **Gölge** uyanır.
+- Gölge: ona dön, durur; sırtını dön, yaklaşır. Kapatma işini ışığın altında yap, oraya giremez.
 - Kapatma: vanalar **A, C, D açık, B kapalı**, şalterler **3-1-4-2**. Önce yanlış sırayı göstermek etkileyici.
 - Müdür'le konuşma: "Müdür sensin."
 - **"Döngüyü kırıyorum…"** → merdivenlerden yüzeye → **SON — YÜZEY**.
 - (Vakit kalırsa `kat1_hap` kaydıyla **SON — KAYIT 42**: hapı alan oyuncuya teklif geliyor.)
 
 ### 5. Teknik taraf (3 dk)
-- Unity 6.3 URP; 85 C# dosyası, yaklaşık 11.700 satır. Modeller Blender'da, sesler Python ile üretildi.
+- Unity 6.3 URP; 95 C# dosyası, yaklaşık 12.750 satır. Modeller Blender'da, sesler Python ile üretildi.
 - Sahnenin tamamı kodla üretiliyor (GameSceneBuilder). Tasarım değişince sahne tek komutla yeniden kuruluyor.
 - Bayrak tabanlı ilerleme: kararlar katlar arasında taşınıyor (hap → son, muhbir → son).
-- Gardiyan durum makinesi: görüş, duyma, telsiz. Her katın bekçisi farklı: kör, uğultuda sağır, muhbir, ikili avcı.
+- Gardiyan durum makinesi: görüş, duyma, telsiz. Ortak beyin (`GuardAI`) + kat başına küçük bir davranış bileşeni. Yedi kat, yedi farklı düşman (tablo: `KOD_CALISMA_REHBERI.md`).
 - Performans: 60 FPS sabit, karede 0 KB çöp toplama. Benchmark modu var (F3 ile canlı katman da gösterilebilir).
 - Test: her kat için otomatik oyun testi betikleri; ekran görüntüleriyle görsel kontrol.
 
 ### 6. Kapanış (1 dk)
-- Yapılmayanlar dürüstçe: animasyonlar basit, pişirilmiş ışık yok, oyun baştan sona tek seferde elle oynanmadı.
+- Yapılmayanlar dürüstçe: animasyon klipleri basit, pişirilmiş ışık yok, oyun baştan sona tek seferde elle oynanmadı.
 - Geliştirme fikirleri: gerçek animasyonlar, seslendirme, daha fazla son, pişirilmiş ışık.
 
 ## Olası sorular

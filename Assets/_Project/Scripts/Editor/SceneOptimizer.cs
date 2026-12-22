@@ -44,7 +44,7 @@ namespace TheDescent.EditorTools
                     if ((flags & want) != want) { GameObjectUtility.SetStaticEditorFlags(r.gameObject, flags | want); madeStatic++; }
                 }
 
-                if (dynamic && r.GetComponentInParent<ProceduralHumanoidAnimator>() != null) continue; // characters keep shadows
+                if (dynamic && r.GetComponentInParent<CharacterAnimator>() != null) continue; // characters keep shadows
                 Vector3 s = r.bounds.size;
                 bool slab = s.y < 0.45f && s.x > 1.5f && s.z > 1.5f;
                 bool small = s.magnitude < 0.6f;
@@ -70,7 +70,7 @@ namespace TheDescent.EditorTools
                 || t.GetComponentInParent<PlayerController>(true) != null
                 || t.GetComponentInParent<NPCDialogue>(true) != null
                 || t.GetComponentInParent<NavMeshAgent>(true) != null
-                || t.GetComponentInParent<ProceduralHumanoidAnimator>(true) != null
+                || t.GetComponentInParent<CharacterAnimator>(true) != null
                 // Puzzle parts that move or animate (doors, wheels, levers, billboards):
                 || t.GetComponentInParent<TheDescent.Core.KeepDynamic>(true) != null
                 || t.GetComponentInParent<TheDescent.Core.SlidingDoor>(true) != null

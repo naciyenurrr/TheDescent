@@ -170,9 +170,11 @@ namespace TheDescent.EditorTools
             // ---------------- navigation ----------------
             BakeNavMesh(floor7);
             BakeNavMesh(floor6);
+            BakeNavMesh(floor5);
             BakeNavMesh(floor4);
             BakeNavMesh(floor3);
             BakeNavMesh(floor2);
+            BakeNavMesh(floor1);
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
@@ -244,6 +246,8 @@ namespace TheDescent.EditorTools
                 ["M_Suit_Registrar"] = Mat("M_Suit_Registrar", Palette.RegistrarSuit, 0.1f, 0.35f),
                 ["M_Plant"] = Mat("M_Plant", Palette.Moss, 0f, 0.2f),
                 ["M_Suit_Guard"] = Mat("M_Suit_Guard", new Color(0.13f, 0.15f, 0.18f), 0.1f, 0.3f),
+                ["M_Suit_Budayici"] = Mat("M_Suit_Budayici", new Color(0.12f, 0.24f, 0.13f), 0f, 0.2f),
+                ["M_Suit_Golge"] = Mat("M_Suit_Golge", new Color(0.03f, 0.03f, 0.04f), 0f, 0.05f),
                 ["M_Suit_Gozcu"] = Mat("M_Suit_Gozcu", new Color(0.62f, 0.62f, 0.6f), 0f, 0.15f),
                 ["M_Suit_Teo"] = Mat("M_Suit_Teo", new Color(0.33f, 0.36f, 0.3f), 0f, 0.1f),
                 ["M_Monitor"] = Mat("M_Monitor", new Color(0.05f, 0.08f, 0.15f), 0f, 0.8f, emission: new Color(0.18f, 0.32f, 0.85f) * 0.8f),
@@ -596,6 +600,19 @@ namespace TheDescent.EditorTools
             var regTalk = registrar.AddComponent<NPCDialogue>();
             regTalk.Configure("Kayıt Memuru", registrar.transform.Find("TalkPoint"));
             regTalk.Conversations.AddRange(content.registrar);
+            // After a false statement he leaves the desk and takes the player back to the cell.
+            GuardConfig memurCfg = GuardAsset("Guard_Memur", c =>
+            {
+                c.displayName = "Kayıt Memuru";
+                c.viewDistance = 16f; c.viewAngle = 150f; c.peripheralDistance = 1.8f; c.crouchVisibility = 0.5f;
+                c.secondsToDetect = 0.6f; c.suspicionDecay = 0.3f; c.investigateThreshold = 0.35f;
+                c.hearing = 0.7f; c.hearingThreshold = 0.2f; c.noiseSuspicion = 0f;
+                c.patrolSpeed = 1.6f; c.investigateSpeed = 2.2f; c.chaseSpeed = 3.4f; c.waitAtPoint = 2f;
+                c.loseSightTime = 3f; c.searchDuration = 8f; c.searchRadius = 5f; c.captureDistance = 1.3f;
+                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 0f;
+            });
+            AddGuardBrain(registrar, npcs, memurCfg, new Vector3[0]);
+            registrar.AddComponent<RegistrarBehaviour>();
             SpotLight("RegistrarKey", f, new Vector3(0, 4.6f, -8.6f), new Vector3(55, 0, 0), Palette.Amber, 30f, 12f, 50f);
 
             // ---------------- guardian challenge consequences ----------------
@@ -1154,6 +1171,29 @@ namespace TheDescent.EditorTools
             selinTalk.Configure("Dr. Selin Aras", selin.transform.Find("TalkPoint"));
             selinTalk.Conversations.AddRange(content.selin);
 
+            // ---------------- the enemy: Budayıcı (hides between the beds, afraid of steam) ----------------
+            GuardConfig budayiciCfg = GuardAsset("Guard_Budayici", c =>
+            {
+                c.displayName = "Budayıcı";
+                c.viewDistance = 10f; c.viewAngle = 130f; c.peripheralDistance = 1.8f; c.crouchVisibility = 0.55f;
+                c.secondsToDetect = 0.8f; c.suspicionDecay = 0.35f; c.investigateThreshold = 0.35f;
+                c.hearing = 1f; c.hearingThreshold = 0.25f; c.noiseSuspicion = 0.2f;
+                c.patrolSpeed = 1.8f; c.investigateSpeed = 2.4f; c.chaseSpeed = 4.4f; c.waitAtPoint = 2f;
+                c.loseSightTime = 2f; c.searchDuration = 6f; c.searchRadius = 4f; c.captureDistance = 1.3f;
+                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 5f;
+            });
+            Transform[] hiding =
+            {
+                Spot("Hide_NW", npcs, new Vector3(-9f, 0, -10.9f), 100f),
+                Spot("Hide_NE", npcs, new Vector3(10.5f, 0, -10.9f), 260f),
+                Spot("Hide_SW", npcs, new Vector3(-9f, 0, -24.6f), 60f),
+            };
+            GuardAI budayici = Guard("Budayici", f, new Vector3(-9f, 0, -10.9f), 100f, budayiciCfg, new Vector3[0], M["M_Suit_Budayici"]);
+            budayici.SetIdleSound(A["SFX_Switch"]); // the snip of his shears tells where he hides
+            Box("Shears", budayici.transform, new Vector3(0.34f, 0.85f, 0.22f), new Vector3(0.05f, 0.06f, 0.5f), M["M_Steel"], false).GetComponent<Collider>().enabled = false;
+            budayici.gameObject.AddComponent<AmbushBehaviour>().Configure(hiding, steam,
+                Spot("Greenhouse_Centre", npcs, new Vector3(0, 0, -17.7f), 0f), ContentFactory.F5MetSelin);
+
             // ---------------- reception light ----------------
             SpotLight("Rec_Lamp", lights, new Vector3(0, RoomH - 0.3f, -6.5f), new Vector3(90, 0, 0), clinicWhite, 50f, 9f, 120f, false);
             BoxMinMax("Rec_Panel", props, new Vector3(-1.2f, RoomH - 0.05f, -7.2f), new Vector3(1.2f, RoomH, -5.8f), M["M_LightPanel"], false);
@@ -1593,6 +1633,7 @@ namespace TheDescent.EditorTools
             grid.Configure(new[] { g1, g2, g3 }, consumers, switchedLights.ToArray(), fixtures.ToArray(), M["M_Sodium"], M["M_SodiumOff"],
                 door, steam, readout, M["M_LampGreen"], M["M_IndOff"], M["M_LampRed"], panel, breaker, new[] { kazanci }, gridAudio,
                 A["SFX_Switch"], A["SFX_Overload"], A["SFX_PowerDown"], A["SFX_PowerUp"], A["SFX_CrankSync"]);
+            kazanci.gameObject.AddComponent<MechanicBehaviour>().Configure(grid, Spot("Kazanci_RepairSpot", f, new Vector3(12.5f, 0, -2f), 90f));
             for (int i = 0; i < 4; i++) switches[i].gameObject.AddComponent<PowerSwitch>().Configure(grid, i, switches[i].Find("Handle"));
             breaker.gameObject.AddComponent<MainBreaker>().Configure(grid, bHandle);
             crankRoot.gameObject.AddComponent<GeneratorCrank>().Configure(grid, crank);
@@ -1925,6 +1966,7 @@ namespace TheDescent.EditorTools
             WardWitness mara = Inmate("NPC_Mara_F3", "MARA", "Mara", new Vector3(9.5f, 0, -15.7f), 180f, M["M_Suit"], 0.95f, 8f, content.mara3, 8f, 60f, 0f, 1f);
             WardWitness defne = Inmate("NPC_Defne", "DEFNE", "Defne", new Vector3(1.7f, 0, -29.4f), 90f, M["M_Suit_Defne"], 0.93f, 6f, content.defne, 9f, 50f, 80f, 12f);
             WardWitness kaan = Inmate("NPC_Kaan", "KAAN", "Kaan", new Vector3(-6.6f, 0, -16.2f), -30f, M["M_Suit_Kaan"], 1.02f, 10f, content.kaan, 10f, 55f, 65f, 10f);
+            nightGuard.gameObject.AddComponent<InformedGuard>().Configure(kaan);
             // Handed over: the guard takes Kaan away.
             var gone = kaan.gameObject.AddComponent<FlagReaction>();
             gone.Configure(ContentFactory.F3HandedOver);
@@ -2103,6 +2145,10 @@ namespace TheDescent.EditorTools
                 new[] { new Vector3(-15f, 0, -19.2f), new Vector3(9f, 0, -19.2f), new Vector3(9f, 0, -24.7f), new Vector3(-15f, 0, -24.7f) }, M["M_Suit_Guard"]);
             GuardAI hunter2 = Guard("Avci_2", f, new Vector3(15f, 0, -35.5f), 270f, avci,
                 new[] { new Vector3(15f, 0, -35.5f), new Vector3(-15f, 0, -35.5f), new Vector3(-7f, 0, -30.2f), new Vector3(15f, 0, -30.2f), new Vector3(15.5f, 0, -24.7f) }, M["M_Suit_Guard"]);
+
+            Transform exitBlock = Spot("Hunter_CutOff", f, new Vector3(0, 0, -13.4f), 180f);
+            hunter1.gameObject.AddComponent<HunterTeam>().Configure(exitBlock);
+            hunter2.gameObject.AddComponent<HunterTeam>().Configure(exitBlock);
 
             // ---- access terminal by the office door ----
             BoxMinMax("Access_Body", props, new Vector3(17.7f, 0.9f, -23.5f), new Vector3(18f, 1.8f, -22.8f), M["M_Dark"]);
@@ -2358,6 +2404,44 @@ namespace TheDescent.EditorTools
             UnityEditor.Events.UnityEventTools.AddPersistentListener(stReact.OnSet, stDoor.Open);
             WorldText(f, "Sign_Surface", "YÜZEY", new Vector3(0, 3.6f, -49.95f), 180f, 2.2f, paper);
             PointLight("StairDoor_Lamp", lights, new Vector3(0, 3.4f, -49.3f), white, 1.6f, 4.5f);
+
+            // ---- the enemy: Gölge (moves only while nobody looks, cannot enter the light) ----
+            GuardConfig golgeCfg = GuardAsset("Guard_Golge", c =>
+            {
+                c.displayName = "Gölge";
+                c.viewDistance = 0f; c.peripheralDistance = 0f; c.hearing = 0f;   // it feels the player; see StalkerBehaviour
+                c.patrolSpeed = 2f; c.chaseSpeed = 2.7f; c.captureDistance = 1.2f;
+                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 0f;
+            });
+            Transform npcs = Group("NPCs", f).transform;
+            GuardAI golge = Guard("Golge", npcs, new Vector3(-18f, 0, -44f), 45f, golgeCfg, new Vector3[0], M["M_Suit_Golge"]);
+            ReplaceMaterial(golge.transform.Find("Model").gameObject, "M_Patch", M["M_Suit_Golge"]);
+            Transform golgeHead = null;
+            foreach (Transform joint in golge.GetComponentsInChildren<Transform>(true)) if (joint.name == "Head") golgeHead = joint;
+            foreach (float x in new[] { -0.045f, 0.045f }) // two pale eyes: the only thing visible far out in the dark
+            {
+                GameObject eye = Box("Eye", golge.transform, new Vector3(x, 1.84f, 0.17f), new Vector3(0.035f, 0.02f, 0.02f), M["M_LightPanel"], false);
+                eye.GetComponent<Collider>().enabled = false;
+                eye.transform.SetParent(golgeHead, true);
+            }
+            Transform[] corners =
+            {
+                Spot("Dark_NW", npcs, new Vector3(-20f, 0, -13f), 135f), Spot("Dark_NE", npcs, new Vector3(20f, 0, -13f), 225f),
+                Spot("Dark_SW", npcs, new Vector3(-20f, 0, -45f), 45f), Spot("Dark_SE", npcs, new Vector3(20f, 0, -45f), 315f),
+            };
+            StalkerBehaviour.SafeZone Lit(string zone, Vector3 centre, float radius)
+            {
+                Transform spot = Spot("Lit_" + zone, npcs, centre, 0f);
+                spot.gameObject.layer = LayerEnvironment; // the NavMesh bake only reads this layer
+                var cut = spot.gameObject.AddComponent<NavMeshModifierVolume>(); // Gölge is this floor's only agent
+                cut.center = Vector3.up; cut.size = new Vector3(radius * 2f, 4f, radius * 2f); cut.area = 1; // Not Walkable
+                return new StalkerBehaviour.SafeZone { centre = spot, radius = radius };
+            }
+            golge.gameObject.AddComponent<StalkerBehaviour>().Configure(new[]
+            {
+                Lit("Station", new Vector3(0, 0, -28f), 6.5f), Lit("Vestibule", new Vector3(0, 0, -5.8f), 5f),
+                Lit("Observation", new Vector3(-20f, 0, -27f), 5.5f), Lit("Result", new Vector3(20f, 0, -27f), 5.5f),
+            }, corners, 1 << LayerEnvironment, ContentFactory.F1Records, ContentFactory.F1SurfaceOpen);
         }
 
         // TextMeshPro reads correctly when its forward (+z) points AWAY from the viewer:
@@ -2386,10 +2470,25 @@ namespace TheDescent.EditorTools
             model.transform.localScale = Vector3.one * scale;
             ReplaceMaterial(model, "M_Suit", suit);
             NormalizeRig(model);
-            var anim = model.AddComponent<ProceduralHumanoidAnimator>();
+            var anim = AddAnimator(model);
             anim.Slouch = slouch;
             Group("TalkPoint", root.transform, new Vector3(0, 1.5f * scale, 0));
             return root;
+        }
+
+        private static UnityEditor.Animations.AnimatorController humanoidController;
+
+        /// <summary>The first character of a build also (re)creates the clips and the controller.</summary>
+        private static CharacterAnimator AddAnimator(GameObject model)
+        {
+            if (humanoidController == null) humanoidController = AnimatorFactory.Build(model.transform);
+            var animator = model.GetComponent<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.avatar = null;
+            animator.runtimeAnimatorController = humanoidController;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            return model.AddComponent<CharacterAnimator>();
         }
 
         private static void AddNpcBody(GameObject npc, bool moves)
@@ -2441,7 +2540,7 @@ namespace TheDescent.EditorTools
             model.name = "Model";
             ReplaceMaterial(model, "M_Suit", M["M_Suit_Player"]);
             NormalizeRig(model);
-            model.AddComponent<ProceduralHumanoidAnimator>();
+            AddAnimator(model);
 
             Transform target = Group("CameraTarget", player.transform, new Vector3(0, 1.55f, 0)).transform;
             Group("Eye", player.transform, new Vector3(0, 1.6f, 0));
@@ -2453,7 +2552,7 @@ namespace TheDescent.EditorTools
             var footsteps = player.AddComponent<FootstepAudio>();
             footsteps.Configure(Steps(), 0.45f);
             player.AddComponent<PlayerNoise>().Configure(controller, footsteps);
-            player.AddComponent<PlayerPresentation>().Configure(controller, interactor, model.GetComponent<ProceduralHumanoidAnimator>());
+            player.AddComponent<PlayerPresentation>().Configure(controller, interactor, model.GetComponent<CharacterAnimator>());
             return (player, input, interactor, target);
         }
 
@@ -2753,7 +2852,7 @@ namespace TheDescent.EditorTools
             TMP_Text fadeLabel = Text("Line", fadeImg.transform, "", 34, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-800, -80), new Vector2(800, 80), text);
             fadeLabel.fontStyle = FontStyles.Italic;
             systems.AddComponent<CaptureManager>().Configure(Group(fadeImg.gameObject), fadeLabel,
-                player.GetComponentInChildren<ProceduralHumanoidAnimator>());
+                player.GetComponentInChildren<CharacterAnimator>());
         }
 
         /// <summary>Terminal code entry: status column on the left, keypad on the right.</summary>
@@ -2916,6 +3015,12 @@ namespace TheDescent.EditorTools
             GameObject g = Character(name, parent, pos, yaw, uniform, 1.06f, -2f);
             var capsule = g.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0, 0.95f, 0); capsule.height = 1.9f; capsule.radius = 0.3f;
+            return AddGuardBrain(g, parent, cfg, route);
+        }
+
+        /// <summary>Turns a character into a guard: agent, footsteps, torch, route and the shared AI.</summary>
+        private static GuardAI AddGuardBrain(GameObject g, Transform parent, GuardConfig cfg, Vector3[] route)
+        {
             var agent = g.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f; agent.height = 1.9f; agent.speed = cfg.patrolSpeed; agent.angularSpeed = 360f; agent.acceleration = 10f;
             agent.stoppingDistance = 0.4f; agent.autoBraking = true;
@@ -2932,13 +3037,21 @@ namespace TheDescent.EditorTools
                 torch.shadows = LightShadows.None;
             }
 
-            var routeRoot = Group(name + "_Route", parent).transform;
+            var routeRoot = Group(g.name + "_Route", parent).transform;
             var points = new Transform[route.Length];
             for (int i = 0; i < route.Length; i++) points[i] = Group("P" + i, routeRoot, route[i]).transform;
 
             var ai = g.AddComponent<GuardAI>();
             ai.Configure(cfg, points, 1 << LayerEnvironment, torch, steps, A["SFX_Voice_2"], A["SFX_Voice_3"]);
             return ai;
+        }
+
+        /// <summary>A named spot with a facing direction (hiding place, post, corner).</summary>
+        private static Transform Spot(string name, Transform parent, Vector3 pos, float yaw)
+        {
+            Transform t = Group(name, parent, pos).transform;
+            t.localRotation = Quaternion.Euler(0, yaw, 0);
+            return t;
         }
 
         // =====================================================================================

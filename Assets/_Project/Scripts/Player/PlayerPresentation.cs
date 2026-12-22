@@ -14,7 +14,7 @@ namespace TheDescent.Player
     {
         [SerializeField] private PlayerController player;
         [SerializeField] private PlayerInteractor interactor;
-        [SerializeField] private ProceduralHumanoidAnimator body;
+        [SerializeField] private CharacterAnimator body;
 
         [Header("Tight spots")]
         [Tooltip("With a wall behind the player the camera ends up inside the head. Closer than this the body is hidden (its shadow stays).")]
@@ -29,7 +29,7 @@ namespace TheDescent.Player
         /// <summary>Set by the threat system while a guard is chasing.</summary>
         public static bool Hunted { get; set; }
 
-        public void Configure(PlayerController controller, PlayerInteractor playerInteractor, ProceduralHumanoidAnimator animator)
+        public void Configure(PlayerController controller, PlayerInteractor playerInteractor, CharacterAnimator animator)
         {
             player = controller; interactor = playerInteractor; body = animator;
         }

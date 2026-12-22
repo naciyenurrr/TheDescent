@@ -8,7 +8,20 @@ using UnityEngine.AI;
 
 namespace TheDescent.AI
 {
-    public enum GuardState { Idle, Patrol, Investigate, Search, Chase, Capture, Return }
+    public enum GuardState
+    {
+        // Common to every guard:
+        Idle, Patrol, Investigate, Search, Chase, Capture, Return,
+        // Added by one floor's GuardBehaviour:
+        Post,       // Floor 7: the Registrar at his desk
+        CutOff,     // Floor 2: a Hunter blocks the way out
+        Repair,     // Floor 4: the Boilerman walks to the panel
+        Question,   // Floor 3: the night guard asks the informant
+        Ambush,     // Floor 5: the Pruner hides between the plants
+        Flee,       // Floor 5: running from steam. Floor 1: driven back by a long stare
+        Stalk,      // Floor 1: the Shadow closes in while unseen
+        Frozen,     // Floor 1: the player is looking at it
+    }
 
     /// <summary>
     /// Guard brain: a state machine driven by sight and hearing.
@@ -20,6 +33,9 @@ namespace TheDescent.AI
     /// Perception is not run every frame: the guard "thinks" 10×/s when near the player,
     /// 4×/s at medium range and 2×/s when far away. The NavMeshAgent keeps moving smoothly in
     /// between, so the saving is invisible. Tuning lives in a <see cref="GuardConfig"/> asset.
+    ///
+    /// What makes each floor's enemy different is a <see cref="GuardBehaviour"/> component on the same
+    /// object: it is asked first at every think and can take over (cut off, repair, ambush, stalk...).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class GuardAI : MonoBehaviour, INoiseListener
@@ -41,7 +57,18 @@ namespace TheDescent.AI
         private float nextIdleSound;
 
         private NavMeshAgent agent;
-        private ProceduralHumanoidAnimator body;
+        private CharacterAnimator body;
+        private GuardBehaviour[] behaviours;
+
+        /// <summary>Advice for the threat HUD from this floor's behaviour, or null.</summary>
+        public string HudHint
+        {
+            get
+            {
+                foreach (GuardBehaviour b in behaviours) if (b.HudHint != null) return b.HudHint;
+                return null;
+            }
+        }
         private Transform player;
         private PlayerController playerController;
 
@@ -87,7 +114,8 @@ namespace TheDescent.AI
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
-            body = GetComponentInChildren<ProceduralHumanoidAnimator>();
+            body = GetComponentInChildren<CharacterAnimator>();
+            behaviours = GetComponents<GuardBehaviour>();
             startPosition = transform.position;
             startRotation = transform.rotation;
         }
@@ -148,7 +176,7 @@ namespace TheDescent.AI
 
             Perceive(dt);
             Think(dt);
-            if (body != null) body.IsAlert = State == GuardState.Chase || State == GuardState.Investigate || State == GuardState.Search;
+            if (body != null) body.IsAlert = IsHunting;
         }
 
         // ------------------------------------------------------------------ perception
@@ -208,10 +236,13 @@ namespace TheDescent.AI
             }
         }
 
-        /// <summary>Another guard radioed: "over here".</summary>
-        public void ReceiveAlert(Vector3 position)
+        /// <summary>Someone called: "over here". <paramref name="caller"/> is the chasing guard, or null for
+        /// alarms and informants.</summary>
+        public void ReceiveAlert(Vector3 position, GuardAI caller = null)
         {
             if (State == GuardState.Chase || State == GuardState.Capture) return;
+            foreach (GuardBehaviour b in behaviours)
+                if (b.enabled && b.OnAlert(position, caller)) return;
             lastKnownPosition = position;
             Suspicion = Mathf.Max(Suspicion, config.investigateThreshold + 0.2f);
             EnterInvestigate(position, true);
@@ -224,6 +255,10 @@ namespace TheDescent.AI
             stateTimer += dt;
 
             if (State == GuardState.Capture) { FacePlayer(); return; }
+
+            // The floor-specific part decides first.
+            foreach (GuardBehaviour b in behaviours)
+                if (b.enabled && b.Think(dt)) { heardNoise = false; return; }
 
             if (State == GuardState.Chase)
             {
@@ -301,6 +336,49 @@ namespace TheDescent.AI
             if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
         }
 
+        // ------------------------------------------------------------------ used by GuardBehaviour
+
+        public Transform Player => player;
+        public bool HasHeardNoise => heardNoise;
+        public float StateTime => stateTimer;
+        public bool HasArrived => Arrived();
+        public Quaternion PostRotation => startRotation;
+        public bool IsHunting => State == GuardState.Chase || State == GuardState.Investigate || State == GuardState.Search ||
+                                 State == GuardState.CutOff || State == GuardState.Question;
+
+        /// <summary>Walk somewhere in a behaviour-specific state.</summary>
+        public void GoTo(Vector3 point, float speed, GuardState state)
+        {
+            agent.speed = speed;
+            if (NavMesh.SamplePosition(point, out NavMeshHit hit, 2.5f, NavMesh.AllAreas)) point = hit.position;
+            agent.SetDestination(point);
+            SetState(state);
+        }
+
+        /// <summary>Stop on the spot in a behaviour-specific state.</summary>
+        public void Hold(GuardState state)
+        {
+            if (agent.hasPath || agent.pathPending) agent.ResetPath();
+            agent.velocity = Vector3.zero;
+            SetState(state);
+        }
+
+        public void Turn(Quaternion target, float dt) =>
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, 240f * dt);
+
+        public void SetSuspicion(float value) => Suspicion = Mathf.Clamp01(value);
+        public void LookInto(Vector3 point) => EnterInvestigate(point, true);
+        public void GiveUp() { Suspicion = 0f; EnterReturn(); }
+        public void CapturePlayer() => EnterCapture();
+
+        /// <summary>Start a chase knowing where the player is right now.</summary>
+        public void ChasePlayer()
+        {
+            lastKnownPosition = player.position;
+            lastSeenTime = Time.time;
+            EnterChase();
+        }
+
         // ------------------------------------------------------------------ state changes
 
         private void EnterPatrol()
@@ -358,7 +436,7 @@ namespace TheDescent.AI
                 if (other == this) continue;
                 if (Mathf.Abs(other.transform.position.y - transform.position.y) > 4f) continue; // other floor
                 if ((other.transform.position - transform.position).sqrMagnitude <= config.alertRadius * config.alertRadius)
-                    other.ReceiveAlert(lastKnownPosition);
+                    other.ReceiveAlert(lastKnownPosition, this);
             }
         }
 
@@ -406,6 +484,7 @@ namespace TheDescent.AI
             agent.speed = config.patrolSpeed;
             if (waypoints != null && waypoints.Length > 0) agent.SetDestination(waypoints[waypointIndex].position);
             SetState(GuardState.Patrol);
+            foreach (GuardBehaviour b in behaviours) b.OnGuardReset();
         }
 
         // ------------------------------------------------------------------ helpers
@@ -432,8 +511,7 @@ namespace TheDescent.AI
         private void TickIdleSound()
         {
             if (idleClip == null || config.idleSoundInterval <= 0f || voice == null || Time.time < nextIdleSound) return;
-            bool hunting = State == GuardState.Chase || State == GuardState.Investigate || State == GuardState.Search;
-            float interval = config.idleSoundInterval * (hunting ? 0.45f : 1f); // clicks faster while hunting
+            float interval = config.idleSoundInterval * (IsHunting ? 0.45f : 1f); // clicks faster while hunting
             nextIdleSound = Time.time + interval * UnityEngine.Random.Range(0.8f, 1.2f);
             voice.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
             voice.PlayOneShot(idleClip, 0.8f);

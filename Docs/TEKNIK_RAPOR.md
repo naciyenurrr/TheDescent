@@ -6,10 +6,10 @@
 | Motor | Unity 6000.3.26f1 (6.3 LTS), Universal Render Pipeline |
 | Paketler | Cinemachine, AI Navigation, Input System, TextMeshPro (Unity paketleri) |
 | Platform | Windows 64-bit (Direct3D 11) |
-| Kod | 85 C# dosyası, yaklaşık 11.700 satır (`Assets/_Project/Scripts`) |
-| İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 4 bekçi türü (+ Kat 7 Kayıt Memuru), 7 bulmaca, 43 ipucu, 37 diyalog, 2 son |
+| Kod | 95 C# dosyası, yaklaşık 12.750 satır (`Assets/_Project/Scripts`) |
+| İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 43 ipucu, 37 diyalog, 2 son |
 | Varlıklar | 15 Blender modeli (FBX), 33 ses (Python/numpy ile üretildi), tamamı özgün |
-| Son build | `Builds/Windows/TheDescent_20261222_1424` (107 MB) |
+| Son build | `Builds/Windows/TheDescent_20261222_1610` (107 MB) |
 
 ## 2. Mimari
 
@@ -43,9 +43,18 @@
 - Görüş: mesafe, açı ve iki ışınla görüş hattı. Eğilmek görüş mesafesini azaltıyor.
 - Duyma: `NoiseSystem`. Adım, koşu, iniş, alarm gibi olaylar yarıçaplı ses yayıyor.
 - Telsiz: kovalamaya başlayan gardiyan, çevresindeki gardiyanları çağırıyor (`ReceiveAlert`).
-- Her bekçi türü bir asset. Kat 6'daki **Gözcü** kör (görüş 0, duyma yüksek). Kat 4'teki **Kazancı** makine uğultusunda
-  sağır, ışıklar kapanınca görüşü düşüyor. Kat 3'teki **Nöbetçi** muhbir ihbar edince geliyor. Kat 2'deki iki **Avcı**
-  birbirini çağırıyor.
+- Her düşman türünün ayarları bir asset (`GuardConfig`), kendine özgü davranışı ayrı bir bileşen (`AI/Behaviours/`).
+  `GuardAI` her düşünmede önce bu bileşene soruyor: `Think` true dönerse karar onundur, false dönerse ortak mantık sürer.
+
+  | Kat | Düşman | Bileşen | Kendine özgü durumlar |
+  |---|---|---|---|
+  | 7 | Kayıt Memuru | `RegistrarBehaviour` | Post (masa başı); yanlış cevapta Chase |
+  | 6 | Gözcü | yok (yalnızca ayar) | kör, sesle avlanır |
+  | 5 | Budayıcı | `AmbushBehaviour` | Ambush, Flee (buhardan) |
+  | 4 | Kazancı | `MechanicBehaviour` | Repair |
+  | 3 | Nöbetçi | `InformedGuard` | Question |
+  | 2 | Avcılar | `HunterTeam` | CutOff |
+  | 1 | Gölge | `StalkerBehaviour` | Stalk, Frozen, Flee |
 - Düşünme sıklığı mesafeye göre değişiyor (saniyede 10/4/2) ve bellek ayırmıyor.
 - Yakalanmak oyunu bitirmiyor: `CaptureManager` oyuncuyu son kontrol noktasına döndürüyor, ilerleme korunuyor.
 
@@ -116,7 +125,7 @@ Sorun D3D11, D3D12 ve Vulkan'da da vardı. Bu makinede ekran Intel, oyun NVIDIA 
 ## 5. Bilinen sınırlar (dürüst durum)
 - Oyun, Kat 7'den Kat 1'e **tek seferde elle** oynanmadı. Her kat betikle, bir önceki katın kaydından devam edilerek
   test edildi. Build'de yalnızca açılış, menü ve ölçüm modları çalıştırıldı.
-- Karakter animasyonları prosedürel ve basit. Mahkûmlar yürümüyor; olduğu yerde etrafa bakınıyor.
+- Animasyon klipleri kodla üretildi ve basit (Animator ve blend tree ile oynatılıyor). Mahkûmlar yürümüyor; olduğu yerde etrafa bakınıyor.
 - Kat 1'deki Müdür bir ses ve konsol, yürüyen bir karakter değil.
 - Gamepad eşlemeleri var ama elle denenmedi.
 - Işıklar gerçek zamanlı. Pişirilmiş ışık (lightmap) yapılmadı.

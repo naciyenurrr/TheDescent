@@ -570,3 +570,23 @@ hatalarını görmüyordu.
 - Elle denendi: menüler, ayarlar, Kat 5 vanası, Kat 7 hücre/koridor/Memur, Kat 6 Teo. Asansör yazısı editörde betikle denendi.
 - Benchmark (editör açıkken): en düşük Kat 3 yemekhane 165 FPS. Player.log'da hata yok.
 - Denenmeyen: oyun kolu, menüde gerçek fare tıklaması, "Yüzey" sonu ve Kat 3–4 bulmacalarının bu build'de elle baştan sona oynanması.
+
+## Her katta farklı düşman ve Animator (2026-12-22, build `TheDescent_20261222_1610`)
+
+Hocanın isteği: düşman özellikleri her katta farklı olsun. `GuardAI` ortak beyin olarak kaldı; kata özgü kısımlar
+`AI/Behaviours/` altında ayrı bileşenler. Yeni düşmanlar: Kat 7 Memur (kovalıyor), Kat 5 Budayıcı, Kat 1 Gölge.
+Yeni davranışlar: Kat 4 onarım, Kat 3 sorgu, Kat 2 yol kesme. Kat 5 ve 1'e NavMesh eklendi.
+`ProceduralHumanoidAnimator` yerine Animator (blend tree) ve `CharacterAnimator` geldi.
+
+| Test sırasında bulunan hata | Çözüm |
+|---|---|
+| Gölge ışıklı alandan geçebiliyordu | Işıklı alanlar NavMesh'ten kesildi (en yakın 4,6 → 8 m) |
+| Gölge oyuncunun hemen arkasında donuyordu (üçüncü şahıs kamera onu görüyordu) | Yalnızca oyuncunun önündeyse "bakılıyor" sayılıyor |
+| Gölge 35 m öteden, karanlıkta bile donuyordu (elle oynarken bulundu) | Bakış yalnızca 16 m içinde sayılıyor |
+| Gölge'ye karşı "[C] eğil" önerisi yanlıştı | Kendi ipucu: "ona dön ya da ışığa gir" |
+| Memur'un verdiği süre konuşma açıkken doluyordu | Süre konuşma kapanınca başlıyor |
+
+- Editörde, oyun modunda denendi: altı davranışın durum geçişleri, takılmadan geri dönüş; Kat 7, 5, 4, 2 ve 1 bulmacaları düşmanlar uyanıkken çözüldü (Kat 3 bulmacası bu turda yeniden oynatılmadı).
+- Elle oynanan: Kat 1 (Gölge; yaklaşma, donma, geri püskürtme, yakalanma, kontrol noktasına dönüş), 1535 ve 1600 build'lerinde.
+- Benchmark (1600, editör açıkken): en düşük Kat 4, 145 FPS. Player.log'da hata yok.
+- Elle denenmeyen: Kat 2–5 ve 7 düşmanları build içinde, "Yüzey" sonu, oyun kolu.

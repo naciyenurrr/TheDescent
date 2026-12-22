@@ -21,7 +21,7 @@ namespace TheDescent.AI
 
         [SerializeField] private CanvasGroup fade;
         [SerializeField] private TMP_Text fadeLabel;
-        [SerializeField] private ProceduralHumanoidAnimator playerBody;
+        [SerializeField] private CharacterAnimator playerBody;
 
         private static readonly string[] CaptureLines =
         {
@@ -46,7 +46,7 @@ namespace TheDescent.AI
         public static float GraceUntil { get; private set; }
         [SerializeField] private float respawnGrace = 4f;
 
-        public void Configure(CanvasGroup fadeGroup, TMP_Text label, ProceduralHumanoidAnimator body)
+        public void Configure(CanvasGroup fadeGroup, TMP_Text label, CharacterAnimator body)
         {
             fade = fadeGroup; fadeLabel = label; playerBody = body;
         }

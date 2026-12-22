@@ -12,7 +12,7 @@ gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 ## Çalıştırma
 
-Hazır build: `Builds/Windows/TheDescent_20261222_1424/TheDescent.exe`
+Hazır build: `Builds/Windows/TheDescent_20261222_1610/TheDescent.exe`
 (Build klasörü git'e eklenmiyor. Başka bilgisayara götürmek için bu klasörün tamamı kopyalanmalı.)
 
 Editörden: `Assets/_Project/Scenes/Game/Game.unity` sahnesini aç ve Play'e bas.
@@ -41,13 +41,13 @@ Gamepad için de giriş eşlemeleri var (gamepad ile elle test edilmedi). Diyalo
 
 | Kat | Mekân | Bekçi | Bulmaca ve çözüm | Açığa çıkan |
 |---|---|---|---|---|
-| 7 | Kayıt Katı | Kayıt Memuru (3 yanlış cevap oyunu bitirir) | Formu oku, Mara'yla konuş. Kayıt Memuru'na **"Ben Denek 41'im."** de. Sonra asansör kilidini aç. | Bu ilk iniş değil: 40 çentik var. |
+| 7 | Kayıt Katı | **Kayıt Memuru** (yanlış cevapta masadan kalkıp seni hücrene götürür; 3 yanlış oyunu bitirir) | Formu oku, Mara'yla konuş. Kayıt Memuru'na **"Ben Denek 41'im."** de. Sonra asansör kilidini aç. | Bu ilk iniş değil: 40 çentik var. |
 | 6 | Gözetim | **Gözcü** (kör, sesle avlanır) | Kamera direklerindeki kodları topla. Terminale **K2 952, K3 207, K4 663** gir. K1 (418) bozuk ve alarm çaldırır. | Kameralar seni yıllardır izliyor. |
-| 5 | Bahçe (revir, sera) | yok, baskıyı Dr. Selin Aras kurar | Basınç vanaları: **A, C, D açık, B kapalı**, sonra pompa. Yanlış hatta boru patlar. Hapı almak isteğe bağlı. | Anılar "budanıyor". |
-| 4 | Makine | **Kazancı** (uğultuda sağır) | Ana şalteri indir, 30 sn içinde kazan dairesinde G3 kolunu çevir. Sonra ışıkları kapat, asansöre güç ver (6 birim). | Asansör döngüyle çalışıyor. |
-| 3 | Koğuş | **Muhbir** + nöbetçi | Dört kanıtla muhbirin **Kaan** olduğunu bul. Sonra karar ver: teslim et ya da kurtar (tünelden kaç). | Mara seni tanıyor; tarih **14 Mart**. |
-| 2 | Arşiv ve Güvenlik | iki **Avcı** (birbirini çağırır) | Erişim terminalinde üç aşama: **952** (kamera), **3142** (Kat 4 kapatma sırası), **1403** (14 Mart). Yanlış kod alarmı çaldırır ve kodu sıfırlar. | Program belgelerindeki el yazısı senin. |
-| 1 | Temel | yok, Müdür'ün sesi | Kayıtları gözlem terminaline işle. Vanalar **A, C, D açık, B kapalı**, sonra şalterler **3-1-4-2** sırasıyla. Sonuç odasında Müdür'le yüzleş, son kararını ver. | Müdür sensin (Dr. Ilgaz Eren). |
+| 5 | Bahçe (revir, sera) | **Budayıcı** (bitkilerin arasında pusu kurar, buhardan kaçar) | Basınç vanaları: **A, C, D açık, B kapalı**, sonra pompa. Yanlış hatta boru patlar. Hapı almak isteğe bağlı. | Anılar "budanıyor". |
+| 4 | Makine | **Kazancı** (uğultuda sağır; kapatılan ışıkları gidip onarır) | Ana şalteri indir, 30 sn içinde kazan dairesinde G3 kolunu çevir. Sonra ışıkları kapat, asansöre güç ver (6 birim). | Asansör döngüyle çalışıyor. |
+| 3 | Koğuş | **Nöbetçi** (ihbarla gelir, seni bulamazsa Muhbir'e sorar) | Dört kanıtla muhbirin **Kaan** olduğunu bul. Sonra karar ver: teslim et ya da kurtar (tünelden kaç). | Mara seni tanıyor; tarih **14 Mart**. |
+| 2 | Arşiv ve Güvenlik | iki **Avcı** (biri kovalar, diğeri çıkışı tutar) | Erişim terminalinde üç aşama: **952** (kamera), **3142** (Kat 4 kapatma sırası), **1403** (14 Mart). Yanlış kod alarmı çaldırır ve kodu sıfırlar. | Program belgelerindeki el yazısı senin. |
+| 1 | Temel | **Gölge** (ona dönükken durur, arkandan yaklaşır, ışığa giremez) | Kayıtları gözlem terminaline işle. Vanalar **A, C, D açık, B kapalı**, sonra şalterler **3-1-4-2** sırasıyla. Sonuç odasında Müdür'le yüzleş, son kararını ver. | Müdür sensin (Dr. Ilgaz Eren). |
 
 ### Sonlar
 - **SON — YÜZEY (ana son):** Müdür'e "Döngüyü kırıyorum…" seçeneğiyle cevap ver, açılan merdivenden yüzeye çık.
@@ -69,13 +69,13 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 
 | Rubrik maddesi | Oyunda | Nerede | Eksik / sınır |
 |---|---|---|---|
-| NPC and enemy AI (25) | NavMesh üzerinde gardiyanlar (7 durum: bekle, devriye, araştır, ara, kovala, yakala, dön) ve mahkûm Mara (4 durum: bekle, dolaş, fark et, konuş). Görüş konisi, Raycast ile görüş hattı, duyma, diğer gardiyanları çağırma. | `AI/GuardAI.cs`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Dört gardiyan aynı durum makinesini farklı ayarlarla kullanıyor. Kat 7, 5 ve 1'de gezen düşman yok. |
+| NPC and enemy AI (25) | Her katta farklı davranan bir düşman (yedi tür) ve mahkûm Mara, hepsi NavMesh üzerinde. Ortak beyin 7 durumlu: bekle, devriye, araştır, ara, kovala, yakala, dön. Kat 6 dışındaki her düşmanın kendi ek durumları var: masa başı, pusu, onarım, sorgu, yol kesme, donma, kaçış. Görüş konisi, Raycast ile görüş hattı, duyma, haberleşme. | `AI/GuardAI.cs`, `AI/Behaviours/`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Gözcü (Kat 6) ortak beyni kendi ayarlarıyla kullanıyor, ek durumu yok. |
 | Player control and camera (15) | Input System, CharacterController, hızlanma/frenleme, koşma, eğilme, zıplama; engelden kaçan Cinemachine kamera | `Player/PlayerController.cs`, `Camera/PlayerCameraRig.cs` | Gamepad elle denenmedi. |
 | Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | "Yüzey" sonu son sürümde elle oynanmadı. |
 | Level and environment design (10) | Modüler parçalarla kurulmuş yedi farklı kat, yönlendiren ışıklar, kat başına NavMesh | `Editor/GameSceneBuilder.cs` | |
 | 3D physics and interaction (8) | Trigger, katman ve Raycast; kapı, kol, vana, tuş takımı, toplanan ipuçları | `Interaction/`, `Puzzles/` | Fırlatılan nesne yok. |
 | UI and HUD (7) | Olaylarla güncellenen HUD, pusula, tehdit göstergesi, defter, klavyeyle gezilen menüler | `UI/` | Etkileşim yazısı ekranda, dünya uzayında değil. |
-| Animation and visual feedback (8) | Eklemli karakterler, hıza göre yürüme/koşma, buhar, alarm ışıkları, post-processing | `Animation/ProceduralHumanoidAnimator.cs` | Animator blend tree yok; animasyon kodla üretiliyor. |
+| Animation and visual feedback (8) | Animator: hıza bağlı bekle/yürü/koş blend tree, eğilme blend tree, yakalanma durumu; kollar için ayrı katman (konuş, tetikte, uzan). Buhar, alarm ışıkları, post-processing | `Animation/CharacterAnimator.cs`, `Editor/AnimatorFactory.cs`, `Art/Characters/Animation/AC_Humanoid.controller` | Klipler hareket yakalama değil, kodla üretilmiş basit eklem hareketleri. |
 | Audio (5) | Müzik, 3D adım ve makine sesleri, menüde dört ses ayarı | `Audio/` | |
 | Code architecture (7) | Tek görevli bileşenler, ScriptableObject verileri, olaylar | `Assets/_Project/Scripts` | Sahne üreten editör betiği büyük (yaklaşık 3000 satır). |
 | Build, stability and performance (5) | Windows build, `-benchmark` modu, F3 performans katmanı | `Docs/TEKNIK_RAPOR.md` | |
@@ -84,7 +84,7 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 
 | Yol | İçerik |
 |---|---|
-| `Assets/_Project/Scripts` | 85 C# dosyası, yaklaşık 11.700 satır |
+| `Assets/_Project/Scripts` | 95 C# dosyası, yaklaşık 12.750 satır |
 | `Assets/_Project/Scripts/Editor/GameSceneBuilder.cs` | Yedi katı, ışıkları, NavMesh'i ve arayüzü kuran sahne üreticisi |
 | `Assets/_Project/Scripts/Editor/ContentFactory.cs` | Diyaloglar, ipuçları, katlar ve görev zincirleri (ScriptableObject) |
 | `Assets/_Project/Art` | Blender modelleri (FBX), malzemeler, dokular |

@@ -40,20 +40,29 @@ namespace TheDescent.UI
             fill.fillAmount = hunted ? 1f : threat;
             fill.color = Color.Lerp(Calm, Alarm, hunted ? 1f : threat);
 
-            int l = hunted ? 2 : threat > 0.35f ? 1 : 0;
+            string hint = Hint();
+            int l = hunted ? 2 : threat > 0.35f ? hint != null ? 3 : 1 : 0;
             if (l != lastLabel)
             {
                 lastLabel = l;
-                label.text = l == 2 ? "FARK EDİLDİN — KAÇ" : l == 1 ? "ŞÜPHE" : "";
+                label.text = l == 2 ? "FARK EDİLDİN — KAÇ" : l == 1 ? "ŞÜPHE" : l == 3 ? "YAKLAŞIYOR" : "";
             }
 
             PlayerController p = PlayerController.Instance;
-            int pst = p == null || !anyGuards ? 0 : p.IsCrouching ? 1 : p.IsRunning ? 3 : 2;
+            int pst = p == null || !anyGuards ? 0 : hint != null ? 4 : p.IsCrouching ? 1 : p.IsRunning ? 3 : 2;
             if (pst != lastPosture)
             {
                 lastPosture = pst;
-                posture.text = pst == 1 ? "eğiliyorsun · sessiz" : pst == 2 ? "yürüyorsun · [C] eğil" : pst == 3 ? "<color=#E0735A>koşuyorsun · çok gürültülü</color>" : "";
+                posture.text = pst == 1 ? "eğiliyorsun · sessiz" : pst == 2 ? "yürüyorsun · [C] eğil" : pst == 3 ? "<color=#E0735A>koşuyorsun · çok gürültülü</color>" : pst == 4 ? hint : "";
             }
+        }
+
+        /// <summary>Advice from an enemy that crouching does not help against (the Shadow), otherwise null.</summary>
+        private static string Hint()
+        {
+            for (int i = 0; i < GuardAI.All.Count; i++)
+                if (GuardAI.All[i].HudHint != null) return GuardAI.All[i].HudHint;
+            return null;
         }
     }
 }
