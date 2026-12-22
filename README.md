@@ -4,6 +4,7 @@ Yeraltında, yedi kat derinliğinde bir tesiste geçen, üçüncü şahıs kamer
 Belleği olmadan Kat 7'deki bir hücrede uyanırsın. Asansörle kat kat inersin. Her katta bir bulmaca, bir bekçi ve
 gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
+- **Track:** 3D (CSE 4213 Final Project)
 - **Motor:** Unity 6000.3.26f1 (6.3 LTS), URP, Cinemachine, AI Navigation, Input System, TextMeshPro
 - **Platform:** Windows 64-bit
 - **Süre:** baştan sona yaklaşık 60–90 dakika (oyuncuya göre değişir)
@@ -23,6 +24,7 @@ Sahne bir editör betiğiyle üretiliyor: **The Descent → Build Game Scene**.
 |---|---|
 | WASD | yürü |
 | Shift | koş (gürültülü) |
+| Space | zıpla |
 | C / Sol Ctrl | eğil (sessiz, gardiyanlar daha zor görür) |
 | E | etkileşim / konuş |
 | Tab | defter (toplanan ipuçları) |
@@ -63,6 +65,21 @@ powershell -ExecutionPolicy Bypass -File Docs\SunumKayitlari\KayitYukle.ps1 kat1
 Ardından oyunu aç ve **Devam et**'e bas. Seçenekler: `kat4`, `kat3`, `kat2`, `kat1`, `kat1_hap` (Kayıt 42 sonunu
 görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlari\KayitYukle.ps1 kat1`). Betik, var olan kaydı önce `save_slot1.json.yedek` olarak saklıyor.
 
+## Rubrik eşleşmesi (3D track)
+
+| Rubrik maddesi | Oyunda | Nerede | Eksik / sınır |
+|---|---|---|---|
+| NPC and enemy AI (25) | NavMesh üzerinde gardiyanlar (7 durum: bekle, devriye, araştır, ara, kovala, yakala, dön) ve mahkûm Mara (4 durum: bekle, dolaş, fark et, konuş). Görüş konisi, Raycast ile görüş hattı, duyma, diğer gardiyanları çağırma. | `AI/GuardAI.cs`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Dört gardiyan aynı durum makinesini farklı ayarlarla kullanıyor. Kat 7, 5 ve 1'de gezen düşman yok. |
+| Player control and camera (15) | Input System, CharacterController, hızlanma/frenleme, koşma, eğilme, zıplama; engelden kaçan Cinemachine kamera | `Player/PlayerController.cs`, `Camera/PlayerCameraRig.cs` | Gamepad elle denenmedi. |
+| Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | "Yüzey" sonu son sürümde elle oynanmadı. |
+| Level and environment design (10) | Modüler parçalarla kurulmuş yedi farklı kat, yönlendiren ışıklar, kat başına NavMesh | `Editor/GameSceneBuilder.cs` | |
+| 3D physics and interaction (8) | Trigger, katman ve Raycast; kapı, kol, vana, tuş takımı, toplanan ipuçları | `Interaction/`, `Puzzles/` | Fırlatılan nesne yok. |
+| UI and HUD (7) | Olaylarla güncellenen HUD, pusula, tehdit göstergesi, defter, klavyeyle gezilen menüler | `UI/` | Etkileşim yazısı ekranda, dünya uzayında değil. |
+| Animation and visual feedback (8) | Eklemli karakterler, hıza göre yürüme/koşma, buhar, alarm ışıkları, post-processing | `Animation/ProceduralHumanoidAnimator.cs` | Animator blend tree yok; animasyon kodla üretiliyor. |
+| Audio (5) | Müzik, 3D adım ve makine sesleri, menüde dört ses ayarı | `Audio/` | |
+| Code architecture (7) | Tek görevli bileşenler, ScriptableObject verileri, olaylar | `Assets/_Project/Scripts` | Sahne üreten editör betiği büyük (yaklaşık 3000 satır). |
+| Build, stability and performance (5) | Windows build, `-benchmark` modu, F3 performans katmanı | `Docs/TEKNIK_RAPOR.md` | |
+
 ## Klasörler
 
 | Yol | İçerik |
@@ -80,7 +97,13 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 - `Docs/TEKNIK_RAPOR.md`: mimari, sistemler, test ve performans sonuçları, bilinen sınırlar
 - `Docs/DEVLOG.md`: aşama aşama geliştirme günlüğü
 - `Docs/SUNUM_NOTLARI.md`: hocaya sunum için akış ve konuşma notları
+- `Docs/KOD_CALISMA_REHBERI.md`: düşman kodunu açıklamak için çalışma rehberi
+- `Docs/VIDEO_PLANI.md`: 2–3 dakikalık oynanış videosunun planı
 
 ## Varlıklar ve lisans
 Bütün modeller Blender'da, bütün sesler Python ile bu proje için üretildi. Hazır oyun şablonu ya da kit
 kullanılmadı. Unity paketleri (URP, Cinemachine, AI Navigation, Input System, TextMeshPro) Unity'nin kendi paketleri.
+
+- **Yazı tipi:** Liberation Sans (SIL Open Font License 1.1)
+- **Yapay zekâ kullanımı:** Kod, hikâye metinleri, 3B modeller ve ses efektleri Claude (Anthropic) yardımıyla
+  üretildi. Bu bilgi oyunun "Emeği geçenler" ekranında da yazıyor.
