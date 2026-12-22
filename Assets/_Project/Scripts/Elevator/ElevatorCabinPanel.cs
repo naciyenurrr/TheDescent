@@ -14,7 +14,9 @@ namespace TheDescent.Elevator
 
         private ElevatorController Elevator => ElevatorController.Instance;
 
-        public string Prompt => Elevator != null && Elevator.HasFloorBelow
+        public string Prompt => Elevator != null && Elevator.HasFloorBelow && !Elevator.IsFloorUnlocked(Elevator.CurrentFloor)
+            ? "Asansör kilitli"
+            : Elevator != null && Elevator.HasFloorBelow
             ? $"Asansörü çalıştır: Kat {Elevator.CurrentFloor - 1}{DativeSuffix(Elevator.CurrentFloor - 1)} in"
             : "Asansörü çalıştır";
 

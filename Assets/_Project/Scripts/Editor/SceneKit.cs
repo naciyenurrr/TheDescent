@@ -185,7 +185,7 @@ namespace TheDescent.EditorTools
         public static GameObject BoxMinMax(string name, Transform parent, Vector3 min, Vector3 max, Material mat, bool isStatic = true)
             => Box(name, parent, (min + max) * 0.5f, max - min, mat, isStatic);
 
-        public static GameObject Model(string file, Transform parent, Vector3 pos, float yaw, bool addCollider = true, int layer = -1)
+        public static GameObject Model(string file, Transform parent, Vector3 pos, float yaw, bool addCollider = true, int layer = -1, float colliderTop = float.MaxValue)
         {
             string path = file.StartsWith("Assets/") ? file : $"{ModelsRoot}/{file}.fbx";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -199,7 +199,7 @@ namespace TheDescent.EditorTools
             go.transform.localRotation = Quaternion.Euler(0, yaw, 0) * ModelFix;
             int l = layer >= 0 ? layer : LayerEnvironment;
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l;
-            if (addCollider) AddBoundsCollider(go);
+            if (addCollider) AddBoundsCollider(go, colliderTop);
             return go;
         }
 
@@ -242,8 +242,12 @@ namespace TheDescent.EditorTools
                     child.SetParent(parent, true);
         }
 
-        /// <summary>One BoxCollider that wraps all renderers (simple and cheap for props).</summary>
-        public static BoxCollider AddBoundsCollider(GameObject go)
+        /// <summary>
+        /// One BoxCollider that wraps all renderers (simple and cheap for props).
+        /// <paramref name="topAboveFloor"/> cuts the box off at that height above the model's origin: a lamp standing
+        /// on a counter must not turn the whole counter into an eye-high wall that blocks line of sight.
+        /// </summary>
+        public static BoxCollider AddBoundsCollider(GameObject go, float topAboveFloor = float.MaxValue)
         {
             Bounds? b = null;
             foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
@@ -252,6 +256,13 @@ namespace TheDescent.EditorTools
             }
             var col = go.AddComponent<BoxCollider>();
             if (b == null) return col;
+            float top = go.transform.position.y + topAboveFloor;
+            if (b.Value.max.y > top)
+            {
+                Bounds cut = b.Value;
+                cut.SetMinMax(cut.min, new Vector3(cut.max.x, top, cut.max.z));
+                b = cut;
+            }
             Vector3 center = go.transform.InverseTransformPoint(b.Value.center);
             Vector3 size = go.transform.InverseTransformVector(b.Value.size);
             col.center = center;
@@ -324,7 +335,7 @@ namespace TheDescent.EditorTools
             return g != null ? g : go.AddComponent<CanvasGroup>();
         }
 
-        public static Button Button(string name, Transform parent, string label, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, float fontSize = 30f)
+        public static Button Button(string name, Transform parent, string label, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, float fontSize = 30f, bool hoverSelects = true)
         {
             Image bg = Panel(name, parent, anchorMin, anchorMax, offsetMin, offsetMax, new Color(0.11f, 0.12f, 0.14f, 0.92f));
             var b = bg.gameObject.AddComponent<Button>();
@@ -333,7 +344,11 @@ namespace TheDescent.EditorTools
             cb.highlightedColor = new Color(1.35f, 1.25f, 1.0f);
             cb.pressedColor = new Color(0.8f, 0.8f, 0.8f);
             cb.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.6f);
+            cb.selectedColor = cb.highlightedColor;
             b.colors = cb;
+            Image bar = Panel("Focus", bg.transform, Vector2.zero, new Vector2(0, 1), Vector2.zero, new Vector2(6, 0), TheDescent.Core.Palette.Amber);
+            bar.raycastTarget = false;
+            bg.gameObject.AddComponent<TheDescent.UI.ButtonHighlight>().Configure(bar, hoverSelects);
             Text("Label", bg.transform, label, fontSize, TextAlignmentOptions.MidlineLeft, Vector2.zero, Vector2.one, new Vector2(28, 4), new Vector2(-20, -4), new Color(0.88f, 0.87f, 0.84f));
             return b;
         }

@@ -12,10 +12,11 @@ namespace TheDescent.EditorTools
     /// <summary>
     /// Final optimisation pass over the generated scene:
     ///  1. Everything that never moves is marked static, so Unity merges it into a few big
-    ///     batches (static batching) and can hide it behind walls (occlusion culling).
+    ///     batches (static batching).
     ///  2. Objects whose shadows nobody can see stop casting shadows: floor and ceiling slabs
     ///     (light comes from above them) and small props (shadow smaller than a few pixels).
-    ///  3. Occlusion culling is baked: stacked floors and the shaft walls hide each other.
+    ///  Occlusion culling is NOT used: the baked data hid visible walls and floors on floor 7 (99 of 160 sampled
+    ///  views were wrong). FloorManager already switches off every floor except the current one and its neighbours.
     /// </summary>
     public static class SceneOptimizer
     {
@@ -99,13 +100,11 @@ namespace TheDescent.EditorTools
             }
         }
 
-        public static void BakeOcclusion()
+        /// <summary>Removes baked occlusion data left over from an earlier version of the scene.</summary>
+        public static void ClearOcclusion()
         {
-            StaticOcclusionCulling.smallestOccluder = 1.5f;
-            StaticOcclusionCulling.smallestHole = 0.25f;
-            StaticOcclusionCulling.backfaceThreshold = 100f;
-            bool ok = StaticOcclusionCulling.Compute();
-            Debug.Log($"[SceneOptimizer] occlusion bake {(ok ? "done" : "FAILED")}, data size {StaticOcclusionCulling.umbraDataSize} bytes");
+            StaticOcclusionCulling.Clear();
+            Debug.Log($"[SceneOptimizer] occlusion data size {StaticOcclusionCulling.umbraDataSize} bytes");
         }
     }
 }

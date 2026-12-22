@@ -11,7 +11,7 @@ gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 ## Çalıştırma
 
-Hazır build: `Builds/Windows/TheDescent_20261220_2248/TheDescent.exe`
+Hazır build: `Builds/Windows/TheDescent_20261222_1424/TheDescent.exe`
 (Build klasörü git'e eklenmiyor. Başka bilgisayara götürmek için bu klasörün tamamı kopyalanmalı.)
 
 Editörden: `Assets/_Project/Scenes/Game/Game.unity` sahnesini aç ve Play'e bas.
@@ -31,7 +31,7 @@ Sahne bir editör betiğiyle üretiliyor: **The Descent → Build Game Scene**.
 | F3 | performans katmanı (FPS, CPU/GPU süresi, GC) |
 | Fare | kamera |
 
-Gamepad için de giriş eşlemeleri var (gamepad ile elle test edilmedi). Diyalog seçenekleri fareyle seçiliyor.
+Gamepad için de giriş eşlemeleri var (gamepad ile elle test edilmedi). Diyalog seçenekleri fareyle ya da 1–4 tuşlarıyla seçiliyor.
 
 ## Katlar ve çözüm rehberi (sunum için)
 

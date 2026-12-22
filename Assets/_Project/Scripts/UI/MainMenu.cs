@@ -58,11 +58,11 @@ namespace TheDescent.UI
             continueButton.onClick.AddListener(ContinueGame);
             newGameButton.onClick.AddListener(OnNewGamePressed);
             settingsButton.onClick.AddListener(OpenSettings);
-            creditsButton.onClick.AddListener(() => { Show(menu, false); Show(credits, true); });
-            creditsBack.onClick.AddListener(() => { Show(credits, false); Show(menu, true); });
+            creditsButton.onClick.AddListener(() => { Show(menu, false); Show(credits, true); MenuFocus.Select(creditsBack); });
+            creditsBack.onClick.AddListener(CloseCredits);
             quitButton.onClick.AddListener(PauseMenu.Quit);
             confirmYes.onClick.AddListener(() => { Show(confirm, false); StartNewGame(true); });
-            confirmNo.onClick.AddListener(() => { Show(confirm, false); Show(menu, true); });
+            confirmNo.onClick.AddListener(CloseConfirm);
 
             BootAction action = NextBoot;
             NextBoot = BootAction.ShowMenu;
@@ -93,7 +93,7 @@ namespace TheDescent.UI
             continueInfo.text = canContinue ? Describe(pendingSave) : (SaveManager.HasSave ? "" : "Kayıtlı oyun yok");
             errorLabel.text = SaveManager.HasSave && !canContinue ? error : "";
             Show(menu, true);
-            (canContinue ? continueButton : newGameButton).Select();
+            MenuFocus.Select(canContinue ? continueButton : newGameButton);
         }
 
         private static string Describe(SaveData d)
@@ -107,14 +107,27 @@ namespace TheDescent.UI
 
         private void OnNewGamePressed()
         {
-            if (SaveManager.HasSave) { Show(menu, false); Show(confirm, true); confirmNo.Select(); }
+            if (SaveManager.HasSave) { Show(menu, false); Show(confirm, true); MenuFocus.Select(confirmNo); }
             else StartNewGame(true);
         }
 
         private void OpenSettings()
         {
             Show(menu, false);
-            SettingsMenu.Instance.Open(() => Show(menu, true));
+            SettingsMenu.Instance.Open(() => { Show(menu, true); MenuFocus.Select(settingsButton); });
+        }
+
+        // Each panel gives the selection back to the button that opened it. Without this the keyboard kept pointing
+        // at a hidden button, and the next arrow key + Enter could land on "Çıkış".
+        private void CloseCredits() { Show(credits, false); Show(menu, true); MenuFocus.Select(creditsButton); }
+        private void CloseConfirm() { Show(confirm, false); Show(menu, true); MenuFocus.Select(newGameButton); }
+
+        /// <summary>Esc on the title screen: close the credits or the confirmation. False if neither is open.</summary>
+        public bool CloseSubPanel()
+        {
+            if (credits.interactable) { CloseCredits(); return true; }
+            if (confirm.interactable) { CloseConfirm(); return true; }
+            return false;
         }
 
         // ------------------------------------------------------------------ start / continue
@@ -124,6 +137,7 @@ namespace TheDescent.UI
         {
             if (deleteSave) SaveManager.DeleteSave();
             Show(menu, false);
+            MenuFocus.Clear();
             GameStateManager.Instance.SetState(GameState.Playing);
             SaveManager.Instance.AutosaveEnabled = !PerformanceMonitor.BenchmarkMode && !PerformanceMonitor.PerfLogMode;
             var tutorial = FindFirstObjectByType<TutorialGuide>();
@@ -140,6 +154,7 @@ namespace TheDescent.UI
         private IEnumerator ContinueRoutine(SaveData d)
         {
             Show(menu, false);
+            MenuFocus.Clear();
             loadingLabel.text = ""; // the floor title card under it announces the floor as the card fades
             Show(loading, true);
             GameStateManager.Instance.SetState(GameState.Cutscene);

@@ -48,6 +48,9 @@ namespace TheDescent.EditorTools
         public const float DoorHalf = 1.4f;        // half-width of the landing doorway
         public const float DoorHeight = 3.2f;
 
+        /// <summary>Counter height of SM_RegistrarDesk. Its lamp reaches 1.65 m, above the player's eyes (1.6 m).</summary>
+        private const float DeskTop = 1.15f;
+
         public static float FloorY(int floor) => -(7 - floor) * FloorSpacing;
 
         private static Dictionary<string, Material> M;
@@ -179,7 +182,7 @@ namespace TheDescent.EditorTools
             RenderSettings.fogColor = content.floor7.fogColor;
             RenderSettings.fogDensity = content.floor7.fogDensity;
 
-            // ---------------- static batching, shadow casters, occlusion ----------------
+            // ---------------- static batching, shadow casters ----------------
             SceneOptimizer.Optimize();
 
             // Clue database for the save system: every ClueData asset on disk, written through SerializedObject
@@ -188,7 +191,7 @@ namespace TheDescent.EditorTools
 
             System.IO.Directory.CreateDirectory("Assets/_Project/Scenes/Game");
             EditorSceneManager.SaveScene(scene, ScenePath);
-            SceneOptimizer.BakeOcclusion();
+            SceneOptimizer.ClearOcclusion();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuild(ScenePath);
             AssetDatabase.SaveAssets();
@@ -530,7 +533,7 @@ namespace TheDescent.EditorTools
 
             // Registrar desk in front of the elevator landing (the guardian blocks the way, symbolically)
             Transform props = Group("Props", f).transform;
-            Model("SM_RegistrarDesk", props, new Vector3(0, 0, -7.2f), 180f);
+            Model("SM_RegistrarDesk", props, new Vector3(0, 0, -7.2f), 180f, colliderTop: DeskTop);
             Model("SM_Cabinet", props, new Vector3(-2.2f, 0, -5.9f), 180f);
             Model("SM_Cabinet", props, new Vector3(2.4f, 0, -6.0f), 180f);
 
@@ -558,7 +561,7 @@ namespace TheDescent.EditorTools
             // Sealed north door: environmental storytelling
             BoxMinMax("SealedDoor", geo, new Vector3(-1.8f, 0, 9.7f), new Vector3(1.8f, 4.2f, 10f), M["M_Rust"]);
             BoxMinMax("SealedDoorBar", geo, new Vector3(-2.2f, 1.9f, 9.55f), new Vector3(2.2f, 2.3f, 9.7f), M["M_Steel"]);
-            Inspect(f, "SealedDoorNote", new Vector3(0, 1.6f, 9.5f), new Vector3(1.6f, 1.6f, 0.2f), "İncele",
+            Inspect(f, "SealedDoorNote", new Vector3(0, 1.6f, 9.3f), new Vector3(1.6f, 1.6f, 0.4f), "İncele",
                 "Mühürlü Kapı",
                 "Kapının üstünde kaynakla yazılmış: <b>KAT 7 — DIŞARI ÇIKIŞ: YOK</b>.\nİçeriden atılmış gibi duran, eğri kaynak dikişleri. Biri kapıyı açmak değil, kapatmak için uğraşmış.",
                 null, "F7_SAW_SEALED_DOOR");
@@ -655,7 +658,7 @@ namespace TheDescent.EditorTools
                 var plate = new GameObject($"CellNumber_{number}");
                 plate.transform.SetParent(cells, false);
                 plate.transform.position = new Vector3(front + 0.22f, 2.75f, zc);
-                plate.transform.rotation = Quaternion.Euler(0, 90f, 0);
+                plate.transform.rotation = Quaternion.Euler(0, 270f, 0); // text is read from its -z side: face the hall (east)
                 var tmp = plate.AddComponent<TextMeshPro>();
                 tmp.font = UIFont; tmp.text = number.ToString(); tmp.fontSize = 4.5f; tmp.alignment = TextAlignmentOptions.Center;
                 tmp.color = isPlayerCell ? Palette.Amber : Palette.Canvas * 0.7f; tmp.rectTransform.sizeDelta = new Vector2(1.2f, 0.6f);
@@ -827,9 +830,9 @@ namespace TheDescent.EditorTools
             BoxMinMax("ArchiveScreen", props, new Vector3(-8.42f, 0.82f, -1.43f), new Vector3(-7.58f, 1.44f, -1.4f), M["M_Monitor"]);
             Inspect(f, "Tape39", new Vector3(-8f, 1.1f, -1.7f), new Vector3(1.2f, 0.8f, 0.6f), "Kaydı izle",
                 "ARŞİV — İNİŞ 39", content.tape39.description, content.tape39, ContentFactory.F6SawTapes);
-            BoxMinMax("TapeBox", props, new Vector3(-12.4f, 1.0f, -2.2f), new Vector3(-12.0f, 1.1f, -1.9f), M["M_Rust"]);
-            Model("SM_Table", props, new Vector3(-12.2f, 0, -2.0f), 90f);
-            Inspect(f, "Tape40", new Vector3(-12.2f, 1.0f, -2.0f), new Vector3(0.8f, 0.5f, 0.8f), "Kaseti incele",
+            // On top of the last cabinet row (1.3 m high), so it can be seen and reached from both aisles.
+            BoxMinMax("TapeBox", props, new Vector3(-12.4f, 1.31f, -2.35f), new Vector3(-12.0f, 1.41f, -2.05f), M["M_Rust"]);
+            Inspect(f, "Tape40", new Vector3(-12.2f, 1.5f, -2.2f), new Vector3(0.8f, 0.5f, 0.8f), "Kaseti incele",
                 "ARŞİV — İNİŞ 40", content.tape40.description, content.tape40, "F6_SAW_TAPE40");
             SpotLight("Archive_Lamp", lights, new Vector3(-9.5f, RoomH - 0.3f, -3.5f), new Vector3(90, 0, 0), Palette.ColdLight, 18f, 9f, 120f, false)
                 .gameObject.AddComponent<FlickeringLight>().Configure(0.15f, 4f, 0.08f);
@@ -969,7 +972,7 @@ namespace TheDescent.EditorTools
             BoxMinMax("Rec_N_W", geo, new Vector3(-5, 0, -3.6f), new Vector3(-o, RoomH, -3.4f), wall);
             BoxMinMax("Rec_N_E", geo, new Vector3(o, 0, -3.6f), new Vector3(5, RoomH, -3.4f), wall);
             BoxMinMax("SafetyLine", geo, new Vector3(-3.2f, 0, -5.4f), new Vector3(3.2f, 0.01f, -5.2f), M["M_Amber"]);
-            Model("SM_RegistrarDesk", props, new Vector3(3.4f, 0, -7.8f), 180f);   // empty nurse's station
+            Model("SM_RegistrarDesk", props, new Vector3(3.4f, 0, -7.8f), 180f, colliderTop: DeskTop);   // empty nurse's station
             Model("SM_Chair", props, new Vector3(-3.6f, 0, -8.4f), 20f);
             Model("SM_Chair", props, new Vector3(-2.8f, 0, -8.5f), 0f);
 
@@ -1067,6 +1070,9 @@ namespace TheDescent.EditorTools
                 var col = vroot.gameObject.AddComponent<BoxCollider>(); col.isTrigger = true; col.size = new Vector3(0.6f, 0.8f, 0.8f);
                 valves[i] = vroot.gameObject.AddComponent<Valve>();
                 valves[i].Configure(null, i, ContentFactory.F5Lines[i].valve, wheel);
+                GameObject valveLamp = Box("Indicator", vroot, new Vector3(-0.02f, 0.5f, 0.32f), new Vector3(0.1f, 0.14f, 0.14f), M["M_IndRed"], false);
+                Object.DestroyImmediate(valveLamp.GetComponent<Collider>());
+                valves[i].SetIndicator(valveLamp.GetComponent<Renderer>(), M["M_IndGreen"], M["M_IndRed"]);
             }
             // Gauge: dial face, a needle, and a readout under it.
             Transform gauge = Group("Gauge", man, new Vector3(-0.12f, 2.6f, -0.6f)).transform;
@@ -1424,9 +1430,10 @@ namespace TheDescent.EditorTools
             readout.rectTransform.sizeDelta = new Vector2(3f, 0.7f); readout.text = "YÜK";
             SpotLight("Panel_Lamp", lights, new Vector3(12.2f, 3.9f, -2f), new Vector3(55, 90, 0), new Color(1f, 0.88f, 0.7f), 30f, 6f, 105f, false);
             SpotLight("Breaker_Lamp", lights, new Vector3(9.6f, 3.9f, 1.6f), new Vector3(60, 0, 0), new Color(1f, 0.88f, 0.7f), 18f, 5f, 60f, false);
-            Inspect(panel, "LoadChart_Interact", new Vector3(-0.35f, 3.2f, 1.2f), new Vector3(0.5f, 0.5f, 0.9f), "Çizelgeyi oku",
+            Inspect(panel, "LoadChart_Interact", new Vector3(0f, 1.7f, 2.5f), new Vector3(0.6f, 0.8f, 0.8f), "Çizelgeyi oku",
                 "YÜK ÇİZELGESİ", content.loadChart.description, content.loadChart, "F4_READ_CHART");
-            Box("ChartPlate", panel, new Vector3(-0.12f, 3.25f, 1.2f), new Vector3(0.02f, 0.4f, 0.7f), M["M_Paper"], false);
+            // Beside the switches at eye height (above the panel it was out of reach).
+            Box("ChartPlate", panel, new Vector3(0.28f, 1.7f, 2.5f), new Vector3(0.02f, 0.9f, 0.7f), M["M_Paper"], false);
 
             string[] consumerNames = { "Işıklar", "Kapı", "Havalandırma", "Asansör" };
             int[] loads = { 1, 1, 1, 6 };
@@ -1796,9 +1803,9 @@ namespace TheDescent.EditorTools
             BoxMinMax("SeatingBoard", props, new Vector3(8.6f, 1.3f, -9.82f), new Vector3(10.4f, 2.3f, -9.78f), M["M_Paper"]);
             Inspect(f, "Seating_Interact", new Vector3(9.5f, 1.8f, -10.3f), new Vector3(1.8f, 1.0f, 0.6f), "Oturma düzenini oku",
                 "YEMEKHANE OTURMA DÜZENİ", content.seating.description, content.seating, "F3_READ_SEATING");
-            // Defne's lost photo under table 1.
-            BoxMinMax("Photo", props, new Vector3(5.6f, 0.005f, -13.3f), new Vector3(5.75f, 0.012f, -13.1f), M["M_Paper"]);
-            Inspect(f, "Photo_Interact", new Vector3(5.7f, 0.2f, -13.2f), new Vector3(0.8f, 0.5f, 0.8f), "Yerdeki fotoğrafı al",
+            // Defne's lost photo, sticking out from under the south end of table 1 (the table is one solid collider).
+            BoxMinMax("Photo", props, new Vector3(5.45f, 0.005f, -14.0f), new Vector3(5.65f, 0.012f, -13.7f), M["M_Paper"]);
+            Inspect(f, "Photo_Interact", new Vector3(5.55f, 0.2f, -14.0f), new Vector3(0.8f, 0.5f, 0.8f), "Yerdeki fotoğrafı al",
                 "YIPRANMIŞ FOTOĞRAF", content.defnePhoto.description, content.defnePhoto, "F3_FOUND_PHOTO");
             SpotLight("Din_Lamp_1", lights, new Vector3(6f, H - 0.3f, -13.5f), new Vector3(90, 0, 0), warm, 45f, 8f, 120f, true);
             SpotLight("Din_Lamp_2", lights, new Vector3(10f, H - 0.3f, -17.5f), new Vector3(90, 0, 0), warm, 45f, 8f, 120f, false);
@@ -2457,6 +2464,7 @@ namespace TheDescent.EditorTools
             Camera cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.08f;
             cam.farClipPlane = 120f;
+            cam.useOcclusionCulling = false; // see SceneOptimizer: baked data hid visible walls on floor 7
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Palette.Abyss;
             camGo.AddComponent<AudioListener>();
@@ -2591,11 +2599,13 @@ namespace TheDescent.EditorTools
                 "<color=#E0A33A>Fare</color><pos=32%>etrafına bak\n" +
                 "<color=#E0A33A>Shift</color><pos=32%>koş (basılı tut)\n" +
                 "<color=#E0A33A>Space</color><pos=32%>zıpla\n" +
+                "<color=#E0A33A>C</color><pos=32%>eğil (sessiz yürü)\n" +
                 "<color=#E0A33A>E</color><pos=32%>incele / konuş / kullan\n" +
                 "<color=#E0A33A>1 2 3 4</color><pos=32%>konuşmada cevap seç\n" +
                 "<color=#E0A33A>Tab</color><pos=32%>defter (ipuçların)\n" +
                 "<color=#E0A33A>H</color><pos=32%>ipucu\n" +
-                "<color=#E0A33A>Esc</color><pos=32%>duraklat",
+                "<color=#E0A33A>Esc</color><pos=32%>duraklat\n\n" +
+                "<size=85%><color=#8A9099>Üstteki pusula: <color=#E0A33A>K</color> kuzey, <color=#E0A33A>D</color> doğu, <color=#E0A33A>G</color> güney, <color=#E0A33A>B</color> batı</color></size>",
                 27, TextAlignmentOptions.TopLeft, new Vector2(0.58f, 0), new Vector2(1, 1), new Vector2(0, 110), new Vector2(-60, -140), text);
             Text("Continue", card.transform, "Başlamak için  <color=#E0A33A>[E]</color>  veya  <color=#E0A33A>[Space]</color>", 28, TextAlignmentOptions.Bottom,
                 new Vector2(0, 0), new Vector2(1, 0), new Vector2(60, 36), new Vector2(-60, 90), muted);
@@ -2607,7 +2617,8 @@ namespace TheDescent.EditorTools
         private static void BuildUI(PlayerInputReader input, PlayerInteractor interactor)
         {
             var es = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(InputSystemUIInputModule));
-            _ = es;
+            // A click on empty space must not leave the keyboard without a selected button.
+            es.GetComponent<InputSystemUIInputModule>().deselectOnBackgroundClick = false;
 
             var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
@@ -2638,6 +2649,21 @@ namespace TheDescent.EditorTools
             Text("Controls", hud, "<color=#E0A33A>WASD</color> yürü   <color=#E0A33A>Shift</color> koş   <color=#E0A33A>C</color> eğil   <color=#E0A33A>E</color> etkileşim   <color=#E0A33A>Tab</color> defter   <color=#E0A33A>H</color> ipucu   <color=#E0A33A>Esc</color> duraklat",
                 18, TextAlignmentOptions.BottomRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-1100, 24), new Vector2(-40, 60), muted);
 
+            // Compass strip, top centre above the detection bar.
+            RectTransform compass = Rect("Compass", hud, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-200, -40), new Vector2(200, -10));
+            string[] names = { "K", "KD", "D", "GD", "G", "GB", "B", "KB" };
+            var marks = new TMP_Text[8];
+            var bearings = new float[8];
+            for (int i = 0; i < 8; i++)
+            {
+                bool main = i % 2 == 0;
+                marks[i] = Text("Mark_" + names[i], compass, names[i], main ? 24 : 16, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(-30, -15), new Vector2(30, 15), main ? text : muted);
+                bearings[i] = i * 45f;
+            }
+            Panel("Needle", compass, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-9, -3), new Vector2(9, -1), Palette.Amber);
+            compass.gameObject.AddComponent<CompassUI>().Configure(marks, bearings);
+
             // ---- Dialogue ----
             RectTransform dlg = Rect("Dialogue", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Image box = Panel("Box", dlg, new Vector2(0.12f, 0), new Vector2(0.88f, 0), new Vector2(0, 40), new Vector2(0, 300), new Color(0.04f, 0.05f, 0.06f, 0.9f));
@@ -2650,7 +2676,7 @@ namespace TheDescent.EditorTools
             for (int i = 0; i < 4; i++)
             {
                 float y = 320 + (3 - i) * 72;
-                buttons.Add(Button($"Choice{i + 1}", dlg, "", new Vector2(0.12f, 0), new Vector2(0.88f, 0), new Vector2(0, y), new Vector2(0, y + 62), 28));
+                buttons.Add(Button($"Choice{i + 1}", dlg, "", new Vector2(0.12f, 0), new Vector2(0.88f, 0), new Vector2(0, y), new Vector2(0, y + 62), 28, hoverSelects: false));
             }
             dlg.gameObject.AddComponent<DialogueUI>().Configure(Group(dlg.gameObject), speaker, body, hint, buttons, input);
 

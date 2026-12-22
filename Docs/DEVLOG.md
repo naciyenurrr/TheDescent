@@ -538,3 +538,35 @@ tek beyaz ışık zayıftı (140 → 320); Kat 2 terminali bir rafın içindeydi
 - Kat 1'de Müdür bir ses ve bir konsol; yürüyen bir karakter değil.
 - Merdiven çıkışı fizik kapsülüyle (CharacterController.Move) test edildi.
 - Gamepad elle denenmedi.
+
+## 22 Aralık 2026 — Elle oynama testi ve dört düzeltme
+
+Oyun build'de (2248) elle oynandı. Önceki test betikleri `Interact()` metodunu doğrudan çağırdığı için mesafe ve görüş hattı
+hatalarını görmüyordu.
+
+| Hata | Neden | Çözüm |
+|---|---|---|
+| Kat 7'de zemin/duvarlar kayboluyor, ekran kararıyor (160 bakışın 99'u bozuk) | Pişirilmiş occlusion verisi | Occlusion culling kapatıldı, veri silindi |
+| Kayıt Memuru'yla masanın önünden konuşulamıyor | Masanın çarpışma kutusu lambayla birlikte 1,65 m; göz 1,6 m | Kutu tezgâh yüksekliğinde (1,15 m) kesildi (Kat 7 ve 5) |
+| Terminalde üst sıra rakamları yazmıyor | `Key` enum sırası 1..9, 0; kod 0..9 varsayıyordu | `KeypadUI.DigitKey` |
+| Kat 6 kaseti, Kat 4 çizelgesi, Kat 3 fotoğrafı alınamıyor; Kat 7 kapı notu zor | Dolabın/masanın içinde ya da menzil dışında | Yerleri değiştirildi |
+
+- Ölçüm (oyuncunun mesafe + görüş hattı kuralıyla): 71 nesnenin hepsi en az 15 noktadan kullanılabiliyor.
+- Build `TheDescent_20261222_1405` (107 MB, 0 hata, 0 uyarı). Dört düzeltme bu build'de elle doğrulandı.
+- Benchmark (Yüksek, 1920×1080, sınırsız), 2248 → 1405: Kat 7 hücre 186 → 196, salon 182 → 222, Kat 5 164/186 → 200/220,
+  Kat 4 165 → 188, Kat 3 154 → 229, Kat 2 246 → 230, Kat 1 279 → 253 FPS. Tek ölçüm; en düşük değer 188 FPS.
+
+**İkinci tur: kalan hatalar (build `TheDescent_20261222_1424`, 0 hata, 0 uyarı)**
+
+| Hata | Çözüm |
+|---|---|
+| Duvar kenarında kamera kafanın içine giriyor | Kamera 1,0 m'den yakınsa gövde gizlenir, gölgesi kalır (1,2 m'de geri gelir). 28 noktada ölçüm: gövdenin görüşü kapattığı nokta 23 → 0; dururken titreme yok (en çok 0,5 cm) |
+| Menülerde klavye seçimi görünmüyor / kayboluyor | `ButtonHighlight` + `MenuFocus`: her panel açılırken ve kapanırken seçim verilir; duraklatma, ayarlar, son ekranı dahil. Esc emeği geçenleri ve onay kutusunu kapatır |
+| Kilitli diyalog seçeneği bulmacayı ele veriyor | Metin yerine "??? (bunu söylemek için bir ipucu eksik)" |
+| Yön tarifleri var, yön göstergesi yok | Üstte pusula şeridi (`CompassUI`), açıklaması "Nasıl oynanır" kartında |
+| Kat 5 vanalarının durumu belli değil | Vana başına yeşil/kırmızı lamba, yazıda (açık)/(kapalı) |
+| Ters hücre numaraları, "KAYıT", çift form başlığı, eksik C tuşu, kilitliyken "Kat 5'e in" yazısı | Düzeltildi |
+
+- Elle denendi: menüler, ayarlar, Kat 5 vanası, Kat 7 hücre/koridor/Memur, Kat 6 Teo. Asansör yazısı editörde betikle denendi.
+- Benchmark (editör açıkken): en düşük Kat 3 yemekhane 165 FPS. Player.log'da hata yok.
+- Denenmeyen: oyun kolu, menüde gerçek fare tıklaması, "Yüzey" sonu ve Kat 3–4 bulmacalarının bu build'de elle baştan sona oynanması.

@@ -12,7 +12,7 @@ namespace TheDescent.UI
     /// Draws the conversation the DialogueManager is playing.
     /// - Text appears letter by letter (typewriter); pressing Continue once shows it all.
     /// - Choices are buttons (mouse) and also keys 1-4.
-    /// - Unavailable choices (missing clue) are shown greyed out with a hint.
+    /// - Unavailable choices (missing clue) are greyed out. Their text is not shown: it would give the clue away.
     /// </summary>
     public class DialogueUI : MonoBehaviour
     {
@@ -24,6 +24,7 @@ namespace TheDescent.UI
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private float charactersPerSecond = 55f;
 
+        private static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR"); // i -> İ, ı -> I
         private DialogueManager manager;
         private readonly List<DialogueChoice> shownChoices = new List<DialogueChoice>();
         private Coroutine typing;
@@ -65,7 +66,7 @@ namespace TheDescent.UI
             panel.alpha = 1f;
             panel.blocksRaycasts = true;
             panel.interactable = true;
-            speakerLabel.text = speaker.ToUpperInvariant();
+            speakerLabel.text = speaker.ToUpper(Turkish);
             shownAt = Time.unscaledTime;
 
             shownChoices.Clear();
@@ -125,7 +126,7 @@ namespace TheDescent.UI
                 TMP_Text label = b.GetComponentInChildren<TMP_Text>();
                 label.text = available
                     ? $"<color=#E0A33A>{i + 1}.</color>  {choice.text}"
-                    : $"<color=#5A6068>{i + 1}.  {choice.text}  (bir şey eksik)</color>";
+                    : $"<color=#5A6068>{i + 1}.  ???  (bunu söylemek için bir ipucu eksik)</color>";
                 shownChoices.Add(choice);
                 DialogueChoice captured = choice;
                 b.onClick.AddListener(() => Pick(captured));

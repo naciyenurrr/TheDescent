@@ -77,6 +77,7 @@ namespace TheDescent.UI
             GameStateManager.Instance.SetState(state);
             panel.blocksRaycasts = true;
             panel.interactable = true;
+            MenuFocus.Select(restartButton);
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime * 0.8f)
             {
                 panel.alpha = t;

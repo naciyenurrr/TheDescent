@@ -125,7 +125,7 @@ namespace TheDescent.EditorTools
 
             // ---------------- Clues ----------------
             c.intakeForm = Clue("F7_INTAKE_FORM", "Kabul Formu", 7,
-                "TESİS KABUL FORMU\nDenek No: 41\nİsim: ████████ (silinmiş)\nDurum: YENİDEN KAYIT\nFotoğraf: yok\n\nKenara el yazısıyla: \"Bu sefer kendini hatırla.\"");
+                "Denek No: 41\nİsim: ████████ (silinmiş)\nDurum: YENİDEN KAYIT\nFotoğraf: yok\n\nKenara el yazısıyla: \"Bu sefer kendini hatırla.\"");
             c.rules = Clue("F7_RULES", "Kurallar Levhası", 7,
                 "1. İsimler bu binaya girmez.\n2. Kayıt Memuru yalnızca numaraları duyar.\n3. Asansör kayıtsız kimseyi taşımaz.\n4. Aşağıda olanı sorma.");
             c.maraWarning = Clue("F7_MARA_WARNING", "17'nin Uyarısı", 7,
@@ -406,7 +406,7 @@ namespace TheDescent.EditorTools
         {
             // ---------------- clues ----------------
             c.loadChart = Clue("F4_LOAD_CHART", "Yük Çizelgesi", 4,
-                "Şalter panosunun kapağındaki çizelge:\n" +
+                "Şalter panosunun yanına asılmış çizelge:\n" +
                 "<b>G1</b> 2 birim · <b>G2</b> 2 birim · <b>G3</b> 2 birim (kazan dairesi)\n" +
                 "Işıklar 1 · Kazan dairesi kapısı 1 · Havalandırma 1 · Asansör motoru <b>6</b>\n" +
                 "\"Kapasiteyi aşan yük sigortayı attırır.\"");
@@ -554,7 +554,7 @@ namespace TheDescent.EditorTools
                 "Kaan'ın dolabında, katlanmış bir mektup: \"Baba, mektubun geldi. Annem iyi. Ne zaman geleceksin?\"\n" +
                 "Zarfın üstünde mor bir damga: <b>TESİS POSTASI — ÖDÜL 12</b>.");
             c.defnePhoto = Clue("F3_DEFNE_PHOTO", "Yıpranmış Fotoğraf", 3,
-                "Yemekhanede bir masanın altında: denize bakan iki kız çocuğu. Arkasında: \"Defne ve Duru, 2009\".");
+                "Yemekhanede bir masanın altından ucu görünüyordu: denize bakan iki kız çocuğu. Arkasında: \"Defne ve Duru, 2009\".");
             c.maraDate = Clue("F3_MARA_DATE", "Mara'nın Tarihi", 3,
                 "Bana verdiğin söz: \"Bir dahaki sefere ikimiz birden çıkacağız.\"\nTarih: <b>14 MART</b>. Kırkıncı inişinden önceki gece.");
             c.allClues.AddRange(new[] { c.maraAccount, c.roster, c.seating, c.laundryLog, c.hookKey,

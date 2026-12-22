@@ -40,12 +40,14 @@ namespace TheDescent.UI
         {
             GameStateManager gsm = GameStateManager.Instance;
             if (SettingsMenu.Instance != null && SettingsMenu.Instance.IsOpen) { SettingsMenu.Instance.Close(); return; }
+            if (MainMenu.Instance != null && MainMenu.Instance.CloseSubPanel()) return;
             if (KeypadUI.IsOpen) return; // the keypad closes itself on Esc
             if (gsm.State == GameState.Paused) Resume();
             else if (gsm.State == GameState.Playing || gsm.State == GameState.Dialogue)
             {
                 gsm.SetState(GameState.Paused);
                 SetVisible(true);
+                MenuFocus.Select(resumeButton);
             }
         }
 
@@ -53,6 +55,7 @@ namespace TheDescent.UI
         {
             if (GameStateManager.Instance.State != GameState.Paused) return;
             SetVisible(false);
+            MenuFocus.Clear();
             GameStateManager.Instance.RestorePreviousState();
         }
 
@@ -75,7 +78,7 @@ namespace TheDescent.UI
         {
             if (SettingsMenu.Instance == null) return;
             SetVisible(false);
-            SettingsMenu.Instance.Open(() => SetVisible(true));
+            SettingsMenu.Instance.Open(() => { SetVisible(true); MenuFocus.Select(settingsButton); });
         }
 
         private void SetVisible(bool visible)

@@ -12,6 +12,9 @@ namespace TheDescent.Puzzles
         [SerializeField] private Transform wheel;
         [SerializeField] private float turnSeconds = 0.45f;
 
+        [SerializeField] private Renderer indicator;
+        [SerializeField] private Material openMat, closedMat;
+
         private float angle, targetAngle;
 
         public bool IsOpen { get; private set; }
@@ -22,9 +25,12 @@ namespace TheDescent.Puzzles
             manifold = owner; index = i; label = valveLabel; wheel = wheelTransform;
         }
 
+        /// <summary>Lamp above the wheel: green = open, red = closed.</summary>
+        public void SetIndicator(Renderer lamp, Material open, Material closed) { indicator = lamp; openMat = open; closedMat = closed; }
+
         public string Prompt => manifold.Blocked ? "Buhar! Yaklaşılamıyor" :
             manifold.Solved ? $"Vana {label}: {(IsOpen ? "açık" : "kapalı")} (kilitli)" :
-            $"Vana {label}: {(IsOpen ? "kapat" : "aç")}";
+            $"Vana {label} ({(IsOpen ? "açık" : "kapalı")}) — {(IsOpen ? "kapat" : "aç")}";
 
         public Transform InteractionPoint => transform;
         public bool CanInteract(PlayerInteractor interactor) => !manifold.Blocked && !manifold.Solved;
@@ -39,6 +45,7 @@ namespace TheDescent.Puzzles
         public void SetOpen(bool open, bool animate)
         {
             IsOpen = open;
+            if (indicator != null) indicator.sharedMaterial = open ? openMat : closedMat;
             targetAngle = open ? 270f : 0f; // three quarter turns: reads as "opened" from across the room
             if (!animate) { angle = targetAngle; Apply(); }
         }

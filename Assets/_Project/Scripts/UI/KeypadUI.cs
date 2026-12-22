@@ -79,14 +79,18 @@ namespace TheDescent.UI
             if (terminal == null || Time.unscaledTime - openedAt < 0.15f) return;
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
+            MenuFocus.Clear(); // Enter confirms the code; it must not also press the on-screen key clicked last
             for (int d = 0; d <= 9; d++)
             {
-                if (kb[(Key)((int)Key.Digit0 + d)].wasPressedThisFrame || kb[(Key)((int)Key.Numpad0 + d)].wasPressedThisFrame) Type(d);
+                if (kb[DigitKey(d)].wasPressedThisFrame || kb[(Key)((int)Key.Numpad0 + d)].wasPressedThisFrame) Type(d);
             }
             if (kb.backspaceKey.wasPressedThisFrame) Backspace();
             if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Submit();
             if (kb.escapeKey.wasPressedThisFrame) Close();
         }
+
+        /// <summary>The Key enum lists the top row as 1..9, 0 (not 0..9), so 0 needs its own case.</summary>
+        public static Key DigitKey(int digit) => digit == 0 ? Key.Digit0 : (Key)((int)Key.Digit1 + digit - 1);
 
         public void Type(int digit)
         {

@@ -118,6 +118,7 @@ namespace TheDescent.UI
             working = JsonUtility.FromJson<GraphicsOptions>(JsonUtility.ToJson(GraphicsSettingsManager.Instance.Options));
             RefreshAll();
             SetVisible(true);
+            MenuFocus.Select(rowViews[0].next);
         }
 
         public void Close()
