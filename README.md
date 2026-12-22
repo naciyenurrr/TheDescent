@@ -89,6 +89,7 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 | `Assets/_Project/Scripts/Editor/ContentFactory.cs` | Diyaloglar, ipuçları, katlar ve görev zincirleri (ScriptableObject) |
 | `Assets/_Project/Art` | Blender modelleri (FBX), malzemeler, dokular |
 | `Assets/_Project/Audio` | Python/numpy ile üretilmiş özgün sesler |
+| `Tools/` | Karakter, eşya, doku ve ses üreten Blender/Python betikleri |
 | `AgentScripts/` | Editörde çalışan otomatik oyun testleri (PlaytestF*.cs), build ve benchmark betikleri |
 | `Docs/` | Tasarım belgesi, geliştirme günlüğü, teknik rapor, sunum notları |
 
@@ -101,9 +102,19 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 - `Docs/VIDEO_PLANI.md`: 2–3 dakikalık oynanış videosunun planı
 
 ## Varlıklar ve lisans
-Bütün modeller Blender'da, bütün sesler Python ile bu proje için üretildi. Hazır oyun şablonu ya da kit
-kullanılmadı. Unity paketleri (URP, Cinemachine, AI Navigation, Input System, TextMeshPro) Unity'nin kendi paketleri.
+Hazır oyun şablonu ya da kit kullanılmadı. Mekân, mobilya ve bitki modelleri Blender'da, duvar/zemin dokuları ve
+bütün sesler Python ile bu proje için üretildi (`Tools/`). İnsanlar aşağıdaki açık lisanslı kaynaklardan yola çıkıyor:
+
+| Kaynak | Ne için | Lisans |
+|---|---|---|
+| [MakeHuman](https://static.makehumancommunity.org/) temel insan modeli ve varlık paketleri (ten, saç, kaş, giysi, ayakkabı) | 15 karakterin gövdesi, yüzü ve kıyafetleri | CC0 1.0 |
+| [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) Blender eklentisi | Karakterleri Blender'da kurmak (oyunun içinde yok) | GPL (yalnızca araç; ürettiği modeller serbest) |
+| [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) (BVH) | Yürüme, koşma, bekleme, konuşma, bakınma, dönme, oturma hareketleri | Serbest kullanım. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. |
+
+Yüz ve vücut oranları, renkler, kıyafet seçimi, iskelete bağlama, LOD'lar ve hareketlerin temizlenip döngüye alınması
+bu proje için betiklerle yapıldı (`Tools/Blender/Characters`). Eğilme, teslim olma, tetikte durma ve uzanma pozları özgün.
+ Unity paketleri (URP, Cinemachine, AI Navigation, Input System, TextMeshPro) Unity'nin kendi paketleri.
 
 - **Yazı tipi:** Liberation Sans (SIL Open Font License 1.1)
 - **Yapay zekâ kullanımı:** Kod, hikâye metinleri, 3B modeller ve ses efektleri Claude (Anthropic) yardımıyla
-  üretildi. Bu bilgi oyunun "Emeği geçenler" ekranında da yazıyor.
+  üretildi.

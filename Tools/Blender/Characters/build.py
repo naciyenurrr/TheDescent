@@ -95,7 +95,25 @@ def push(o,under,gap):
 by={o.name.split('.',1)[-1]:o for o in parts}
 top=next((by[k] for k in by if k in('toigo_fisherman_sweater','namuhekam_male_polo_shirt')),None); low_=next((by[k] for k in by if k.endswith('pants')),None)
 if top and low_:
-    for _ in range(2): push(top,low_,.012)
+    for _ in range(2): push(top,low_,.014)
+    # the hem follows the same bones as the trousers below it, and trousers hidden under the top are removed
+    from mathutils.kdtree import KDTree
+    hem=min(v.co.z for v in top.data.vertices); kd=KDTree(len(low_.data.vertices)); [kd.insert(v.co,v.index) for v in low_.data.vertices]; kd.balance(); ln={g.index:g.name for g in low_.vertex_groups}
+    for v in top.data.vertices:
+        f=1-min(1,max(0,(v.co.z-hem-.08)/.10))
+        if f<=0 or abs(v.co.x)>.35: continue
+        w={}
+        for g in v.groups: n=top.vertex_groups[g.group].name; w[n]=w.get(n,0)+g.weight*(1-f)
+        near=kd.find_n(v.co,4)
+        for _,i,_d in near:
+            for g in low_.data.vertices[i].groups: w[ln[g.group]]=w.get(ln[g.group],0)+g.weight*f/len(near)
+        for g in list(v.groups): top.vertex_groups[g.group].remove([v.index])
+        for n,x in sorted(w.items(),key=lambda q:-q[1])[:4]: (top.vertex_groups.get(n) or top.vertex_groups.new(name=n)).add([v.index],x,'REPLACE')
+    for v in top.data.vertices:
+        tot=sum(g.weight for g in v.groups)
+        if tot>0:
+            for g in v.groups: g.weight/=tot
+    bm=bmesh.new(); bm.from_mesh(low_.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z>hem+.13],context='VERTS'); bm.to_mesh(low_.data); bm.free()
 bpy.context.view_layer.objects.active=arm; bpy.ops.object.mode_set(mode='EDIT')
 for s in('LeftBreast','RightBreast','LeftButtock','RightButtock','Root'):
     b=arm.data.edit_bones.get(P+s)

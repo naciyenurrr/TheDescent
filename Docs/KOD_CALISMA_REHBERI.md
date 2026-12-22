@@ -56,9 +56,14 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 
 ## 4. Animasyon (`Animation/CharacterAnimator.cs`)
 - Karakterin gerçek hızı ölçülür ve Animator'daki `Speed` değerine yazılır.
-- **Blend tree** bu hıza göre üç klibi karıştırır: bekle (0), yürü (2,4 m/s), koş (5,2 m/s). Eğilmenin ayrı blend tree'si var.
-- Kollar için ikinci bir katman: konuşma, tetikte durma, uzanma. Bacaklar yürürken kollar başka şey yapabilir.
-- Klipler `Editor/AnimatorFactory.cs` ile üretildi. Controller: `Art/Characters/Animation/AC_Humanoid.controller` (Animator penceresinde aç, bak).
+- **Blend tree** bu hıza göre dört klibi karıştırır: bekle (0), yavaş yürü (0,95 m/s), yürü (1,40), koş (3,31). Eğilmenin ayrı blend tree'si var.
+- **Ayak kayması olmasın diye** hız, karakterin boyuna bölünür (`StrideScale`); koşu klibinden hızlı gidiliyorsa klip hızlandırılır (`Rate`).
+- Kollar için ikinci bir katman: konuşma, tetikte durma, uzanma. `AM_UpperBody` maskesi sayesinde bacaklar yürürken kollar başka şey yapabilir.
+- Olduğu yerde dönme (`Turn`) ve uzun süre durunca etrafa bakınma (`LookAround`) ayrı durumlardır.
+- **Humanoid iskelet:** 15 karakterin boyu farklı ama kemikleri aynı şemaya bağlı. Bu yüzden 13 klip hepsinde çalışır (retargeting).
+- `FaceAnimator.cs`: göz kırpma ve konuşurken çene.
+- Hareketler CMU hareket yakalama kayıtlarından Blender'da temizlendi (`Tools/Blender/Characters/anim.py`). Modelleri Unity'ye `Editor/CharacterFactory.cs`,
+  Animator'ı `Editor/AnimatorFactory.cs` kurar. Controller: `Art/Characters/Animation/AC_Humanoid.controller` (Animator penceresinde aç, bak).
 
 ## 5. Kendini sına
 1. Gardiyan neden her karede düşünmüyor?

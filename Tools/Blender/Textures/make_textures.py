@@ -26,11 +26,11 @@ def save(name,colour,height,smooth,metal=0,bump=1.0,occ=None):
     o=np.ones((S,S)) if occ is None else occ; m=np.stack([np.full((S,S),float(metal)) if np.isscalar(metal) else metal,o,np.zeros((S,S)),np.clip(smooth,0,1)],-1); wr(m,'_M',True,True); print('DOKU',name,'ort',colour.mean((0,1)).round(2))
 soft,mid,fine=noise(1,2.2,1,20),noise(2,1.5,4,120),noise(3,.6,60,500)
 # plaster wall: smooth render, faint damp stains, hairline cracks, a few chips
-ck=cracks(10); chip=step(.84,.87,noise(12,1.7,5,90)); st=step(.5,.85,noise(13,2,1,12))
+ck=cracks(10); chip=step(.90,.93,noise(12,1.7,5,90)); st=step(.5,.85,noise(13,2,1,12))
 c=lerp(col(.60,.595,.57),col(.71,.70,.67),soft); c=c*(1-.13*st[...,None])*(.95+.1*mid[...,None])*(.97+.06*fine[...,None]); c=lerp(c,col(.40,.38,.35)*(.8+.4*mid[...,None]),chip*.42); c*=1-.45*ck[...,None]
 save('Plaster',c,.5*mid*.05+fine*.012-chip*.05-ck*.035,.20+.08*soft-.1*chip,bump=.8)
 # painted wall: the institution's old oil paint, a little worn
-wear=step(.82,.87,noise(22,1.6,6,160)); c=lerp(col(.80,.79,.75),col(.88,.87,.83),noise(20,2,1,16)); c*=(.97+.05*noise(21,1,20,300)[...,None]); c=lerp(c,col(.60,.57,.52),wear*.75); c*=1-.3*cracks(24,.003)[...,None]
+wear=step(.90,.94,noise(22,1.6,6,160)); c=lerp(col(.80,.79,.75),col(.88,.87,.83),noise(20,2,1,16)); c*=(.97+.05*noise(21,1,20,300)[...,None]); c=lerp(c,col(.60,.57,.52),wear*.75); c*=1-.3*cracks(24,.003)[...,None]
 save('PaintedWall',c,noise(23,1.1,20,200)*.03-wear*.03,.38-.2*wear,bump=.7)
 # concrete floor: power-trowelled, polished by feet, expansion joints every half tile
 j=np.minimum(np.abs((x*2)%1-.0),1-(x*2)%1); k=np.minimum((y*2)%1,1-(y*2)%1); joint=1-step(.004,.009,np.minimum(j,k)); sw=noise(30,1.9,2,40); sp=step(.72,.80,noise(31,.9,60,300)); pol=noise(32,2.1,1,10)

@@ -226,14 +226,14 @@
      "normal": "T_toigo_ankle_boots_male_N.jpg"
     },
     {
-     "slot": "Hair__culturalibre_hair_02",
+     "slot": "Hair__short01",
      "kind": "Hair",
      "color": [
       0.2,
       0.18,
       0.17
      ],
-     "diffuse": "T_culturalibre_hair_02_D.png",
+     "diffuse": "T_short01_D.png",
      "normal": ""
     },
     {
@@ -1282,14 +1282,14 @@
      "normal": ""
     },
     {
-     "slot": "Hair__rehmanpolanski_hair_bun_brown",
+     "slot": "Hair__toigo_blunt_bob",
      "kind": "Hair",
      "color": [
       0.42,
       0.26,
       0.15
      ],
-     "diffuse": "T_rehmanpolanski_hair_bun_brown_D.png",
+     "diffuse": "T_toigo_blunt_bob_D.png",
      "normal": ""
     },
     {

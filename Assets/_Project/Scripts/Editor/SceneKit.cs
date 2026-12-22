@@ -223,11 +223,12 @@ namespace TheDescent.EditorTools
         /// <summary>
         /// Unit cube whose texture coordinates are in metres. The built-in cube stretches one texture over every face,
         /// however long the wall is. Boxes of the same size share one mesh.
+        /// Floors pass their position as <paramref name="origin"/>, so the joints run on across neighbouring slabs.
         /// </summary>
-        private static Mesh MetricCube(Vector3 size, bool grain)
+        private static Mesh MetricCube(Vector3 size, bool grain, Vector3 origin)
         {
             if (boxMeshes == null) boxMeshes = new Dictionary<string, Mesh>();
-            string key = $"Box_{size.x:F2}x{size.y:F2}x{size.z:F2}{(grain ? "_g" : "")}";
+            string key = $"Box_{size.x:F2}x{size.y:F2}x{size.z:F2}{(grain ? "_g" : "")}{(origin == Vector3.zero ? "" : $"_at{origin.x:F2},{origin.z:F2}")}";
             if (boxMeshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
             mesh = Object.Instantiate(Resources.GetBuiltinResource<Mesh>("Cube.fbx"));
             mesh.name = key;
@@ -235,7 +236,7 @@ namespace TheDescent.EditorTools
             var uv = new Vector2[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
-                Vector3 p = Vector3.Scale(v[i], size), a = new Vector3(Mathf.Abs(n[i].x), Mathf.Abs(n[i].y), Mathf.Abs(n[i].z));
+                Vector3 p = Vector3.Scale(v[i], size) + origin, a = new Vector3(Mathf.Abs(n[i].x), Mathf.Abs(n[i].y), Mathf.Abs(n[i].z));
                 Vector2 q = a.x > 0.5f ? new Vector2(p.z * Mathf.Sign(n[i].x), p.y) : a.y > 0.5f ? new Vector2(p.x, p.z * Mathf.Sign(n[i].y)) : new Vector2(-p.x * Mathf.Sign(n[i].z), p.y);
                 Vector2 face = a.x > 0.5f ? new Vector2(size.z, size.y) : a.y > 0.5f ? new Vector2(size.x, size.z) : new Vector2(size.x, size.y);
                 uv[i] = grain && face.y > face.x ? new Vector2(q.y, -q.x) : q; // wood grain runs along the longer side
@@ -255,7 +256,7 @@ namespace TheDescent.EditorTools
             go.transform.localPosition = center;
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = mat;
-            if (mat != null && mat.GetTexture("_BaseMap") != null) go.GetComponent<MeshFilter>().sharedMesh = MetricCube(size, mat.name == "M_Wood");
+            if (mat != null && mat.GetTexture("_BaseMap") != null) go.GetComponent<MeshFilter>().sharedMesh = MetricCube(size, mat.name == "M_Wood", size.y < 0.65f && size.x > 1.5f && size.z > 1.5f ? center : Vector3.zero);
             go.layer = LayerEnvironment;
             if (isStatic) GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic |StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
             return go;

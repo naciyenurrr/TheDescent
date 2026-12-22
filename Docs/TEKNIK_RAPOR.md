@@ -6,9 +6,9 @@
 | Motor | Unity 6000.3.26f1 (6.3 LTS), Universal Render Pipeline |
 | Paketler | Cinemachine, AI Navigation, Input System, TextMeshPro (Unity paketleri) |
 | Platform | Windows 64-bit (Direct3D 11) |
-| Kod | 95 C# dosyası, yaklaşık 12.750 satır (`Assets/_Project/Scripts`) |
+| Kod | 97 C# dosyası, yaklaşık 13.000 satır (`Assets/_Project/Scripts`) |
 | İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 43 ipucu, 37 diyalog, 2 son |
-| Varlıklar | 15 Blender modeli (FBX), 33 ses (Python/numpy ile üretildi), tamamı özgün |
+| Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
 | Son build | `Builds/Windows/TheDescent_20261222_1610` (107 MB) |
 
 ## 2. Mimari
@@ -78,7 +78,7 @@
 - Yazma önce geçici dosyaya yapılıyor ve `.bak` yedeği tutuluyor; bozuk kayıt menüde hata olarak gösteriliyor.
 
 ### 2.8 Arayüz ve ses
-- Ana menü (Yeni oyun / Devam et / Ayarlar / Emeği geçenler / Çıkış), duraklatma menüsü, ayarlar (grafik + ses),
+- Ana menü (Yeni oyun / Devam et / Ayarlar / Çıkış), duraklatma menüsü, ayarlar (grafik + ses),
   defter (Tab), inceleme paneli, tuş takımı, tehdit göstergesi, açılış rehberi, son ekranları.
 - `AudioSettingsManager`: ana, müzik, efekt ve ortam ses düzeyleri.
 - Sesler `numpy` ile sentezlendi (uğultu, alarm, vana, pompa, şalter, adım vb.).
@@ -125,7 +125,8 @@ Sorun D3D11, D3D12 ve Vulkan'da da vardı. Bu makinede ekran Intel, oyun NVIDIA 
 ## 5. Bilinen sınırlar (dürüst durum)
 - Oyun, Kat 7'den Kat 1'e **tek seferde elle** oynanmadı. Her kat betikle, bir önceki katın kaydından devam edilerek
   test edildi. Build'de yalnızca açılış, menü ve ölçüm modları çalıştırıldı.
-- Animasyon klipleri kodla üretildi ve basit (Animator ve blend tree ile oynatılıyor). Mahkûmlar yürümüyor; olduğu yerde etrafa bakınıyor.
+- Mahkûmlar yürümüyor; olduğu yerde duruyor, etrafa bakınıyor ve konuşuyor. Oturma klibi hazır ama oyunda henüz kullanılmıyor.
+- Konuşurken çene oynuyor ama dudaklar sözcüklerle eşleşmiyor (ses kaydı da yok).
 - Kat 1'deki Müdür bir ses ve konsol, yürüyen bir karakter değil.
 - Gamepad eşlemeleri var ama elle denenmedi.
 - Işıklar gerçek zamanlı. Pişirilmiş ışık (lightmap) yapılmadı.

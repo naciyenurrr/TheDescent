@@ -142,6 +142,10 @@ namespace TheDescent.EditorTools
             DressWalls(floor3.transform.Find("Geometry"), M["Band_Green"]);
             DressWalls(floor2.transform.Find("Geometry"), M["Band_Rust"]);
             DressWalls(floor1.transform.Find("Geometry"), null);
+            // Soft light in front of the inmates who stand with their back to the lamp: their faces must be readable.
+            foreach (CharacterAnimator c in world.GetComponentsInChildren<CharacterAnimator>(true))
+                if (c.transform.parent.name is "NPC_Teo_29" or "NPC_Bekir")
+                    PointLight("FaceFill", c.transform.parent, new Vector3(0.3f, 1.8f, 1.1f), new Color(1f, 0.86f, 0.7f), 0.9f, 2.2f);
             float shaftWall = -(ShaftHalf + WallT) - 0.09f;
             foreach (GameObject fl in new[] { floor7, floor6, floor5, floor4, floor3, floor2, floor1 })
                 Decor(fl.transform.Find("Props"),
@@ -260,7 +264,7 @@ namespace TheDescent.EditorTools
                 ["Band_Blue"] = Surface("M_BandBlue", "PaintedWall", new Color(0.36f, 0.44f, 0.5f), 0.33f),
                 ["Band_Green"] = Surface("M_BandGreen", "PaintedWall", new Color(0.38f, 0.5f, 0.42f), 0.33f),
                 ["Band_Rust"] = Surface("M_BandRust", "PaintedWall", new Color(0.62f, 0.45f, 0.38f), 0.33f),
-                ["M_Tile"] = Surface("M_Tile", "Tiles", Color.white, 0.5f),
+                ["M_Tile"] = Surface("M_Tile", "Tiles", new Color(0.78f, 0.8f, 0.78f), 0.5f),
                 ["M_Soil"] = Surface("M_Soil", "Soil", Color.white, 0.6f),
                 ["M_Leaf"] = Surface("M_Leaf", "Leaf", new Color(0.55f, 0.85f, 0.5f), 1f),
                 ["M_LeafDark"] = Surface("M_LeafDark", "Leaf", new Color(0.32f, 0.55f, 0.35f), 1f),
@@ -523,6 +527,10 @@ namespace TheDescent.EditorTools
             // Ceiling beams
             for (float z = -14; z <= 6; z += 6)
                 BoxMinMax("Beam", geo, new Vector3(-16, HallHeight - 0.6f, z - 0.25f), new Vector3(16, HallHeight, z + 0.25f), M["ConcreteDark"]);
+            // Outer faces of the lift shaft: same finish as the hall (the bare shaft walls were a black block opposite the cells).
+            BoxMinMax("Shaft_W", geo, new Vector3(-o - 0.06f, 0, -o), new Vector3(-o, HallHeight, o), M["Concrete"]);
+            BoxMinMax("Shaft_E", geo, new Vector3(o, 0, -o), new Vector3(o + 0.06f, HallHeight, o), M["Concrete"]);
+            BoxMinMax("Shaft_N", geo, new Vector3(-o - 0.06f, 0, o), new Vector3(o + 0.06f, HallHeight, o + 0.06f), M["Concrete"]);
             // Baseboard trim along walls
             BoxMinMax("Trim_E", geo, new Vector3(15.85f, 0, -18), new Vector3(16, 0.25f, 10), M["M_Dark"]);
             BoxMinMax("Trim_S", geo, new Vector3(-16, 0, -18), new Vector3(16, 0.25f, -17.85f), M["M_Dark"]);
@@ -638,6 +646,8 @@ namespace TheDescent.EditorTools
                 UnityEventTools.AddVoidPersistentListener(challenge.OnWrongAnswer, flicker.TriggerAlarmDefault);
                 index++;
             }
+            PointLight("ShaftWash_W", lights, new Vector3(-7f, 3.6f, 0), Palette.ColdLight, 7f, 8f);
+            PointLight("ShaftWash_E", lights, new Vector3(7f, 3.6f, 0), Palette.ColdLight, 7f, 8f);
             PointLight("LandingGlow", lights, new Vector3(0, 3.8f, -4.5f), Palette.Amber, 10f, 9f);
         }
 
@@ -2285,7 +2295,7 @@ namespace TheDescent.EditorTools
                 // A dim bulkhead lamp on each pillar: the hall stays dark, but its size and walls can be read.
                 float side = Mathf.Sign(p.x);
                 BoxMinMax("Pillar_Lamp", props, p + new Vector3(side * 0.6f - 0.06f, 4.1f, -0.2f), p + new Vector3(side * 0.6f + 0.06f, 4.4f, 0.2f), M["M_LightPanel"], false);
-                PointLight("Pillar_Fill", lights, p + new Vector3(side * 1.6f, 4.2f, 0), new Color(0.7f, 0.8f, 1f), 14f, 17f);
+                PointLight("Pillar_Fill", lights, p + new Vector3(side * 4f, 5f, 0), new Color(0.7f, 0.8f, 1f), 13f, 17f);
             }
             // faint floor guide strips: vestibule → light, light → booths, light → stairs
             void Strip(Vector3 a, Vector3 b) => Object.DestroyImmediate(BoxMinMax("GuideStrip", props, a, b, M["M_Amber"], false).GetComponent<Collider>());
@@ -2934,7 +2944,7 @@ namespace TheDescent.EditorTools
             Button settings = Button("Settings", menuBg.transform, "Ayarlar", a, a, new Vector2(120, -140), new Vector2(560, -70), 32);
             Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
             TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -310), new Vector2(1100, -250), new Color(0.9f, 0.45f, 0.35f));
-            Text("Version", menuBg.transform, "sürüm 1.0 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
+            Text("Version", menuBg.transform, "sürüm 1.3 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
 
             // ---- confirm: new game over an existing save ----
             Image confirmBg = Panel("ConfirmNewGame", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.85f));

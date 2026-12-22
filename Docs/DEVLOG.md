@@ -590,3 +590,22 @@ Yeni davranışlar: Kat 4 onarım, Kat 3 sorgu, Kat 2 yol kesme. Kat 5 ve 1'e Na
 - Elle oynanan: Kat 1 (Gölge; yaklaşma, donma, geri püskürtme, yakalanma, kontrol noktasına dönüş), 1535 ve 1600 build'lerinde.
 - Benchmark (1600, editör açıkken): en düşük Kat 4, 145 FPS. Player.log'da hata yok.
 - Elle denenmeyen: Kat 2–5 ve 7 düşmanları build içinde, "Yüzey" sonu, oyun kolu.
+
+## Görsel yenileme: gerçekçi karakterler, ışık, malzemeler (2026-12-22)
+
+- **Işık:** Siyah duvarların nedeni ışık eksikliği değil, renk ayarındaki `LiftGammaGain` idi (ölçüm: efektsiz 0,185, efektli 0,003). Kaldırıldı,
+  ortam ışığı ve pozlama yeniden ayarlandı. Karanlık piksel oranı katlarda %45–100'den %0–5'e, Kat 1'de %89'dan yaklaşık %12'ye indi; patlayan beyaz %0.
+- **Karakterler:** Tek kukla model yerine 15 farklı insan (MakeHuman CC0 tabanı, Blender betikleri). 3 LOD, humanoid iskelet, göz kırpma, konuşurken çene.
+- **Animasyon:** 13 klip; çoğu CMU mocap. 16 karakterde ölçüldü: yürürken ayak kayması 0,03–0,12 m/s, tabanın zemine batması en çok 2,6 cm.
+- **Çevre:** 11 özgün PBR yüzey dokusu, metre ölçekli UV, yeniden modellenen yatak/sandalye/masa/dolap/sandık, 5 bitki, duvar kuşağı, süpürgelik, cam kayıtları.
+- **Menü:** "Emeği geçenler" ekranı kaldırıldı. Kaynaklar README'de.
+
+| Bulunan hata | Çözüm |
+|---|---|
+| Karakter kurulumu `LODGroup` eklerken çöküyordu | İçe aktarıcı adında `_LOD` geçen modele bileşeni kendisi ekliyor; var olan kullanılıyor |
+| Dokular uzun duvarlarda uzuyordu | Kutu başına metre ölçekli UV'li mesh (`BoxMeshes.asset`) |
+| Kapı kenarında boya kuşağı titriyordu | Kuşak duvardan her yönde 4 mm taşıyor |
+| İki saç modelinin dosyasında AGPL3 yazıyordu | CC0 lisanslı saçlarla değiştirildi, dosyalar silindi |
+
+- Editörde, oyun modunda: yedi katın düşman davranışları betikle denendi, hepsi geçti, hata kaydı yok. 71 etkileşim nesnesinin erişilebilirliği denetlendi.
+- Kullanılmayan eski dosyalar (silinmedi): `CH_Humanoid.fbx`, `CH_*.anim`, `M_Suit_*`, `T_Concrete_*`.

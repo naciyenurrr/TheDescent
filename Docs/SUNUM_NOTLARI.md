@@ -37,7 +37,7 @@
 - (Vakit kalırsa `kat1_hap` kaydıyla **SON — KAYIT 42**: hapı alan oyuncuya teklif geliyor.)
 
 ### 5. Teknik taraf (3 dk)
-- Unity 6.3 URP; 95 C# dosyası, yaklaşık 12.750 satır. Modeller Blender'da, sesler Python ile üretildi.
+- Unity 6.3 URP; 97 C# dosyası, yaklaşık 13.000 satır. Eşyalar Blender'da, sesler Python ile üretildi; insanlar MakeHuman (CC0) tabanlı, hareketler CMU mocap.
 - Sahnenin tamamı kodla üretiliyor (GameSceneBuilder). Tasarım değişince sahne tek komutla yeniden kuruluyor.
 - Bayrak tabanlı ilerleme: kararlar katlar arasında taşınıyor (hap → son, muhbir → son).
 - Gardiyan durum makinesi: görüş, duyma, telsiz. Ortak beyin (`GuardAI`) + kat başına küçük bir davranış bileşeni. Yedi kat, yedi farklı düşman (tablo: `KOD_CALISMA_REHBERI.md`).
@@ -45,8 +45,8 @@
 - Test: her kat için otomatik oyun testi betikleri; ekran görüntüleriyle görsel kontrol.
 
 ### 6. Kapanış (1 dk)
-- Yapılmayanlar dürüstçe: animasyon klipleri basit, pişirilmiş ışık yok, oyun baştan sona tek seferde elle oynanmadı.
-- Geliştirme fikirleri: gerçek animasyonlar, seslendirme, daha fazla son, pişirilmiş ışık.
+- Yapılmayanlar dürüstçe: dudak eşleme ve seslendirme yok, pişirilmiş ışık yok, oyun baştan sona tek seferde elle oynanmadı.
+- Geliştirme fikirleri: dudak eşleme, seslendirme, daha fazla son, pişirilmiş ışık.
 
 ## Olası sorular
 - **Neden tek sahne?** Toplam bellek çok küçük (7–8 MB yönetilen). Komşu katlar hazır tutulduğu için asansörde takılma yok.
@@ -54,6 +54,8 @@
   Eğilmek görüş mesafesini azaltıyor.
 - **Kayıt nasıl çalışıyor?** Bütün durum bayraklar ve sayaçlardan oluşuyor. JSON olarak yazılıyor.
   Önce geçici dosyaya yazılıp sonra yerine konuyor ve bir yedek tutuluyor.
-- **Hazır varlık kullandınız mı?** Hayır. Modeller Blender'da, sesler numpy ile üretildi; şablon ya da kit yok.
+- **Hazır varlık kullandınız mı?** Hazır oyun, şablon ya da kit yok. İnsanlar için açık lisanslı kaynak var:
+  MakeHuman temel modeli ve kıyafetleri (CC0) ile CMU hareket yakalama kayıtları. Bunları Blender'da betiklerle düzenledik, iskelete bağladık ve
+  Unity'ye aktardık. Mekân, mobilya, bitkiler, dokular ve sesler bu proje için üretildi. Liste README'de.
 - **Nasıl test ettiniz?** Editörde oyunu gerçek bileşenlerle oynatan betiklerle (PlaytestF*.cs), kayıttan yükleme
   testleriyle, ekran görüntüleriyle ve build'de benchmark ile.
