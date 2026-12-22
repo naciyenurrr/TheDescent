@@ -608,7 +608,7 @@ Yeni davranışlar: Kat 4 onarım, Kat 3 sorgu, Kat 2 yol kesme. Kat 5 ve 1'e Na
 | İki saç modelinin dosyasında AGPL3 yazıyordu | CC0 lisanslı saçlarla değiştirildi, dosyalar silindi |
 
 - Editörde, oyun modunda: yedi katın düşman davranışları betikle denendi, hepsi geçti, hata kaydı yok. 71 etkileşim nesnesinin erişilebilirliği denetlendi.
-- Kullanılmayan eski dosyalar (silinmedi): `CH_Humanoid.fbx`, `CH_*.anim`, `M_Suit_*`, `T_Concrete_*`.
+- Kullanılmayan eski dosyalar bağımlılık denetiminden sonra silindi: `CH_Humanoid.fbx`, 9 `CH_*.anim`, 12 `M_Suit_*`, 4 `T_Concrete_*`. Sahnede kopuk bağ yok.
 - **Son build:** `TheDescent_20261222_1730` (297 MB, 0 hata, 0 uyarı). Önceki sürüm 107 MB idi; fark karakter ve yüzey dokularından geliyor.
 - **Tam oyun testi (editör, betikle, tek oturum):** Kat 7 → Kat 1 bütün bulmacalar, asansör yolculukları, kayıttan yükleme ve iki son ("Yüzey", "Kayıt 42"). Konsolda 0 hata, 0 uyarı.
 - **Elle (build 1718):** menü, yeni oyun onayı, rehber kartı, yürüme, koşma, eğilme, kamera, duraklatma. Bulunan üç kusur 1730'da düzeltildi: kazak eteğinden pantolon görünmesi, hücrelerin karşısındaki siyah asansör duvarı, kopuk zemin derzleri.
