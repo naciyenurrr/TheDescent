@@ -1,4 +1,4 @@
-# THE DESCENT — Teknik Rapor (sürüm 1.0, 2026-12-20)
+# THE DESCENT — Teknik Rapor (sürüm 2.0, 2026-12-27)
 
 ## 1. Özet
 | | |
@@ -6,10 +6,10 @@
 | Motor | Unity 6000.3.26f1 (6.3 LTS), Universal Render Pipeline |
 | Paketler | Cinemachine, AI Navigation, Input System, TextMeshPro (Unity paketleri) |
 | Platform | Windows 64-bit (Direct3D 11) |
-| Kod | 97 C# dosyası, yaklaşık 13.000 satır (`Assets/_Project/Scripts`) |
-| İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 43 ipucu, 37 diyalog, 2 son |
-| Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
-| Son build | `Builds/Windows/TheDescent_20261222_1730` (297 MB) |
+| Kod | 112 C# dosyası, yaklaşık 14.700 satır (`Assets/_Project/Scripts`) |
+| İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 51 ipucu (7 gizli kayıt dahil), 9 çıkarım, 37 diyalog, 2 son |
+| Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli + 101 yeni eşya ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
+| Son build | `Builds/Windows/TheDescent_20261227_1858` (370 MB) |
 
 ## 2. Mimari
 
@@ -67,6 +67,7 @@
 | 4 | `PowerGrid`, `PowerSwitch`, `MainBreaker`, `GeneratorCrank` | Kapasite yönetimi, aşırı yükte sigorta, boş hatta senkron. |
 | 3 | `WardWatch`, `WardWitness`, `SuspiciousSearch` | Çıkarım + güven puanı + tanıkların bakışı. |
 | 2 | `AccessCodeTerminal` (`IKeypadTerminal`) | Önceki katların bilgisini birleştiren 3 aşamalı kod. |
+| 7–1 | `CodeLock` | İsteğe bağlı kasa: bilmeceden türetilen sayı. İlerlemeyi hiç engellemez. |
 | 1 | `RecordTerminal`, `ShutdownSequence`, `ShutdownValve`, `ShutdownBreaker` | Kayıt işleme, basınç + güç sırası, karar. |
 
 `IKeypadTerminal` arayüzü sayesinde aynı tuş takımı arayüzü hem Kat 6'da hem Kat 2'de kullanılıyor.
@@ -81,6 +82,9 @@
 - Ana menü (Yeni oyun / Devam et / Ayarlar / Çıkış), duraklatma menüsü, ayarlar (grafik + ses),
   defter (Tab), inceleme paneli, tuş takımı, tehdit göstergesi, açılış rehberi, son ekranları.
 - `AudioSettingsManager`: ana, müzik, efekt ve ortam ses düzeyleri.
+- Defter (`JournalUI`): kat kat ipuçları, iki kanıt yuvası, çıkarımlar (`DeductionManager`, 9 tane).
+- Üç kademeli ipucu (`FloorData`: `softHint`, `hint`, `solution`).
+- `FloorAmbience` (kat ortamı), `SurfaceAudio` (zemine göre adım), `TensionAudio` (gerilim müziği, kalp atışı, kırmızı kenar).
 - Sesler `numpy` ile sentezlendi (uğultu, alarm, vana, pompa, şalter, adım vb.).
 
 ## 3. Performans
@@ -90,16 +94,18 @@
 - `LightBudget`: kameradan uzak ışıkları kapatıyor, yalnızca en yakın N spot ışık gölge düşürüyor. Point light gölgesi yok.
 - Statik birleştirme, gölge düşüren nesnelerin ayıklanması (443 → 191), kamera uzak düzlemi 120 m.
 - 4 kalite seviyesi (Düşük/Orta/Yüksek/Ultra). SSAO yarım çözünürlükte, Düşük/Orta'da kapalı.
+- Küçük eşyalar (en uzun kenarı 1,1 m'nin altında) ekranda çok küçüldüğünde çizilmiyor (`CullWhenTiny`, `LODGroup`). Ölçülen kazanç
+  Kat 3'te yaklaşık 1–1,7 ms; öbür katlarda ölçüm oynaklığının (±1 ms) içinde.
 - Her karede bellek ayırmayan HUD ve AI (GC 0 KB/kare, build'de ölçüldü).
 
-### 3.2 Ölçümler (build 1730; RTX 4060 Laptop, i7-13700H)
+### 3.2 Ölçümler (sürüm 2.0, build 1839 ve 1852; RTX 4060 Laptop, i7-13700H)
 | Ölçüm | Sonuç |
 |---|---|
 | Gerçek ayarlarda FPS (tam ekran, Kat 7) | **60 FPS** (sınır), p99 17,0 ms |
 | GC ayırma | **0 KB** (hiçbir karede ayırma yok) |
-| GPU süresi / kare (60 FPS'te) | 5,8 ms |
-| Sınırsız benchmark, 8 görüş | 138–207 FPS; en ağırı Kat 7 salonu, 138 FPS (7,2 ms) |
-| Görsel yenilemeden önce (build 1610), aynı ölçüm | 156–241 FPS |
+| GPU süresi / kare (60 FPS'te) | 5,7 ms |
+| Sınırsız benchmark, 8 görüş, 3 tur | 140–234 FPS |
+| Sürüm 1.3 (build 1730), aynı ölçüm, tek tur | 138–207 FPS |
 | Yönetilen bellek | 7 MB |
 | Player.log | hata yok |
 

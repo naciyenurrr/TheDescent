@@ -1,4 +1,4 @@
-# Düşman kodu: çalışma rehberi
+# Kod çalışma rehberi
 
 Rubrik: açıklayamadığın özellik 0 puan. Önce kodu oku, sonra cevaba bakmadan soruları yanıtla.
 
@@ -65,7 +65,19 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 - Hareketler CMU hareket yakalama kayıtlarından Blender'da temizlendi (`Tools/Blender/Characters/anim.py`). Modelleri Unity'ye `Editor/CharacterFactory.cs`,
   Animator'ı `Editor/AnimatorFactory.cs` kurar. Controller: `Art/Characters/Animation/AC_Humanoid.controller` (Animator penceresinde aç, bak).
 
-## 5. Kendini sına
+## 5. Sürüm 2.0 ile gelen sistemler
+| Sistem | Dosya | Nasıl çalışır |
+|---|---|---|
+| Çıkarım | `Inventory/DeductionManager.cs`, `DeductionData.cs` | Her çıkarım iki ipucu ve bir bayraktır. Defterde iki ipucu seçilince `TryLink` listede bu çifti arar (sıra önemli değil), bulursa bayrağı koyar. Bayrak olduğu için kayıt sistemi ek kod istemez. |
+| Kasa | `Puzzles/CodeLock.cs` | `IKeypadTerminal` arayüzünü kullanır, yani Kat 6 ve 2'deki tuş takımının aynısı açılır. Yanlışta `NoiseSystem.Emit` ile ses çıkarır (bekçi duyabilir), üç yanlışta 20 sn kilitlenir. |
+| Üç kademeli ipucu | `Core/FloorData.cs`, `UI/TutorialGuide.cs` | Her hedefin üç metni var: `softHint`, `hint`, `solution`. H her basışta bir sonrakini gösterir, hedef değişince başa döner. |
+| Bakış | `Animation/Gaze.cs` | Saniyede 4 kez bakar: oyuncu 5 m içindeyse hedef verir. Kafayı çeviren `CharacterAnimator`. |
+| Kat ortamı | `Audio/FloorAmbience.cs` | İki ses kaynağı arasında çapraz geçiş; arada rastgele yönden uzak bir ses. |
+| Zemine göre adım | `Audio/SurfaceAudio.cs` | Ayağın altına kısa bir Raycast; malzemenin adından zemin türü. Sonuç collider başına saklanır. |
+| Gerilim | `Audio/TensionAudio.cs` | `Danger` (0–1) = şüphe ya da bekçinin yakınlığı, büyük olan. Müzik, kalp atışı ve kırmızı kenar bu tek değere bağlı. |
+| Düşme koruması | `AI/CaptureManager.cs`, `CatchFall` | Oyuncu katın 3 m altına inerse kontrol noktasına döner. |
+
+## 6. Kendini sına
 1. Gardiyan neden her karede düşünmüyor?
 2. Neden önce mesafe, en son Raycast kontrol ediliyor?
 3. Eğilmek hangi iki değeri etkiliyor?
@@ -78,6 +90,9 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 10. Gölge ile diğer düşmanların görüşü arasındaki temel fark ne?
 11. Kazancı oyuncu için hem tehlike hem fırsat: neden?
 12. Blend tree ne işe yarıyor, `Speed` nereden geliyor?
+13. Çıkarımlar neden ayrıca kaydedilmiyor?
+14. Kasa ile Kat 6 terminali aynı tuş takımını nasıl paylaşıyor?
+15. Adım sesi için her adımda malzeme aranmasını ne önlüyor?
 
 <details><summary>Cevaplar</summary>
 
@@ -93,4 +108,7 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 10. Diğerlerinde düşmanın görüş konisi, Gölge'de oyuncunun kamerası önemlidir.
 11. Işığı kapatmak onu panele çeker: yeri bilinir, ama panelin yanında olmak tehlikelidir.
 12. Klipler arasında ani geçiş yerine yumuşak karışım verir. Hız, konum farkı / süre ile her karede ölçülür.
+13. Çözülen çıkarım bir ilerleme bayrağıdır; kayıt sistemi bütün bayrakları zaten yazıyor.
+14. İkisi de `IKeypadTerminal` arayüzünü uyguluyor. `KeypadUI` karşısındakinin ne olduğunu bilmez, yalnızca `Submit` çağırır.
+15. Sonuç bir sözlükte (`Dictionary<Collider, FloorSurface>`) saklanır.
 </details>

@@ -138,7 +138,7 @@ namespace TheDescent.UI
 
         private void OnHint()
         {
-            if (introOpen) return;
+            if (introOpen || !GameStateManager.Instance.IsPlaying) return;
             hintUsed = true;
             string objective = ObjectiveManager.Instance.CurrentObjective;
             var levels = ObjectiveManager.Instance.CurrentHints;
@@ -174,6 +174,7 @@ namespace TheDescent.UI
 
         private void Update()
         {
+            if (hintRoutine != null && !GameStateManager.Instance.IsPlaying) HideHint(); // never on top of the journal, a document or a menu
             if (introOpen || !tipActive || tipIndex >= tips.Length) return;
 
             bool playing = GameStateManager.Instance.IsPlaying;

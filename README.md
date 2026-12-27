@@ -12,7 +12,7 @@ gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 ## Çalıştırma
 
-Hazır build: `Builds/Windows/TheDescent_20261222_1730/TheDescent.exe`
+Hazır build: `Builds/Windows/TheDescent_20261227_1858/TheDescent.exe`
 (Build klasörü git'e eklenmiyor. Başka bilgisayara götürmek için bu klasörün tamamı kopyalanmalı.)
 
 Editörden: `Assets/_Project/Scenes/Game/Game.unity` sahnesini aç ve Play'e bas.
@@ -27,8 +27,8 @@ Sahne bir editör betiğiyle üretiliyor: **The Descent → Build Game Scene**.
 | Space | zıpla |
 | C / Sol Ctrl | eğil (sessiz, gardiyanlar daha zor görür) |
 | E | etkileşim / konuş |
-| Tab | defter (toplanan ipuçları) |
-| H | o anki hedef için ipucu |
+| Tab | defter: ipuçlarını oku, iki kanıtı bağlayıp çıkarım yap |
+| H | ipucu; her basışta biraz daha açık (ipucu → yol tarifi → çözüm) |
 | Esc | duraklat, ayarlar, ana menü |
 | F3 | performans katmanı (FPS, CPU/GPU süresi, GC) |
 | Fare | kamera |
@@ -54,6 +54,16 @@ Gamepad için de giriş eşlemeleri var (gamepad ile elle test edilmedi). Diyalo
 - **SON — KAYIT 42 (alternatif son):** Yalnızca Kat 5'te hapı alan ya da Kat 3'te Kaan'ı teslim eden oyuncuya
   Müdür bir teklif sunar. Kabul edersen döngü sürer, Mara serbest kalır.
 
+### İsteğe bağlı: kasalar ve çıkarımlar
+Oyunu bitirmek için gerekmezler, hikâyeyi derinleştirirler. Son ekranında kaçının bulunduğu yazar.
+
+- **Gizli kayıtlar:** Her katta sayı kilitli bir kasa var. Kilidin üstündeki bilmece, sayının hangi bilgilerden oluştuğunu söyler.
+  Yanlış sayı ses çıkarır, üç yanlış kilidi 20 saniye sıkıştırır.
+  Kodlar: Kat 7 **4140**, Kat 6 **814**, Kat 5 **4075**, Kat 4 **6331**, Kat 3 **173**, Kat 2 **3842**, Kat 1 **4117**.
+- **Çıkarımlar:** Defterde birbirini tamamlayan iki ipucunu bağla (9 tane). Biri, *39. inişin bandı* ile *Kayıt 42 taslağı*,
+  Müdür'ün teklifine fazladan bir cevap açar.
+- **Bekçiyi oyalama:** Kat 6 kontrol odasındaki avlu hoparlörü Gözcü'yü, Kat 2 arşivindeki radyo yakındaki Avcı'yı kendine çeker.
+
 ## Sunumda hızlı atlama: hazır kayıtlar
 
 Oyunun tamamı uzun sürdüğü için `Docs/SunumKayitlari/` klasöründe hazır kayıtlar var. PowerShell'de:
@@ -71,20 +81,20 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 |---|---|---|---|
 | NPC and enemy AI (25) | Her katta farklı davranan bir düşman (yedi tür) ve mahkûm Mara, hepsi NavMesh üzerinde. Ortak beyin 7 durumlu: bekle, devriye, araştır, ara, kovala, yakala, dön. Kat 6 dışındaki her düşmanın kendi ek durumları var: masa başı, pusu, onarım, sorgu, yol kesme, donma, kaçış. Görüş konisi, Raycast ile görüş hattı, duyma, haberleşme. | `AI/GuardAI.cs`, `AI/Behaviours/`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Gözcü (Kat 6) ortak beyni kendi ayarlarıyla kullanıyor, ek durumu yok. |
 | Player control and camera (15) | Input System, CharacterController, hızlanma/frenleme, koşma, eğilme, zıplama; engelden kaçan Cinemachine kamera | `Player/PlayerController.cs`, `Camera/PlayerCameraRig.cs` | Gamepad elle denenmedi. |
-| Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | İki son editörde betikle oynatıldı, son sürümde elle oynanmadı. |
+| Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | İki son editörde betikle oynatıldı, elle oynanmadı. |
 | Level and environment design (10) | Modüler parçalarla kurulmuş yedi farklı kat, yönlendiren ışıklar, kat başına NavMesh | `Editor/GameSceneBuilder.cs` | |
 | 3D physics and interaction (8) | Trigger, katman ve Raycast; kapı, kol, vana, tuş takımı, toplanan ipuçları | `Interaction/`, `Puzzles/` | Fırlatılan nesne yok. |
-| UI and HUD (7) | Olaylarla güncellenen HUD, pusula, tehdit göstergesi, defter, klavyeyle gezilen menüler | `UI/` | Etkileşim yazısı ekranda, dünya uzayında değil. |
+| UI and HUD (7) | Olaylarla güncellenen HUD, pusula, tehdit göstergesi, kanıt bağlanan defter, belge görüntüleyici, klavyeyle gezilen menüler | `UI/` | Etkileşim yazısı ekranda, dünya uzayında değil. |
 | Animation and visual feedback (8) | Animator: hıza bağlı bekle/yürü/koş blend tree, eğilme blend tree, yakalanma durumu; kollar için ayrı katman (konuş, tetikte, uzan). Buhar, alarm ışıkları, post-processing | `Animation/CharacterAnimator.cs`, `Editor/AnimatorFactory.cs`, `Art/Characters/Animation/AC_Humanoid.controller` | Kliplerin çoğu CMU hareket yakalama kaydı (Blender'da temizlendi); eğilme, teslim olma, tetikte durma ve uzanma pozları kodla üretildi. Dudak eşleme yok. |
-| Audio (5) | Müzik, 3D adım ve makine sesleri, menüde dört ses ayarı | `Audio/` | |
-| Code architecture (7) | Tek görevli bileşenler, ScriptableObject verileri, olaylar | `Assets/_Project/Scripts` | Sahne üreten editör betiği büyük (yaklaşık 3000 satır). |
+| Audio (5) | Kat başına ortam sesi, zemine göre değişen adımlar, tehlikeye göre yükselen gerilim müziği ve kalp atışı, 3D makine sesleri, menüde dört ses ayarı | `Audio/` | |
+| Code architecture (7) | Tek görevli bileşenler, ScriptableObject verileri, olaylar | `Assets/_Project/Scripts` | Sahne üreten editör betiği büyük (parçalara bölündü; editör kodu yaklaşık 5900 satır). |
 | Build, stability and performance (5) | Windows build, `-benchmark` modu, F3 performans katmanı | `Docs/TEKNIK_RAPOR.md` | |
 
 ## Klasörler
 
 | Yol | İçerik |
 |---|---|
-| `Assets/_Project/Scripts` | 97 C# dosyası, yaklaşık 13.000 satır |
+| `Assets/_Project/Scripts` | 112 C# dosyası, yaklaşık 14.700 satır |
 | `Assets/_Project/Scripts/Editor/GameSceneBuilder.cs` | Yedi katı, ışıkları, NavMesh'i ve arayüzü kuran sahne üreticisi |
 | `Assets/_Project/Scripts/Editor/ContentFactory.cs` | Diyaloglar, ipuçları, katlar ve görev zincirleri (ScriptableObject) |
 | `Assets/_Project/Art` | Blender modelleri (FBX), malzemeler, dokular |

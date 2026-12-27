@@ -1,7 +1,7 @@
 # THE DESCENT — Sunum Notları (yaklaşık 12–15 dakika)
 
 ## Sunumdan önce (5 dk)
-1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261222_1730` (klasörün tamamı).
+1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261227_1858` (klasörün tamamı).
 2. Oyunu bir kez aç ve kapat. Ayarlar'dan çözünürlüğü projektöre göre seç.
 3. Hazır kayıtlar build klasörünün içinde de var: `SunumKayitlari\KayitYukle.ps1 kat2` (README'de anlatılıyor).
 4. Ses açık olsun. Oyunun havası büyük ölçüde seslerden geliyor.
@@ -18,6 +18,8 @@
 - **Yeni oyun.** Hücre, açılış rehberi, kontroller (WASD, Shift, C, E, Tab, H).
 - Formu oku → Tab ile defter → Mara'yla konuş.
 - Kayıt Memuru: önce yanlış bir cevap göster (alarm; Memur masasından kalkıp seni hücrene götürür), sonra **"Ben Denek 41'im."**
+- Defterde **Kabul formu** ile **duvardaki çentikler**i bağla → çıkarım: "41 bir isim değil, sayaç". Tek cümleyle: iki ipucu bir bayrak açıyor.
+- H'ye üç kez bas: ipucu → yol tarifi → çözüm.
 - Asansör: fiziksel asansör, katlar arasında yükleme ekranı yok.
 - Vurgulanacak teknik nokta: ipucu olmadan doğru seçenek kapalı (koşullu diyalog sistemi).
 
@@ -37,7 +39,7 @@
 - (Vakit kalırsa `kat1_hap` kaydıyla **SON — KAYIT 42**: hapı alan oyuncuya teklif geliyor.)
 
 ### 5. Teknik taraf (3 dk)
-- Unity 6.3 URP; 97 C# dosyası, yaklaşık 13.000 satır. Eşyalar Blender'da, sesler Python ile üretildi; insanlar MakeHuman (CC0) tabanlı, hareketler CMU mocap.
+- Unity 6.3 URP; 112 C# dosyası, yaklaşık 14.700 satır. Eşyalar Blender'da, sesler Python ile üretildi; insanlar MakeHuman (CC0) tabanlı, hareketler CMU mocap.
 - Sahnenin tamamı kodla üretiliyor (GameSceneBuilder). Tasarım değişince sahne tek komutla yeniden kuruluyor.
 - Bayrak tabanlı ilerleme: kararlar katlar arasında taşınıyor (hap → son, muhbir → son).
 - Gardiyan durum makinesi: görüş, duyma, telsiz. Ortak beyin (`GuardAI`) + kat başına küçük bir davranış bileşeni. Yedi kat, yedi farklı düşman (tablo: `KOD_CALISMA_REHBERI.md`).

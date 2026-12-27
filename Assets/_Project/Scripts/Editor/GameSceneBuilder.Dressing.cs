@@ -316,7 +316,7 @@ namespace TheDescent.EditorTools
             Stash(f, "2", new Vector3(22.2f, 0, -29.65f), 0f, content.secrets[2]);
         }
 
-        /// <summary>An old radio in the archive: it pulls the Hunters to its corner for a while.</summary>
+        /// <summary>An old radio in the archive: it pulls a Hunter within 30 m to its corner for a while.</summary>
         private static void NoiseRadio(Transform f, Vector3 at)
         {
             Kit(f, "Radio", at.x, at.y, at.z, 90f);
@@ -324,7 +324,7 @@ namespace TheDescent.EditorTools
             g.layer = LayerInteractable;
             var c = g.AddComponent<BoxCollider>(); c.isTrigger = true; c.size = new Vector3(0.9f, 0.9f, 0.8f);
             AudioSource a = Speaker(g, 4f, 40f);
-            g.AddComponent<NoiseLure>().Configure("Radyoyu aç", "Radyo cızırdıyor. Avcılar bu köşeye bakmaya gelecek; oyalanma.", g.transform, a, A["SFX_SpeakerTone"]);
+            g.AddComponent<NoiseLure>().Configure("Radyoyu aç", "Radyo cızırdıyor. Yakındaki Avcı bu köşeye bakmaya gelecek; oyalanma.", g.transform, a, A["SFX_SpeakerTone"]);
         }
 
         // ===================================================================================== FLOOR 1: what all of it feeds

@@ -614,3 +614,32 @@ Yeni davranışlar: Kat 4 onarım, Kat 3 sorgu, Kat 2 yol kesme. Kat 5 ve 1'e Na
 - **Elle (build 1718):** menü, yeni oyun onayı, rehber kartı, yürüme, koşma, eğilme, kamera, duraklatma. Bulunan üç kusur 1730'da düzeltildi: kazak eteğinden pantolon görünmesi, hücrelerin karşısındaki siyah asansör duvarı, kopuk zemin derzleri.
 - **Benchmark (1730, sınırsız, editör açıkken):** 138–207 FPS; 1610'da 156–241 idi. Gerçek ayarlarda 60 FPS sınırında sabit, GC 0 KB, Player.log'da hata yok.
 - **Denenmeyen:** oyun kolu, baştan sona elle oynama, 1730'un elle oynanması (yalnızca ölçüm modları çalıştırıldı), başka bir bilgisayar.
+
+## Sürüm 2.0: kapsamlı görsel, atmosfer ve oynanış geliştirmesi (2026-12-27)
+
+Hikâye, katlar, ana bulmacalar ve iki son aynı. Yedek dallar: `backup/before-overhaul`, `backup/before-visual-upgrade`.
+
+- **Modeller:** Blender betiğiyle 101 özgün eşya (`Tools/Blender/Props/make_kit.py`). Her kat kendi eşyası, zemini, ışığı ve tozuyla yeniden döşendi (`GameSceneBuilder.Dressing.cs`).
+- **Oynanış:** her katta bir kasa ve gizli kayıt, 9 çıkarım (biri Müdür'e fazladan cevap açar), üç kademeli ipucu, avlu hoparlörü, arşiv radyosu, kırık cam.
+- **Arayüz:** yeni defter, belge görüntüleyici, diyalog, odak halkası, son ekranında özet.
+- **Ses:** kat ortamı, zemine göre adım, gerilim müziği ve kalp atışı.
+- **Karakterler:** oyuncuya bakma (`Gaze`), Gölge'nin dumanı.
+
+| Bulunan hata | Çözüm |
+|---|---|
+| Kat 6 ipucu yanlış yönü söylüyordu | Yön düzeltildi |
+| Oyuncu buhar engelinin içindeyken duvardan dışarı itilebiliyordu (testte ışınlanınca oldu) | `CatchFall`: katın 3 m altına inen oyuncu kontrol noktasına döner |
+| Müdür'e "biraz düşüneyim" deyince çıkarımla açılan cevap kayboluyordu | İkinci konuşmaya da eklendi |
+| Açık ipucu kutusu defterin ve belgelerin üstünde kalıyordu (elle oynarken görüldü) | Defter, belge ya da menü açılınca gizleniyor |
+| Radyo yazısı iki Avcı'nın geleceğini söylüyordu, yalnızca 30 m içindeki geliyor | Metinler düzeltildi |
+
+**Test (editör, betikle):** yedi katın bulmacaları, asansör yolculukları, iki son, Müdür'ün yeni cevabı, yedi katın düşmanları; kasalar, defter ve ortam 42/42; radyo, gerilim ve düşme koruması 6/6; kasa ve çıkarımların kaydedilip yüklenmesi; beş sunum kaydı. Konsolda 0 hata, 0 uyarı.
+Bu sınamalar tek oturumda değil, kat kat ve düzeltmeler arasında yapıldı; oyuncu bulmacalar arasında ışınlanarak taşındı.
+
+**Elle (build 1852, Kat 7 başlangıcı):** menü, yeni oyun, kâğıt okuma, ipucu, defter, çekmece, koşma, duraklatma. Son build'de yalnızca ipucu kutusu düzeltmesi farklı.
+
+**Build:** `TheDescent_20261227_1858` (370 MB, 0 hata, 0 uyarı). Gerçek ayarlarda (1852) 60 FPS, p99 17,1 ms, GC 0.
+
+**Dayanıklılık (editör, 6 dakika, katlar arasında sürekli dolaşarak):** toplam bellek 699–723 MB arasında, nesne sayısı sabit (yaklaşık 32.000), 0 hata. Saatler süren oturum denenmedi.
+
+**Denenmeyen:** oyun kolu, başka bilgisayar, baştan sona elle oynama.

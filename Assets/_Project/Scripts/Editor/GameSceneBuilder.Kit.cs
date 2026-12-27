@@ -90,7 +90,22 @@ namespace TheDescent.EditorTools
         {
             GameObject go = Model("SM_" + name, parent, new Vector3(x, y, z), yaw, solid);
             if (name == "FileCabinet") Kit(go.transform, "FileDrawer", 0, 0.705f, 0, 0f);
+            CullWhenTiny(go);
             return go;
+        }
+
+        /// <summary>A cup across the hall is two pixels wide: small props stop being drawn once they are that small on screen.</summary>
+        private static void CullWhenTiny(GameObject go)
+        {
+            Renderer[] renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0 || go.GetComponentInChildren<LODGroup>() != null) return;
+            Bounds b = renderers[0].bounds;
+            foreach (Renderer r in renderers) b.Encapsulate(r.bounds);
+            float size = Mathf.Max(b.size.x, b.size.y, b.size.z);
+            if (size > 1.1f) return;
+            var group = go.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(size < 0.5f ? 0.018f : 0.012f, renderers) });
+            group.RecalculateBounds();
         }
 
         /// <summary>Keeps a box as collider only; a model shows what it is.</summary>

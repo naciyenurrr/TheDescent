@@ -104,7 +104,7 @@ namespace TheDescent.EditorTools
                 ("Bir söz yarım kaldı.", "Yemekhaneye dönüp Mara ile konuş; söylediği tarihi unutma."),
                 ("Sayım bitti.", "Asansörü panelden çağır ve in."));
             Hints(c.floor2,
-                ("Bakan iki kişi, dinleyen iki kişi. Kâğıt duvarlar seni de saklar.", "Güvenlik noktasından güneye geç. Eğilerek yürü, fenerler uzaklaşınca raf aralarında ilerle. Köşedeki radyo Avcıları oyalar."),
+                ("Bakan iki kişi, dinleyen iki kişi. Kâğıt duvarlar seni de saklar.", "Güvenlik noktasından güneye geç. Eğilerek yürü, fenerler uzaklaşınca raf aralarında ilerle. Köşedeki radyo yakındaki Avcı'yı oyalar."),
                 ("Bir yerde sana bir cümle yazdırdılar.", "Arşivin batı duvarındaki kapıdan sorgu odasına gir, masadaki tutanağı oku."),
                 ("Kapı üç kattan üç şey soruyor. Üçünü de gördün.", "Sırayla <b>952</b>, <b>3142</b>, <b>1403</b>."),
                 ("Masa sıcak, sanki biri az önce kalkmış.", "Müdürün masasındaki belgeleri oku."),
