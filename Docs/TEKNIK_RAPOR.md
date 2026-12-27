@@ -9,7 +9,7 @@
 | Kod | 112 C# dosyası, yaklaşık 14.700 satır (`Assets/_Project/Scripts`) |
 | İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 51 ipucu (7 gizli kayıt dahil), 9 çıkarım, 37 diyalog, 2 son |
 | Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli + 101 yeni eşya ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
-| Son build | `Builds/Windows/TheDescent_20261227_2049` (329 MB) |
+| Son build | `Builds/Windows/TheDescent_20261227_2118` (329 MB) |
 
 ## 2. Mimari
 

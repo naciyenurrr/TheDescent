@@ -675,3 +675,12 @@ Beş sunum kaydı editörde yeni sahneye hatasız yüklendi.
 **Denenmeyen:** oyun kolunun kendisi, başka bilgisayar, baştan sona elle oynama. Hocaya gösterilecek video yeniden çekilmedi.
 
 Artık sahnede kullanılmayan, silinmemiş dosyalar: `AmbushBehaviour`, `MechanicBehaviour`, `InformedGuard`, `HunterTeam` ve eski düşman modelleri.
+
+## Karakter duruşu, kıyafet kenarları ve yeni video (2026-12-27)
+
+- **Duruş:** `Tools/Blender/Characters/posture.py` klipleri yeniden üretir: ayakta dik duruş, kollar gövdeye yakın, parmaklar gevşek; yürüme, koşma, dönme ve konuşma da düzeltildi.
+- **Kıyafet:** `clothes.py` kazak ve tişört eteğini düzgün bir halkaya oturtur, altta kalıp dışarı taşan pantolon ve bot parçalarını kaldırır (oyuncu, Mara, Teo, Kaan, Defne).
+- **Gösterge:** uzun tehlike yazıları iki satıra bölünüp pusulayla çakışıyordu; alan genişletildi. Sarmaşık sayacı `|` karakteriyle çiziliyor.
+- **Build:** `TheDescent_20261227_2118` (329 MB, 0 hata, 0 uyarı). FPS ölçümü bu build'de yinelenmedi, son ölçüm 2049'da.
+- **Elle, exe'de:** yedi düşman da denendi. Yakalanma: Kat 7, 6, 5, 4, 2, 1. Kurtulma: Kat 5 (E ile) ve Kat 3 (sayıma yetişme). Son karar ve "Yüzey" sonu oynandı. Kat 6, 4 ve 2 build 2109'da, öbürleri 2118'de. Her kat hazır kayıttan başlatıldı.
+- **Video:** `Builds/TheDescent_Oynanis.mp4`; beş ara sahne eski exe'den.

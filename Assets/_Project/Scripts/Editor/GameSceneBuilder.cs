@@ -2730,7 +2730,7 @@ namespace TheDescent.EditorTools
             Color text = new Color(0.88f, 0.87f, 0.84f);
 
             RectTransform threat = Rect("Threat", hud, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-180, -120), new Vector2(180, -40));
-            TMP_Text state = Text("State", threat, "", 22, TextAlignmentOptions.Bottom, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -34), Vector2.zero, text);
+            TMP_Text state = Text("State", threat, "", 22, TextAlignmentOptions.Bottom, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-220, -34), new Vector2(220, 0), text);
             state.characterSpacing = 6;
             Panel("Track", threat, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -8), new Vector2(0, -2), new Color(0, 0, 0, 0.55f));
             Image fill = Panel("Fill", threat, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -8), new Vector2(0, -2), Palette.Amber);

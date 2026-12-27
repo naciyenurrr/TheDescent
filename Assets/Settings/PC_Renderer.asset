@@ -80,4 +80,4 @@ MonoBehaviour:
     Samples: 2
     BlurQuality: 2
     Falloff: 100
-    SampleCount: -1
+    SampleCount: 2

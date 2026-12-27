@@ -68,7 +68,7 @@ namespace TheDescent.AI
             state = new Shoot[shoots.Length];
             for (int i = 0; i < shoots.Length; i++) { state[i].phase = i * 1.7f; shoots[i].positionCount = Joints; shoots[i].enabled = false; }
             HoldHints = new string[pullsToTear + 1];
-            for (int i = 0; i <= pullsToTear; i++) HoldHints[i] = $"<b>[E]</b> art arda bas, kurtul  <color=#E8C170>{new string('■', i)}</color>{new string('□', pullsToTear - i)}";
+            for (int i = 0; i <= pullsToTear; i++) HoldHints[i] = $"<b>[E]</b> art arda bas, kurtul  <b><color=#E8C170>{new string('|', i)}</color><color=#FFFFFF50>{new string('|', pullsToTear - i)}</color></b>";
         }
 
         /// <summary>From the first frame on: the player may wake up after this floor does.</summary>

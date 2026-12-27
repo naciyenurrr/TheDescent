@@ -14,5 +14,6 @@ Windows'ta oyun açıkken **Win + Alt + R** kaydı başlatır ve durdurur (Xbox 
 | 2:10–2:20 | Duraklat, F3 ile FPS'i göster | Menü, performans |
 | 2:20–2:45 | `kat1`: son karar ve bitiş ekranı | Kazanma koşulu |
 
-Kat 6 (Göz), Kat 5 (Sarmaşık) ve Kat 3 (Muhbir, sayım) videoya sığmıyor: canlı demoda göster. Var olan video (`Builds/TheDescent_Oynanis.mp4`) eski düşmanları gösteriyor, bu katlar yeniden çekilmeli. Kat 5 ve 6 için hazır kayıt yok.
+Yukarıdaki tablo yeniden çekmek istersen plandır. Hazır video: `Builds/TheDescent_Oynanis.mp4` (yaklaşık 2 dk 32 sn), yedi düşmanı da gösterir. Bulmaca ve diyalog arası sahnelerin beşi (Kat 7 çıkışı, kamera terminali, sera, şalter odası, Kaan ile konuşma) aynı günkü daha eski exe'den alındı.
+Videoda duraklatma menüsü, F3 FPS göstergesi ve ayarlar yok: canlı demoda göster.
 Kat 7'de üç yanlış cevapla gelen oyun sonu ekranını ve yeniden başlamayı canlı demoda göster.

@@ -1,7 +1,7 @@
 # THE DESCENT — Sunum Notları (yaklaşık 12–15 dakika)
 
 ## Sunumdan önce (5 dk)
-1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261227_2049` (klasörün tamamı).
+1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261227_2118` (klasörün tamamı).
 2. Oyunu bir kez aç ve kapat. Ayarlar'dan çözünürlüğü projektöre göre seç.
 3. Hazır kayıtlar build klasörünün içinde de var: `SunumKayitlari\KayitYukle.ps1 kat2` (README'de anlatılıyor).
 4. Ses açık olsun. Oyunun havası büyük ölçüde seslerden geliyor.
