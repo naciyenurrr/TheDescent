@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F7_SCRATCHES
   floor: 7
   title: "Duvardaki \xC7entikler"
+  secret: 0
   description: "Yata\u011F\u0131n arkas\u0131nda, duvara kaz\u0131nm\u0131\u015F
     tam 40 \xE7entik. Sonuncusu taze.\nAlt\u0131nda titrek harflerle: \"A\u015EA\u011EIDA
     SEN\u0130 BEKL\u0130YOR.\""

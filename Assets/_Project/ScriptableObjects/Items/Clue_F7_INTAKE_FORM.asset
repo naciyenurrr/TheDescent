@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F7_INTAKE_FORM
   floor: 7
   title: Kabul Formu
+  secret: 0
   description: "Denek No: 41\n\u0130sim: \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588
     (silinmi\u015F)\nDurum: YEN\u0130DEN KAYIT\nFoto\u011Fraf: yok\n\nKenara el yaz\u0131s\u0131yla:
     \"Bu sefer kendini hat\u0131rla.\""

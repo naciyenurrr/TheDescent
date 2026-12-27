@@ -22,10 +22,18 @@ MonoBehaviour:
       dola\u015F\u0131yor; biri seni g\xF6r\xFCrse di\u011Ferini \xE7a\u011F\u0131r\u0131r.
       <color=#E0A33A>[C]</color> ile e\u011Fil, raflar\u0131n arkas\u0131nda kal,
       ko\u015Fma."
+    softHint: "Bakan iki ki\u015Fi, dinleyen iki ki\u015Fi. K\xE2\u011F\u0131t duvarlar
+      seni de saklar."
+    solution: "G\xFCvenlik noktas\u0131ndan g\xFCneye ge\xE7. E\u011Filerek y\xFCr\xFC,
+      fenerler uzakla\u015F\u0131nca raf aralar\u0131nda ilerle. K\xF6\u015Fedeki
+      radyo Avc\u0131lar\u0131 oyalar."
   - text: "Sorgu odas\u0131n\u0131 ara."
     completeFlag: F2_READ_SAMPLE
     hint: "Sorgu odas\u0131 ar\u015Fivin <b>bat\u0131s\u0131nda</b>. Masadaki tutana\u011F\u0131
       oku."
+    softHint: "Bir yerde sana bir c\xFCmle yazd\u0131rd\u0131lar."
+    solution: "Ar\u015Fivin bat\u0131 duvar\u0131ndaki kap\u0131dan sorgu odas\u0131na
+      gir, masadaki tutana\u011F\u0131 oku."
   - text: "M\xFCd\xFCr'\xFCn ofisinin kap\u0131s\u0131n\u0131 a\xE7."
     completeFlag: F2_OFFICE_OPEN
     hint: "Ofis ar\u015Fivin <b>do\u011Fusunda</b>; kap\u0131daki terminal \xFC\xE7
@@ -33,16 +41,25 @@ MonoBehaviour:
       izleyen kameran\u0131n kodu, Kat 4'teki <b>acil durum kapatma s\u0131ras\u0131</b>
       ve Mara'n\u0131n verdi\u011Fi <b>tarih</b> (GGAA). <color=#E0A33A>[Tab]</color>
       ile defterine bak."
+    softHint: "Kap\u0131 \xFC\xE7 kattan \xFC\xE7 \u015Fey soruyor. \xDC\xE7\xFCn\xFC
+      de g\xF6rd\xFCn."
+    solution: "S\u0131rayla <b>952</b>, <b>3142</b>, <b>1403</b>."
   - text: Program belgelerini oku.
     completeFlag: F2_READ_DOCS
     hint: Belgeler ofisteki masada.
+    softHint: "Masa s\u0131cak, sanki biri az \xF6nce kalkm\u0131\u015F."
+    solution: "M\xFCd\xFCr\xFCn masas\u0131ndaki belgeleri oku."
   - text: "Asans\xF6r\xFCn kilidini a\xE7."
     completeFlag: F2_UNLOCKED
     hint: "Kilit kolu ofisin arka duvar\u0131nda."
+    softHint: "Kap\u0131y\u0131 a\xE7an, asans\xF6r\xFC de a\xE7ar."
+    solution: "Ofisin do\u011Fu duvar\u0131ndaki kolu \xE7ek."
   - text: "Asans\xF6rle Temel'e in."
     completeFlag: ARRIVED_F1
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
       \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+    softHint: "Geriye tek bir kat kald\u0131."
+    solution: "Asans\xF6r\xFC panelden \xE7a\u011F\u0131r ve in."
   elevatorUnlockFlag: F2_UNLOCKED
   elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 M\xFCd\xFCrl\xFCk
     onay\u0131 gerekli."

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F7_MARA_WARNING
   floor: 7
   title: "17'nin Uyar\u0131s\u0131"
+  secret: 0
   description: "Memur sana kim oldu\u011Funu soracak. Senden \xF6nce biri ismini
     s\xF6yledi: Ada. I\u015F\u0131klar s\xF6nd\xFC ve onu bir daha g\xF6ren olmad\u0131.\n\"Bu
     bina sana ne diyorsa, o ol.\""

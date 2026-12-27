@@ -71,11 +71,11 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 |---|---|---|---|
 | NPC and enemy AI (25) | Her katta farklı davranan bir düşman (yedi tür) ve mahkûm Mara, hepsi NavMesh üzerinde. Ortak beyin 7 durumlu: bekle, devriye, araştır, ara, kovala, yakala, dön. Kat 6 dışındaki her düşmanın kendi ek durumları var: masa başı, pusu, onarım, sorgu, yol kesme, donma, kaçış. Görüş konisi, Raycast ile görüş hattı, duyma, haberleşme. | `AI/GuardAI.cs`, `AI/Behaviours/`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Gözcü (Kat 6) ortak beyni kendi ayarlarıyla kullanıyor, ek durumu yok. |
 | Player control and camera (15) | Input System, CharacterController, hızlanma/frenleme, koşma, eğilme, zıplama; engelden kaçan Cinemachine kamera | `Player/PlayerController.cs`, `Camera/PlayerCameraRig.cs` | Gamepad elle denenmedi. |
-| Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | "Yüzey" sonu son sürümde elle oynanmadı. |
+| Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | İki son editörde betikle oynatıldı, son sürümde elle oynanmadı. |
 | Level and environment design (10) | Modüler parçalarla kurulmuş yedi farklı kat, yönlendiren ışıklar, kat başına NavMesh | `Editor/GameSceneBuilder.cs` | |
 | 3D physics and interaction (8) | Trigger, katman ve Raycast; kapı, kol, vana, tuş takımı, toplanan ipuçları | `Interaction/`, `Puzzles/` | Fırlatılan nesne yok. |
 | UI and HUD (7) | Olaylarla güncellenen HUD, pusula, tehdit göstergesi, defter, klavyeyle gezilen menüler | `UI/` | Etkileşim yazısı ekranda, dünya uzayında değil. |
-| Animation and visual feedback (8) | Animator: hıza bağlı bekle/yürü/koş blend tree, eğilme blend tree, yakalanma durumu; kollar için ayrı katman (konuş, tetikte, uzan). Buhar, alarm ışıkları, post-processing | `Animation/CharacterAnimator.cs`, `Editor/AnimatorFactory.cs`, `Art/Characters/Animation/AC_Humanoid.controller` | Klipler hareket yakalama değil, kodla üretilmiş basit eklem hareketleri. |
+| Animation and visual feedback (8) | Animator: hıza bağlı bekle/yürü/koş blend tree, eğilme blend tree, yakalanma durumu; kollar için ayrı katman (konuş, tetikte, uzan). Buhar, alarm ışıkları, post-processing | `Animation/CharacterAnimator.cs`, `Editor/AnimatorFactory.cs`, `Art/Characters/Animation/AC_Humanoid.controller` | Kliplerin çoğu CMU hareket yakalama kaydı (Blender'da temizlendi); eğilme, teslim olma, tetikte durma ve uzanma pozları kodla üretildi. Dudak eşleme yok. |
 | Audio (5) | Müzik, 3D adım ve makine sesleri, menüde dört ses ayarı | `Audio/` | |
 | Code architecture (7) | Tek görevli bileşenler, ScriptableObject verileri, olaylar | `Assets/_Project/Scripts` | Sahne üreten editör betiği büyük (yaklaşık 3000 satır). |
 | Build, stability and performance (5) | Windows build, `-benchmark` modu, F3 performans katmanı | `Docs/TEKNIK_RAPOR.md` | |
@@ -84,7 +84,7 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 
 | Yol | İçerik |
 |---|---|
-| `Assets/_Project/Scripts` | 95 C# dosyası, yaklaşık 12.750 satır |
+| `Assets/_Project/Scripts` | 97 C# dosyası, yaklaşık 13.000 satır |
 | `Assets/_Project/Scripts/Editor/GameSceneBuilder.cs` | Yedi katı, ışıkları, NavMesh'i ve arayüzü kuran sahne üreticisi |
 | `Assets/_Project/Scripts/Editor/ContentFactory.cs` | Diyaloglar, ipuçları, katlar ve görev zincirleri (ScriptableObject) |
 | `Assets/_Project/Art` | Blender modelleri (FBX), malzemeler, dokular |

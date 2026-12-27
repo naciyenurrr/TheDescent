@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F4_CYCLE_DIAGRAM
   floor: 4
   title: "D\xF6ng\xFC \u015Eemas\u0131"
+  secret: 0
   description: "Kazan dairesinin duvar\u0131ndaki \u015Fema. Asans\xF6r kabini bir
     halatla <b>kar\u015F\u0131 a\u011F\u0131rl\u0131\u011Fa</b> ba\u011Fl\u0131.
     Kar\u015F\u0131 a\u011F\u0131rl\u0131\u011F\u0131n yolunda bir dinamo: <b>G3

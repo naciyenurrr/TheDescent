@@ -20,6 +20,9 @@ MonoBehaviour:
     completeFlag: F1_RECORDS
     hint: "G\xF6zlem odas\u0131 bo\u015Flu\u011Fun <b>bat\u0131s\u0131nda</b>, \u0131\u015F\u0131kl\u0131
       kabin. Yerdeki ince \xE7izgiyi izle."
+    softHint: "Yukar\u0131da g\xF6rd\xFC\u011F\xFCn her \u015Fey burada bir sat\u0131r."
+    solution: "Bat\u0131daki \u0131\u015F\u0131kl\u0131 kabindeki terminalde kay\u0131tlar\u0131
+      i\u015Fle. Eksik sat\u0131r varsa ekranda hangi kattan oldu\u011Fu yazar."
   - text: "Sistemi bo\u015Falt: vanalar\u0131 ayarla, kesicileri s\u0131rayla indir."
     completeFlag: F1_SHUTDOWN
     hint: "Ortadaki \u0131\u015F\u0131\u011F\u0131n alt\u0131nda. <b>Vanalar</b>
@@ -27,17 +30,29 @@ MonoBehaviour:
       hatlar\u0131 a\xE7\u0131k kalmal\u0131. <b>Kesiciler</b> Kat 4'teki acil durum
       kapatma s\u0131ras\u0131yla indirilir. Yanl\u0131\u015F vana ya da yanl\u0131\u015F
       s\u0131ra kesicileri geri att\u0131r\u0131r."
+    softHint: "Bah\xE7enin suyu ve makinenin s\u0131ras\u0131: ikisini de biliyorsun.
+      Karanl\u0131ktakine s\u0131rt\u0131n\u0131 d\xF6nme."
+    solution: "Vanalar: <b>A, C, D</b> a\xE7\u0131k, <b>B</b> kapal\u0131. Kesiciler:
+      <b>3 \u2013 1 \u2013 4 \u2013 2</b>."
   - text: "Sonu\xE7 odas\u0131nda M\xFCd\xFCr'le y\xFCzle\u015F."
     completeFlag: F1_TRUTH
     hint: "Sonu\xE7 odas\u0131 bo\u015Flu\u011Fun <b>do\u011Fusunda</b>; kap\u0131s\u0131
       sistem bo\u015Fal\u0131nca a\xE7\u0131l\u0131r."
+    softHint: "Bir kap\u0131 daha a\xE7\u0131ld\u0131."
+    solution: "Do\u011Fudaki kabine gir ve konsoldaki sesle konu\u015F."
   - text: "Son karar\u0131n\u0131 ver."
     completeFlag: F1_DECIDED
     hint: "M\xFCd\xFCr'le konu\u015F."
+    softHint: "Kendi yaz\u0131n\u0131 hat\u0131rla."
+    solution: "M\xFCd\xFCr'le konu\u015F. D\xF6ng\xFCy\xFC k\u0131rarsan y\xFCzeye
+      \xE7\u0131kars\u0131n; Kay\u0131t 42'yi kabul edersen d\xF6ng\xFC s\xFCrer."
   - text: "Merdivenlerden y\xFCzeye \xE7\u0131k."
     completeFlag: ENDING_SURFACE
     hint: "Merdiven bo\u015Flu\u011Fu bo\u015Flu\u011Fun en dibinde, <b>g\xFCneyde</b>:
       Y\xDCZEY yazan kap\u0131."
+    softHint: "Yukar\u0131s\u0131 a\xE7\u0131k."
+    solution: "G\xFCneydeki Y\xDCZEY kap\u0131s\u0131ndan ge\xE7 ve merdiveni sonuna
+      kadar \xE7\u0131k."
   elevatorUnlockFlag: F1_NO_FURTHER
   elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
   fogColor: {r: 0.02, g: 0.02, b: 0.025, a: 1}

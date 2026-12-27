@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F3_DEFNE_STATEMENT
   floor: 3
   title: "Defne'nin \u0130fadesi"
+  secret: 0
   description: "\"Kaan 23:30'da \xE7\u0131kt\u0131. \xC7\u0131kmadan \xF6nce kurutucu
     2'nin ba\u015F\u0131nda oyaland\u0131; ben katlamaya d\xF6nm\xFC\u015Ft\xFCm,
     ne yapt\u0131\u011F\u0131n\u0131 g\xF6rmedim.\""

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F4_LOAD_CHART
   floor: 4
   title: "Y\xFCk \xC7izelgesi"
+  secret: 0
   description: "\u015Ealter panosunun yan\u0131na as\u0131lm\u0131\u015F \xE7izelge:\n<b>G1</b>
     2 birim \xB7 <b>G2</b> 2 birim \xB7 <b>G3</b> 2 birim (kazan dairesi)\nI\u015F\u0131klar
     1 \xB7 Kazan dairesi kap\u0131s\u0131 1 \xB7 Havaland\u0131rma 1 \xB7 Asans\xF6r

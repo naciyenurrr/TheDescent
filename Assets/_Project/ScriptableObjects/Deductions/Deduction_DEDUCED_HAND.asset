@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89457f3050d807488be53586a9f9e88, type: 3}
+  m_Name: Deduction_DEDUCED_HAND
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.DeductionData
+  flag: DEDUCED_HAND
+  floor: 2
+  title: "Ayn\u0131 el"
+  conclusion: "Sorgudaki c\xFCmle ile kabul formunun kenar\u0131ndaki c\xFCmle ayn\u0131.
+    Notu bana biri b\u0131rakmad\u0131. Kendime ben yazd\u0131m."
+  first: {fileID: 11400000, guid: fd65bca13698c814fbc711e8f5302dcc, type: 2}
+  second: {fileID: 11400000, guid: 0ef006cc6427c4e4fad464c77bfec358, type: 2}

@@ -18,6 +18,8 @@ namespace TheDescent.Inventory
 
         public string title;
 
+        [Tooltip("Optional find that no puzzle needs: one of the hidden records of earlier descents.")]
+        public bool secret;
         [TextArea(3, 8)]
         public string description;
     }

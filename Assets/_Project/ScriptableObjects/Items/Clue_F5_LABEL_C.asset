@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F5_LABEL_C
   floor: 5
   title: 'Bitki Etiketi: Yosun'
+  secret: 0
   description: "Saks\u0131ya ili\u015Ftirilmi\u015F plastik etiket:\n<b>YOSUN</b>
     \u2014 hat <b>C</b>\nSulama g\xFCnleri: <b>Per\u015Fembe, Pazar</b>"

@@ -44,10 +44,26 @@ namespace TheDescent.Core
             if (id == flag) StartCoroutine(Show());
         }
 
+        /// <summary>What the player worked out on the way changes the last lines, not the ending itself.</summary>
+        private string Epilogue()
+        {
+            var inventory = TheDescent.Inventory.InventoryManager.Instance;
+            var reasoning = TheDescent.Inventory.DeductionManager.Instance;
+            if (inventory == null || reasoning == null) return "";
+            int records = inventory.SecretsFound, all = inventory.SecretsTotal, links = reasoning.SolvedCount, allLinks = reasoning.TotalCount;
+            string line = records >= all && all > 0 ? completeEpilogue : links * 2 >= allLinks && allLinks > 0 ? awareEpilogue : "";
+            return (line.Length > 0 ? "\n\n" + line : "") +
+                   $"\n\n<size=75%><color=#8A9099>Gizli kayıt {records}/{all}  ·  Çıkarım {links}/{allLinks}</color></size>";
+        }
+
+        [TextArea(2, 6)] [SerializeField] private string completeEpilogue = "";
+        [TextArea(2, 6)] [SerializeField] private string awareEpilogue = "";
+        public void ConfigureEpilogue(string complete, string aware) { completeEpilogue = complete; awareEpilogue = aware; }
+
         private IEnumerator Show()
         {
             yield return new WaitForSeconds(delay);
-            ScreenOverlayUI.Instance.ShowEnding(title, body);
+            ScreenOverlayUI.Instance.ShowEnding(title, body + Epilogue());
         }
     }
 }

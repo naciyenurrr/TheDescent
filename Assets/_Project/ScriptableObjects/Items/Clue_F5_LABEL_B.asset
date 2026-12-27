@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F5_LABEL_B
   floor: 5
   title: "Bitki Etiketi: Sarma\u015F\u0131k"
+  secret: 0
   description: "Saks\u0131ya ili\u015Ftirilmi\u015F plastik etiket:\n<b>SARMA\u015EIK</b>
     \u2014 hat <b>B</b>\nSulama g\xFCnleri: <b>Sal\u0131, Cuma</b>"

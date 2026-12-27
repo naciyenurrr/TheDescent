@@ -46,6 +46,7 @@ namespace TheDescent.Player
         {
             // Volume follows posture every frame (cheap: one float).
             footsteps.VolumeScale = player.IsCrouching ? crouchVolume : player.IsRunning ? runVolume : 1f;
+            footsteps.PitchScale = player.IsCrouching ? 0.78f : player.IsRunning ? 1.12f : 1f;
         }
 
         private void OnStep() => NoiseSystem.Emit(transform.position, CurrentStepRadius, NoiseKind.Footstep);

@@ -19,6 +19,8 @@ MonoBehaviour:
   - text: "Ko\u011Fu\u015Ftakilerle tan\u0131\u015F: Mara'y\u0131 bul."
     completeFlag: F3_MET_MARA
     hint: "Mara <b>yemekhanede</b>, koridorun do\u011Fusunda."
+    softHint: "Yukar\u0131dan tan\u0131d\u0131\u011F\u0131n biri burada."
+    solution: "Yemekhanenin ortas\u0131nda duran Mara ile konu\u015F."
   - text: Muhbiri bul.
     completeFlag: F3_INFORMANT_KNOWN
     hint: "D\xF6rt kan\u0131t gerek: <b>ko\u011Fu\u015F listesi</b>, <b>yemekhane
@@ -26,21 +28,40 @@ MonoBehaviour:
       <b>anahtar</b>. Hepsine uyan tek bir ki\u015Fi var. Bulunca Mara'ya s\xF6yle.
       Birinin e\u015Fyalar\u0131n\u0131 kar\u0131\u015Ft\u0131r\u0131rken kimin bakt\u0131\u011F\u0131na
       dikkat et: muhbir g\xF6r\xFCrse n\xF6bet\xE7iye haber verir."
+    softHint: "Kim neredeydi, kim nereye uzanabilirdi, kim hi\xE7 burada de\u011Fildi?
+      Yalan s\xF6yleyen, defterin yazd\u0131\u011F\u0131n\u0131 bilmiyor."
+    solution: "Yusuf ve Ece revirdeydi, Mara \xC7ar\u015Famba geldi. Masa 3'te oturan
+      ve 23:30'a kadar \xE7ama\u015F\u0131rhanede olan tek ki\u015Fi <b>Kaan</b>.
+      Anahtar <b>Kurutucu 2</b>'nin filtresinde. Hepsini bulunca Mara'ya <b>Kaan</b>
+      de."
   - text: "Muhbirle y\xFCzle\u015F ve karar\u0131n\u0131 ver."
     completeFlag: F3_DECIDED
     hint: "Kaan <b>ko\u011Fu\u015Fta</b>, dolaplar\u0131n yan\u0131nda."
+    softHint: "Bir insan\u0131 ele veren de insand\u0131r. Ne yapaca\u011F\u0131n
+      sana kalm\u0131\u015F."
+    solution: "Ko\u011Fu\u015Fta Kaan'la konu\u015F: onu korursan t\xFCnel a\xE7\u0131l\u0131r,
+      n\xF6bet\xE7iye verirsen kap\u0131 a\xE7\u0131l\u0131r. Karar sonda kar\u015F\u0131na
+      \xE7\u0131kar."
   - text: "Asans\xF6r\xFCn kilidini a\xE7."
     completeFlag: F3_ELEVATOR_OPEN
     hint: "Kaan'\u0131 koruduysan: \xE7ama\u015F\u0131rhanenin bat\u0131 duvar\u0131ndaki
       \u0131zgaradan t\xFCnele gir (<b>e\u011Filerek</b>), bak\u0131m odas\u0131ndaki
       <b>asans\xF6r kilidi</b> kolunu \xE7ek."
+    softHint: "Duvarlar\u0131n arkas\u0131nda bir yol daha var."
+    solution: "\xC7ama\u015F\u0131rhanedeki \u0131zgaradan e\u011Filerek gir, t\xFCneli
+      sonuna kadar izle, bak\u0131m odas\u0131ndaki kolu \xE7ek."
   - text: "Mara'yla son kez konu\u015F."
     completeFlag: F3_MARA_PROMISE
     hint: Mara yemekhanede.
+    softHint: "Bir s\xF6z yar\u0131m kald\u0131."
+    solution: "Yemekhaneye d\xF6n\xFCp Mara ile konu\u015F; s\xF6yledi\u011Fi tarihi
+      unutma."
   - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F2
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
       \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+    softHint: "Say\u0131m bitti."
+    solution: "Asans\xF6r\xFC panelden \xE7a\u011F\u0131r ve in."
   elevatorUnlockFlag: F3_ELEVATOR_OPEN
   elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Ko\u011Fu\u015F
     3'te say\u0131m s\xFCr\xFCyor."

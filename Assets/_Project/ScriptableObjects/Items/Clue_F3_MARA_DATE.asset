@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F3_MARA_DATE
   floor: 3
   title: "Mara'n\u0131n Tarihi"
+  secret: 0
   description: "Bana verdi\u011Fin s\xF6z: \"Bir dahaki sefere ikimiz birden \xE7\u0131kaca\u011F\u0131z.\"\nTarih:
     <b>14 MART</b>. K\u0131rk\u0131nc\u0131 ini\u015Finden \xF6nceki gece."

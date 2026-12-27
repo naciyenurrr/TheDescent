@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F6_MAINT_LOG
   floor: 6
   title: "Bak\u0131m Defteri"
+  secret: 0
   description: "Kontrol odas\u0131ndaki defter, son sayfa:\n\"K1 \u2014 lens k\u0131r\u0131k,
     3 haftad\u0131r sinyal yok. Ar\u015Fiv kap\u0131s\u0131 ge\xE7ici olarak <b>K2</b>'ye
     devredildi.\"\nAlt\u0131nda imza: <b>Teknisyen 29</b>."

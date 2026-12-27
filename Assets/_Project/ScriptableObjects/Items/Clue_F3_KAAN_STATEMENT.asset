@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F3_KAAN_STATEMENT
   floor: 3
   title: "Kaan'\u0131n \u0130fadesi"
+  secret: 0
   description: "\"Sal\u0131 ak\u015Fam\u0131 yemekten sonra do\u011Fruca ko\u011Fu\u015Fa
     d\xF6nd\xFCm. \xC7ama\u015F\u0131rhaneye o gece hi\xE7 u\u011Framad\u0131m.\""

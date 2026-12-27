@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F3_SEATING
   floor: 3
   title: "Yemekhane Oturma D\xFCzeni"
+  secret: 0
   description: "SALI AK\u015EAM YEME\u011E\u0130\nMasa 1 (kap\u0131 yan\u0131): Defne,
     Yusuf <size=80%>(bo\u015F)</size>\nMasa 2: \u2014\nMasa 3 (anahtar panosunun
     \xF6n\xFC): <b>Kaan</b>, Ece <size=80%>(bo\u015F)</size>\nA\u015F\xE7\u0131n\u0131n

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89457f3050d807488be53586a9f9e88, type: 3}
+  m_Name: Deduction_DEDUCED_COUNTER
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.DeductionData
+  flag: DEDUCED_COUNTER
+  floor: 7
+  title: "41 bir isim de\u011Fil, saya\xE7"
+  conclusion: "Formda 41 yaz\u0131yor, duvarda 40 \xE7entik var. Bu yatakta k\u0131rk
+    kez uyand\u0131m. Bu, k\u0131rk birincisi."
+  first: {fileID: 11400000, guid: 0ef006cc6427c4e4fad464c77bfec358, type: 2}
+  second: {fileID: 11400000, guid: db6c76d2c7681c84e9a4fea62d4d3b2f, type: 2}

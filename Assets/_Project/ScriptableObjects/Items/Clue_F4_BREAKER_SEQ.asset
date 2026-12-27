@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F4_BREAKER_SEQ
   floor: 4
   title: "Acil Durum Kapatma S\u0131ras\u0131"
+  secret: 0
   description: "Ana \u015Falterin yan\u0131ndaki metal etiket:\nAC\u0130L DURUM KAPATMA
     SIRASI \u2014 <b>3 \xB7 1 \xB7 4 \xB7 2</b>\n<size=80%>Alt\u0131na kaz\u0131nm\u0131\u015F:
     \"ar\u015Fiv kap\u0131s\u0131 da bunu sorar\"</size>"

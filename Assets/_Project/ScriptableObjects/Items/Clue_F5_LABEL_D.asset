@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F5_LABEL_D
   floor: 5
   title: 'Bitki Etiketi: Ihlamur'
+  secret: 0
   description: "Saks\u0131ya ili\u015Ftirilmi\u015F plastik etiket:\n<b>IHLAMUR</b>
     \u2014 hat <b>D</b>\nSulama g\xFCnleri: <b>\xC7ar\u015Famba, Per\u015Fembe</b>"

@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F5_LABEL_A
   floor: 5
   title: "Bitki Etiketi: E\u011Frelti"
+  secret: 0
   description: "Saks\u0131ya ili\u015Ftirilmi\u015F plastik etiket:\n<b>E\u011ERELT\u0130</b>
     \u2014 hat <b>A</b>\nSulama g\xFCnleri: <b>Pazartesi, Per\u015Fembe</b>"

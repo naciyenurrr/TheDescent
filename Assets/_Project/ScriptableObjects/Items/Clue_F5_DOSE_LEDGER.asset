@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_DOSE_LEDGER
   floor: 5
   title: SK-7 Doz Defteri
+  secret: 0
   description: "\u0130la\xE7 laboratuvar\u0131ndaki defter. Her sat\u0131rda bir
     denek numaras\u0131 ve bir tarih.\n<b>41</b> numaral\u0131 sat\u0131rda 40 tik
     var. Yan\u0131ndaki not: \"G\xF6n\xFCll\xFC al\u0131m d\xFC\u015Ft\xFC. Dozlar

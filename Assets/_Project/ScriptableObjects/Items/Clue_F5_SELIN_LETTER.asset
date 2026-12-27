@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_SELIN_LETTER
   floor: 5
   title: "Bah\xE7\u0131van'\u0131n Yar\u0131m Mektubu"
+  secret: 0
   description: "Kay\u0131t odas\u0131ndaki masada, g\xF6nderilmemi\u015F bir mektup:\n\"Direkt\xF6r,
     art\u0131k kendime bile yalan s\xF6yleyemiyorum. Onlara hap ac\u0131y\u0131 al\u0131r
     diyorum; hap yaln\u0131zca onlar\u0131 al\u0131yor. K\u0131rk birinci kez ayn\u0131

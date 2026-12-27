@@ -18,9 +18,14 @@ MonoBehaviour:
   objectives:
   - text: "Bu katta birinin sakland\u0131\u011F\u0131n\u0131 duydun. Onu bul."
     completeFlag: F6_MET_TEO
-    hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>sa\u011Fdaki</b> kap\u0131dan kontrol
-      odas\u0131na gir, oradan kuzeydeki <b>bak\u0131m koridoruna</b> ge\xE7. Koridorun
-      dibinde biri saklan\u0131yor."
+    hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>soldaki</b> (do\u011Fu) kap\u0131dan
+      kontrol odas\u0131na gir, oradan kuzeydeki <b>bak\u0131m koridoruna</b> ge\xE7.
+      Koridorun dibinde biri saklan\u0131yor."
+    softHint: "Kameralar\u0131 iyi bilen biri, kameralar\u0131n g\xF6rmedi\u011Fi
+      yerde ya\u015Far."
+    solution: "Kontrol odas\u0131ndan kuzeydeki koridora \xE7\u0131k ve bat\u0131ya,
+      asans\xF6r kuyusunun arkas\u0131na y\xFCr\xFC. Mum \u0131\u015F\u0131\u011F\u0131n\u0131n
+      yan\u0131ndaki Teo ile konu\u015F."
   - text: "Ar\u015Fiv kap\u0131s\u0131n\u0131 g\xF6ren kameralar\u0131 d\xF6ng\xFCye
       al."
     completeFlag: F6_LOOP_SET
@@ -29,14 +34,25 @@ MonoBehaviour:
       <color=#E0A33A>[C]</color> ile e\u011Fil, ko\u015Fma. Kodlar\u0131 kontrol
       odas\u0131ndaki terminale gir. Teo'nun listesine k\xF6r\xFC k\xF6r\xFCne g\xFCvenme:
       kontrol odas\u0131ndaki <b>bak\u0131m defterini</b> oku."
+    softHint: "Bir liste ne zaman yaz\u0131ld\u0131ysa o g\xFCn\xFC anlat\u0131r.
+      Kap\u0131y\u0131 bug\xFCn kim izliyor? K\xF6r bek\xE7iyi oyalamak da m\xFCmk\xFCn."
+    solution: "K1 bozuk, yerine <b>K2</b> bak\u0131yor. Terminale K2, K3 ve K4'\xFCn
+      kodlar\u0131n\u0131 gir: <b>952</b>, <b>207</b>, <b>663</b>. Kontrol odas\u0131ndaki
+      <b>avlu hoparl\xF6r\xFC</b> G\xF6zc\xFC'y\xFC uzak k\xF6\u015Feye \xE7eker."
   - text: "Ar\u015Fivdeki kay\u0131tlar\u0131 izle."
     completeFlag: F6_SAW_TAPES
-    hint: "Ar\u015Fiv, asans\xF6r\xFCn <b>solundaki</b> kap\u0131. D\xF6ng\xFC kurulunca
-      kilidi a\xE7\u0131ld\u0131. \u0130\xE7erideki monit\xF6re bak."
+    hint: "Ar\u015Fiv, asans\xF6rden \xE7\u0131k\u0131nca <b>sa\u011Fdaki</b> (bat\u0131)
+      kap\u0131. D\xF6ng\xFC kurulunca kilidi a\xE7\u0131ld\u0131. \u0130\xE7erideki
+      monit\xF6re bak."
+    softHint: "Art\u0131k kimse o kap\u0131ya bakm\u0131yor."
+    solution: "Asans\xF6rden \xE7\u0131k\u0131nca sa\u011Fdaki (bat\u0131) kap\u0131dan
+      ar\u015Five gir, masadaki ekran\u0131 izle."
   - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F5
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
       \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+    softHint: "Kameralar d\xFCn\xFC g\xF6steriyor."
+    solution: "Asans\xF6r\xFC panelden \xE7a\u011F\u0131r ve in."
   elevatorUnlockFlag: F6_LOOP_SET
   elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130 \u2014 Kameralar
     asans\xF6r\xFC izliyor. \xD6nce d\xF6ng\xFCy\xFC kur."

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_PATIENT_41
   floor: 5
   title: "Hasta Dosyas\u0131: Denek 41"
+  secret: 0
   description: "Muayene odas\u0131ndaki dosya.\nDENEK 41 \u2014 Budama seans\u0131:
     <b>40</b>. Yan etki: r\xFCyalarda tekrar eden bir asans\xF6r.\nHekim notu: \"Denek
     her ini\u015Fte ayn\u0131 c\xFCmleyi kuruyor: 'Kay\u0131t 42'ye izin verme.'

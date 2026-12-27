@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F3_ROSTER
   floor: 3
   title: "Ko\u011Fu\u015F Listesi"
+  secret: 0
   description: "KO\u011EU\u015E 3 \u2014 MEVCUT\nDefne \u2014 2 y\u0131ld\u0131r
     \xB7 Kaan \u2014 3 y\u0131ld\u0131r\nYusuf, Ece \u2014 <b>Pazartesi'den beri
     revirde</b>\nEl yaz\u0131s\u0131yla eklenmi\u015F: <b>Mara (17)</b> \u2014 \xFCst

@@ -22,6 +22,10 @@ namespace TheDescent.Inventory
 
         public IReadOnlyList<ClueData> Clues => clues;
 
+        /// <summary>Hidden records found / in the game (shown in the journal, read by the endings).</summary>
+        public int SecretsFound => clues.FindAll(c => c.secret).Count;
+        public int SecretsTotal => clueDatabase.FindAll(c => c != null && c.secret).Count;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

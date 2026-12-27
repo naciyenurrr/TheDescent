@@ -1,7 +1,8 @@
 """Original tileable PBR textures for THE DESCENT. Run: blender -b --factory-startup --python make_textures.py -- <output folder>
 Every map is computed (Fourier-filtered noise wraps around, so nothing shows a seam):
   T_<name>_D.png colour, T_<name>_N.png normal (OpenGL), T_<name>_M.png metallic (R) + occlusion (G) + smoothness (A)."""
-import bpy, sys, numpy as np
+import bpy, sys, os, numpy as np
+ONLY=os.environ.get('TEX','')   # optional: write only this surface
 OUT=sys.argv[-1]; S=1024; y,x=np.mgrid[0:S,0:S]/S
 fx=np.fft.fftfreq(S)[None,:]*S; fy=np.fft.fftfreq(S)[:,None]*S; F=np.hypot(fx,fy); F[0,0]=1
 def norm(a): a=a-a.min(); return a/a.max()
@@ -20,6 +21,7 @@ def pits(seed,count,rmin,rmax):
 def lerp(a,b,t): return a+(b-a)*t[...,None]
 def col(*c): return np.array(c,float)
 def save(name,colour,height,smooth,metal=0,bump=1.0,occ=None):
+    if ONLY and name!=ONLY: return
     def wr(a,suffix,data,alpha=False):
         im=bpy.data.images.new(name+suffix,S,S,alpha=alpha); im.colorspace_settings.name='Non-Color' if data else 'sRGB'; b=np.ones((S,S,4),np.float32); b[...,:a.shape[2]]=np.clip(a,0,1); im.pixels=b.ravel(); im.filepath_raw=f'{OUT}/T_{name}{suffix}.png'; im.file_format='PNG'; im.save()
     wr(colour,'_D',False); dx=(np.roll(height,-1,1)-np.roll(height,1,1))*bump*60; dy=(np.roll(height,-1,0)-np.roll(height,1,0))*bump*60; n=np.stack([-dx,-dy,np.ones_like(dx)],-1); n/=np.linalg.norm(n,axis=2,keepdims=True); wr(n*.5+.5,'_N',True)
@@ -60,3 +62,7 @@ save('Fabric',c,wv*.012+fold*.10,.06+0*fold,bump=.7)
 p=pits(90,900,.004,.016); s1=noise(91,1.2,6,300); c=lerp(col(.13,.09,.06),col(.34,.25,.17),s1)*(.75+.5*p[...,None]); save('Soil',c,s1*.12+p*.07,.10+.05*s1,bump=1,occ=.7+.3*s1)
 # leaf: midrib and side veins
 u=np.abs(x-.5); vein=1-step(.004,.014,u); side=np.abs(((y-u*.9)*9)%1-.5); sv=(1-step(.02,.07,side))*step(.0,.02,u); c=lerp(col(.42,.60,.34),col(.60,.78,.46),noise(95,1.6,3,60)); c=lerp(c,col(.78,.88,.60),np.clip(vein+.45*sv,0,1)*.6); save('Leaf',c,-.05*vein-.02*sv+noise(96,1,10,80)*.02,.40-.1*sv,bump=1)
+# walkway plate: steel with staggered raised lozenges, dark dirt between them, rubbed bright on top
+n=10; u,v=x*n,y*n; a,b2=np.floor(u).astype(int),np.floor(v).astype(int); q=((a+b2)%2)==0; du,dv=u%1-.5,v%1-.5; p1=(du+dv)*.707; p2=(du-dv)*.707; along,across=np.where(q,p1,p2),np.where(q,p2,p1); loz=1-step(.75,1.0,np.sqrt((along/.44)**2+(across/.13)**2))
+c=lerp(col(.16,.155,.15),col(.27,.26,.25),noise(100,1.5,3,120)); c=lerp(c,col(.50,.49,.47),loz*(.5+.5*noise(101,1.6,3,60))); ro=step(.62,.78,noise(102,1.7,3,120)); c=lerp(c,col(.33,.18,.10),ro*.6)
+save('TreadPlate',c,loz*.07+fine*.006,.28+.25*loz-.15*ro,.6,bump=1,occ=.75+.25*loz)

@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_PUMP_PLATE
   floor: 5
   title: "Pompa Talimat\u0131"
+  secret: 0
   description: "Pompan\u0131n \xFCst\xFCndeki pirin\xE7 plaka:\n\"\xC7al\u0131\u015Fma
     bas\u0131nc\u0131 <b>5 bar</b>. Yaln\u0131zca <b>g\xFCn\xFCn hatlar\u0131n\u0131</b>
     a\xE7\u0131n.\nKuru hatta bas\u0131n\xE7 = patlama. Hidrolik kilit yaln\u0131zca

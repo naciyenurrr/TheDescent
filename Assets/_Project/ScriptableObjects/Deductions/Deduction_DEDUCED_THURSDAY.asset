@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89457f3050d807488be53586a9f9e88, type: 3}
+  m_Name: Deduction_DEDUCED_THURSDAY
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.DeductionData
+  flag: DEDUCED_THURSDAY
+  floor: 5
+  title: "G\xFCn\xFCn hatlar\u0131"
+  conclusion: "\xC7arp\u0131s\u0131z ilk g\xFCn Per\u015Fembe. Pompa yaln\u0131zca
+    o g\xFCn sulanan hatlarla 5 bara \xE7\u0131kar: etiketlerinde Per\u015Fembe yazanlar
+    a\xE7\u0131k, kalan\u0131 kapal\u0131."
+  first: {fileID: 11400000, guid: ebb72df11c435f643ac54067cf09726e, type: 2}
+  second: {fileID: 11400000, guid: 8df894500347f204ca1b72ae600274ff, type: 2}

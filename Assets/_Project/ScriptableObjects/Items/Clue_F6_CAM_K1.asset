@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F6_CAM_K1
   floor: 6
   title: Kamera K1 Kodu
+  secret: 0
   description: "Kamera dire\u011Fine kaz\u0131nm\u0131\u015F plaka (avlunun kuzeybat\u0131
     k\xF6\u015Fesi):\nKAMERA K1 \u2014 D\xD6NG\xDC KODU <b>418</b>"

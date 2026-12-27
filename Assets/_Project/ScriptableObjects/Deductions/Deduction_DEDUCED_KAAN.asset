@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89457f3050d807488be53586a9f9e88, type: 3}
+  m_Name: Deduction_DEDUCED_KAAN
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.DeductionData
+  flag: DEDUCED_KAAN
+  floor: 3
+  title: "Kaan yalan s\xF6yl\xFCyor"
+  conclusion: "\"\xC7ama\u015F\u0131rhaneye hi\xE7 u\u011Framad\u0131m\" dedi. Vardiya
+    defteri 22:00 \u2013 23:30 aras\u0131 orada oldu\u011Funu yaz\u0131yor."
+  first: {fileID: 11400000, guid: b3c6f116f725bc54299751cc36c6a36e, type: 2}
+  second: {fileID: 11400000, guid: cc7ea6cd5b60df54486dc36bcf1a0cb0, type: 2}

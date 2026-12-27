@@ -20,11 +20,18 @@ MonoBehaviour:
     completeFlag: F4_MET_BEKIR
     hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>do\u011Fudaki</b> \u015Falter odas\u0131na
       gir. U\u011Fultunun i\xE7inde biri \xE7al\u0131\u015F\u0131yor."
+    softHint: "U\u011Fultunun i\xE7inde insan sesi var."
+    solution: "Do\u011Fudaki kap\u0131dan \u015Falter odas\u0131na gir, Usta Bekir
+      ile konu\u015F."
   - text: "Kazan dairesini a\xE7: kap\u0131ya ve havaland\u0131rmaya g\xFC\xE7 ver."
     completeFlag: F4_BOILER_OPEN
     hint: "\u015Ealter odas\u0131ndaki panodan <b>Kap\u0131</b>y\u0131 ve <b>Havaland\u0131rma</b>y\u0131
       a\xE7. Panonun ekran\u0131nda y\xFCk ve kapasite yazar. Kapasiteyi a\u015Farsan
       sigorta atar ve makineler susar."
+    softHint: "Her anahtar bir pay yer. Paylar\u0131n toplam\u0131 makinelerin verdi\u011Fini
+      ge\xE7mesin."
+    solution: "Kapasite 4 birim. <b>Kap\u0131</b> (1) ve <b>Havaland\u0131rma</b>
+      (1) a\xE7\u0131k olsun; \u0131\u015F\u0131klar (1) a\xE7\u0131k kalabilir."
   - text: "\xDC\xE7\xFCnc\xFC jenerat\xF6r\xFC (G3) ana hatta ba\u011Fla."
     completeFlag: F4_G3_ONLINE
     hint: "G3, jenerat\xF6r salonunun bat\u0131s\u0131ndaki <b>kazan dairesinde</b>.
@@ -33,15 +40,25 @@ MonoBehaviour:
       \xE7evir. \u015Ealterin sesi Kazanc\u0131'y\u0131 odaya \xE7eker: <b>servis
       kap\u0131s\u0131ndan</b> \xE7\u0131k. Makineler susunca her ad\u0131m\u0131
       duyar, <b>ko\u015Fma</b>."
+    softHint: "\xDC\xE7\xFCnc\xFC makine, \xF6tekiler susmadan sesini uyduramaz.
+      Yerdeki sar\u0131 \xE7izgi nereye gidiyor?"
+    solution: "Ana \u015Falteri indir, servis kap\u0131s\u0131ndan \xE7\u0131k, ko\u015Fmadan
+      bat\u0131daki kazan dairesine git ve sar\u0131 \xE7izginin ucundaki <b>krank
+      kolunu</b> 30 saniye dolmadan \xE7evir."
   - text: "Asans\xF6re g\xFC\xE7 ver."
     completeFlag: F4_LIFT_POWERED
     hint: "Asans\xF6r motoru 6 birim ister; \xFC\xE7 jenerat\xF6r\xFCn toplam\u0131
       da 6. Panoda di\u011Fer her \u015Feyi kapat, sonra <b>Asans\xF6r</b>\xFC a\xE7.
       I\u015F\u0131klar s\xF6necek; Kazanc\u0131'n\u0131n lambas\u0131ndan uzak dur."
+    softHint: "Asans\xF6r her \u015Feyi ister. Ger\xE7ekten her \u015Feyi."
+    solution: "Panoda I\u015F\u0131klar, Kap\u0131 ve Havaland\u0131rma'y\u0131 kapat,
+      Asans\xF6r'\xFC a\xE7: 6 / 6."
   - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F3
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
       \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+    softHint: "Motorda g\xFC\xE7 var."
+    solution: "Asans\xF6r\xFC panelden \xE7a\u011F\u0131r ve in."
   elevatorUnlockFlag: F4_LIFT_POWERED
   elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Motorda g\xFC\xE7
     yok."

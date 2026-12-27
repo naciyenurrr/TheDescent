@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F6_TEO_LIST
   floor: 6
   title: Teo'nun Kamera Listesi
+  secret: 0
   description: "Teo'ya g\xF6re ar\u015Fiv kap\u0131s\u0131n\u0131 \xFC\xE7 kamera
     g\xF6r\xFCyor: <b>K1, K3, K4</b>.\n\xDC\xE7\xFCn\xFCn kodunu kontrol odas\u0131ndaki
     terminale girersen kameralar tekrar moduna ge\xE7er ve kap\u0131 a\xE7\u0131l\u0131r.\n\"Yanl\u0131\u015F

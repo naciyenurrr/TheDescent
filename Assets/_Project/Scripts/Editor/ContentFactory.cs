@@ -12,7 +12,7 @@ namespace TheDescent.EditorTools
     /// All story text lives here so it can be regenerated, but the resulting .asset files
     /// are ordinary ScriptableObjects that can also be edited by hand in the Inspector.
     /// </summary>
-    public static class ContentFactory
+    public static partial class ContentFactory
     {
         public const string DataRoot = "Assets/_Project/ScriptableObjects";
 
@@ -117,6 +117,9 @@ namespace TheDescent.EditorTools
             public List<ConditionalDialogue> mara = new List<ConditionalDialogue>();
             public List<ConditionalDialogue> registrar = new List<ConditionalDialogue>();
             public List<ClueData> allClues = new List<ClueData>();
+            public ClueData adaFile;
+            public Dictionary<int, Secret> secrets = new Dictionary<int, Secret>();
+            public List<DeductionData> deductions = new List<DeductionData>();
         }
 
         public static Content CreateAll()
@@ -205,6 +208,7 @@ namespace TheDescent.EditorTools
             c.registrar.Add(Cond("Soru", registrarQuestion));
 
             AssetDatabase.SaveAssets();
+            BuildMysteries(c);
             return c;
         }
 
@@ -240,12 +244,12 @@ namespace TheDescent.EditorTools
             c.floor6 = Floor("Floor_06_Surveillance", 6, "Gözetim Katı", "Kameralar seni yıllardır izliyor.", F6LoopSet,
                 new Color(0.04f, 0.06f, 0.1f), 0.018f, new Color(0.3f, 0.34f, 0.44f),
                 ("Bu katta birinin saklandığını duydun. Onu bul.", F6MetTeo,
-                 "Asansörden çıkınca <b>sağdaki</b> kapıdan kontrol odasına gir, oradan kuzeydeki <b>bakım koridoruna</b> geç. Koridorun dibinde biri saklanıyor."),
+                 "Asansörden çıkınca <b>soldaki</b> (doğu) kapıdan kontrol odasına gir, oradan kuzeydeki <b>bakım koridoruna</b> geç. Koridorun dibinde biri saklanıyor."),
                 ("Arşiv kapısını gören kameraları döngüye al.", F6LoopSet,
                  "Kodlar avludaki <b>kamera direklerinde</b> yazılı. Avluda kör bekçi <b>Gözcü</b> dolaşıyor: seni görmez ama duyar. <color=#E0A33A>[C]</color> ile eğil, koşma. " +
                  "Kodları kontrol odasındaki terminale gir. Teo'nun listesine körü körüne güvenme: kontrol odasındaki <b>bakım defterini</b> oku."),
                 ("Arşivdeki kayıtları izle.", F6SawTapes,
-                 "Arşiv, asansörün <b>solundaki</b> kapı. Döngü kurulunca kilidi açıldı. İçerideki monitöre bak."),
+                 "Arşiv, asansörden çıkınca <b>sağdaki</b> (batı) kapı. Döngü kurulunca kilidi açıldı. İçerideki monitöre bak."),
                 ("Asansörle aşağı in.", ArrivedF5,
                  "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
             c.floor6.elevatorLockedMessage = "ERİŞİM REDDEDİLDİ — Kameralar asansörü izliyor. Önce döngüyü kur.";
@@ -779,10 +783,14 @@ namespace TheDescent.EditorTools
                 ? N(id, line, null,
                     Ch("Teklifi kabul et. (Kayıt 42)", "accept", SetFlag(Ending42), SetFlag(F1Decided)),
                     Ch("Hayır. Döngüyü kırıyorum. İkimiz birden çıkacağız.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
+                    ChIf("Bu teklifi daha önce de gördüm. Kendime iki kez 'izin verme' yazdım.", "trap", new[] { D_Offer }, null, null, true),
                     Ch("Biraz düşüneyim.", ""))
                 : N(id, line, null,
                     Ch("Döngüyü kırıyorum. Yukarı çıkacağım.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
                     Ch("Biraz düşüneyim.", ""));
+            DialogueNode trap = N("trap", "(Hoparlörde bir kesik, sonra aynı kelimeler başka bir tonla.) ...Bunu fark eden ilk iniş bu. O hâlde ne yapacağını da biliyorsun.", null,
+                Ch("Döngüyü kırıyorum. İkimiz birden çıkacağız.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
+                Ch("Yine de kabul ediyorum. (Kayıt 42)", "accept", SetFlag(Ending42), SetFlag(F1Decided)));
             DialogueNode surface = N("surface", "(Uzun bir sessizlik.) ...Kırk kez sordum, ilk kez cevap verdin. Merdiven güneyde, YÜZEY yazan kapının ardında. Git.", "");
             DialogueNode accept = N("accept", "Akıllıca. Işıklar birazdan beyaza döner. Mara'ya söyleyeceğin bir şey varsa... hayır. Hatırlamayacaksın.", "");
 
@@ -792,11 +800,11 @@ namespace TheDescent.EditorTools
             var plainNodes = new List<DialogueNode>(Truth("decide")) { Decide("decide", plainLine, false), surface };
             var pillNodes = new List<DialogueNode>(Truth("decide"))
             {
-                Decide("decide", "Bahçıvan'ın hapını aldın. Unutmanın ne kadar kolay olduğunu biliyorsun." + offerTail, true), surface, accept
+                Decide("decide", "Bahçıvan'ın hapını aldın. Unutmanın ne kadar kolay olduğunu biliyorsun." + offerTail, true), trap, surface, accept
             };
             var handedNodes = new List<DialogueNode>(Truth("decide"))
             {
-                Decide("decide", "Kaan'ı nöbetçiye verdin. Bir canı bir kapıyla takas etmeyi biliyorsun." + offerTail, true), surface, accept
+                Decide("decide", "Kaan'ı nöbetçiye verdin. Bir canı bir kapıyla takas etmeyi biliyorsun." + offerTail, true), trap, surface, accept
             };
             DialogueData plain = Dialogue("DLG_Director_Truth", plainNodes.ToArray());
             DialogueData pill = Dialogue("DLG_Director_Offer_Pill", pillNodes.ToArray());
@@ -849,6 +857,7 @@ namespace TheDescent.EditorTools
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
             if (asset == null)
             {
+                if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(DataRoot, folder);
                 asset = ScriptableObject.CreateInstance<T>();
                 AssetDatabase.CreateAsset(asset, path);
             }

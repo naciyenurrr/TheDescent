@@ -21,6 +21,9 @@ MonoBehaviour:
     hint: "Asans\xF6rden \xE7\u0131k\u0131nca <b>g\xFCneydeki</b> geni\u015F a\xE7\u0131kl\u0131ktan
       ye\u015Fil \u0131\u015F\u0131kl\u0131 seraya gir. Bitkilerin aras\u0131nda
       beyaz \xF6nl\xFCkl\xFC biri var."
+    softHint: "Bu kadar ye\u015Filin bir bakan\u0131 olmal\u0131."
+    solution: "Seran\u0131n ortas\u0131ndaki masan\u0131n yan\u0131nda duran Dr.
+      Selin Aras ile konu\u015F."
   - text: "M\xFCh\xFCrl\xFC kay\u0131t odas\u0131n\u0131 a\xE7: seran\u0131n sulama
       bas\u0131nc\u0131n\u0131 ayarla."
     completeFlag: F5_PRESSURE_OK
@@ -29,19 +32,31 @@ MonoBehaviour:
       Bug\xFCn\xFCn hangi g\xFCn oldu\u011Funu do\u011Fudaki <b>ila\xE7 laboratuvar\u0131n\u0131n</b>
       takviminden \xF6\u011Fren. Yaln\u0131zca bug\xFCn\xFCn hatlar\u0131n\u0131
       a\xE7, sonra pompay\u0131 \xE7al\u0131\u015Ft\u0131r."
+    softHint: "Her hatt\u0131n bir rengi, her bitkinin bir g\xFCn\xFC var. Bug\xFCn
+      g\xFCnlerden ne?"
+    solution: "Bug\xFCn Per\u015Fembe. <b>A, C ve D</b> a\xE7\u0131k, <b>B</b> kapal\u0131
+      olmal\u0131: 2 + 2 + 1 = 5 bar. Sonra pompa kolunu \xE7ek."
   - text: "Kay\u0131t odas\u0131ndaki belgeleri oku."
     completeFlag: F5_READ_PROTOCOL
     hint: "Kay\u0131t odas\u0131, bat\u0131daki <b>muayene koridorunun</b> kuzey
       ucunda. Hidrolik kap\u0131 art\u0131k a\xE7\u0131k."
+    softHint: "Bas\u0131n\xE7 bir kap\u0131y\u0131 daha tutuyordu."
+    solution: "Bat\u0131daki muayene koridorunun sonundaki odada, masadaki k\u0131rm\u0131z\u0131
+      dosyay\u0131 oku."
   - text: "Bah\xE7\u0131van'\u0131 y\xFCzle\u015Ftir: belgeleri ona g\xF6ster."
     completeFlag: F5_SELIN_YIELDED
     hint: "Bah\xE7\u0131van asans\xF6r\xFCn iznini veriyor. Seraya d\xF6n ve onunla
       konu\u015F. <b>Budama Protokol\xFC</b> ve laboratuvardaki <b>doz defteri</b>
       yan\u0131nda olsun."
+    softHint: "Yalan\u0131 s\xF6yleyene kendi yaz\u0131s\u0131n\u0131 g\xF6ster."
+    solution: "Laboratuvar masas\u0131ndaki <b>doz defterini</b> de oku, sonra Selin'e
+      iki belgeyi birden g\xF6ster."
   - text: "Asans\xF6rle a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F4
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki panelden asans\xF6r\xFC
       \xE7a\u011F\u0131r, kabine gir ve a\u015Fa\u011F\u0131 in."
+    softHint: "Bah\xE7e seni b\u0131rak\u0131yor."
+    solution: "Asans\xF6r\xFC panelden \xE7a\u011F\u0131r ve in."
   elevatorUnlockFlag: F5_SELIN_YIELDED
   elevatorLockedMessage: "ASANS\xD6R K\u0130L\u0130TL\u0130 \u2014 Bah\xE7\u0131van'\u0131n
     onay\u0131 olmadan kimse a\u015Fa\u011F\u0131 inmez."

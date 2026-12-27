@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F2_NOTICE
   floor: 2
   title: "G\xFCvenlik Talimat\u0131"
+  secret: 0
   description: "G\xDCVENL\u0130K NOKTASI \u2014 TAL\u0130MAT 4\n\"Ar\u015Fivde iki
     <b>Avc\u0131</b> g\xF6rev yapar. Telsizle ba\u011Fl\u0131d\u0131rlar: biri izinsiz
     birini g\xF6r\xFCrse di\u011Feri de gelir.\"\n\"M\xFCd\xFCrl\xFCk kap\u0131s\u0131ndaki

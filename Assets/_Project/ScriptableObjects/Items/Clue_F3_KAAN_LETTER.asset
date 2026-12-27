@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F3_KAAN_LETTER
   floor: 3
   title: Dolaptaki Mektup
+  secret: 0
   description: "Kaan'\u0131n dolab\u0131nda, katlanm\u0131\u015F bir mektup: \"Baba,
     mektubun geldi. Annem iyi. Ne zaman geleceksin?\"\nZarf\u0131n \xFCst\xFCnde
     mor bir damga: <b>TES\u0130S POSTASI \u2014 \xD6D\xDCL 12</b>."

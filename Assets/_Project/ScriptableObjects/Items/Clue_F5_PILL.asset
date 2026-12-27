@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_PILL
   floor: 5
   title: "S\xFCk\xFBn (SK-7)"
+  secret: 0
   description: "Bah\xE7\u0131van'\u0131n verdi\u011Fi k\xFC\xE7\xFCk ye\u015Fil hap.
     Ambalaj\u0131nda yaln\u0131zca <b>SK-7 \u2014 S\xDCK\xDBN</b> yaz\u0131yor.\nYuttuktan
     sonra omuzlar\u0131n gev\u015Fedi. Bir \u015Fey hat\u0131rlamaya \xE7al\u0131\u015Ft\u0131n;

@@ -15,5 +15,6 @@ MonoBehaviour:
   id: F3_LAUNDRY_LOG
   floor: 3
   title: "\xC7ama\u015F\u0131rhane Vardiya Defteri"
+  secret: 0
   description: "SALI GECE VARD\u0130YASI\nDefne 22:00 \u2013 02:00\nKaan 22:00 \u2013
     23:30\nNot: <b>Kurutucu 2</b> o g\xFCn yaln\u0131zca gece vardiyas\u0131nda \xE7al\u0131\u015Ft\u0131r\u0131ld\u0131."

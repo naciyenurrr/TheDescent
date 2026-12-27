@@ -15,6 +15,18 @@ namespace TheDescent.Core
         public string completeFlag;
         [Tooltip("Shown when the player presses H while this step is active: where to go, what to do.")]
         [TextArea(2, 5)] public string hint;
+        [Tooltip("First press of H: a nudge that names no place and no answer.")]
+        [TextArea(1, 4)] public string softHint;
+        [Tooltip("Third press of H: how the step is solved.")]
+        [TextArea(2, 6)] public string solution;
+
+        /// <summary>Hints from vague to explicit; empty levels are left out.</summary>
+        public List<string> HintLevels()
+        {
+            var levels = new List<string>();
+            foreach (string s in new[] { softHint, hint, solution }) if (!string.IsNullOrEmpty(s)) levels.Add(s);
+            return levels;
+        }
     }
 
     /// <summary>

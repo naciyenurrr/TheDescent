@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F5_PROTOCOL
   floor: 5
   title: "Budama Protokol\xFC"
+  secret: 0
   description: "M\xDCH\xDCRL\xDC BELGE \u2014 TORTU PROGRAMI\n\n<b>BUDAMA PROTOKOL\xDC</b>\n1.
     Her ini\u015Fin sonunda denek SK-7 ile 'budan\u0131r': bir \xF6nceki ini\u015Fin
     an\u0131lar\u0131 silinir, beceriler kal\u0131r.\n2. Silinen an\u0131 yerine

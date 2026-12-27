@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F2_SAMPLE
   floor: 2
   title: "Sorgu Tutana\u011F\u0131"
+  secret: 0
   description: "SORGU TUTANA\u011EI \u2014 DENEK 41, \u0130N\u0130\u015E 38\n\"Denekten
     el yaz\u0131s\u0131 \xF6rne\u011Fi istendi. Denek tek bir c\xFCmle yazd\u0131:
     <b>'Bu sefer kendini hat\u0131rla.'</b>\"\nSorgulayan\u0131n notu: \"Kabul formundaki

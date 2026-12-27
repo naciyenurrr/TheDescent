@@ -119,6 +119,32 @@ namespace TheDescent.Animation
         {
             AddLean(spine, slouch, ref spineBase, ref spineOut);
             AddLean(Head, -slouch * 0.5f, ref headBase, ref headOut);
+            TurnHead();
+        }
+
+        /// <summary>Point the character is looking at, or null. Set by <see cref="Gaze"/>.</summary>
+        public Transform LookTarget { get; set; }
+        private float lookYaw, lookPitch;
+
+        /// <summary>Turns the head (never the body) towards <see cref="LookTarget"/>, within what a neck can do.</summary>
+        private void TurnHead()
+        {
+            float yaw = 0f, pitch = 0f;
+            if (LookTarget != null)
+            {
+                Vector3 to = transform.InverseTransformDirection(LookTarget.position - Head.position);
+                float y = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                if (Mathf.Abs(y) < 100f)
+                {
+                    yaw = Mathf.Clamp(y, -62f, 62f);
+                    pitch = Mathf.Clamp(Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg, -22f, 22f);
+                }
+            }
+            float k = 1f - Mathf.Exp(-5f * Time.deltaTime);
+            lookYaw = Mathf.Lerp(lookYaw, yaw, k); lookPitch = Mathf.Lerp(lookPitch, pitch, k);
+            if (Mathf.Abs(lookYaw) < 0.05f && Mathf.Abs(lookPitch) < 0.05f) return;
+            Head.rotation = Quaternion.AngleAxis(lookYaw, transform.up) * Quaternion.AngleAxis(-lookPitch, transform.right) * Head.rotation;
+            headOut = Head.localRotation; // so the next frame does not take this for a new animated pose
         }
 
         /// <summary>Adds a forward lean to the animated rotation. If the Animator did not write this frame (paused),

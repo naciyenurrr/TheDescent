@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89457f3050d807488be53586a9f9e88, type: 3}
+  m_Name: Deduction_DEDUCED_CYCLE
+  m_EditorClassIdentifier: Assembly-CSharp::TheDescent.Inventory.DeductionData
+  flag: DEDUCED_CYCLE
+  floor: 4
+  title: "Y\xFCk benim"
+  conclusion: "\u015Eemada kabin inerken G3 d\xF6ner, defterde her \xFCretimin yan\u0131nda
+    H\xFCcre 41 var. Ben indik\xE7e makine \xE7al\u0131\u015F\u0131yor, makine \xE7al\u0131\u015Ft\u0131k\xE7a
+    ben uyan\u0131yorum."
+  first: {fileID: 11400000, guid: 4764d58d4d0fc60409d6d88e98e638c4, type: 2}
+  second: {fileID: 11400000, guid: 4057f5812f29c7c4f856f419203fcbe4, type: 2}

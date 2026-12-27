@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F1_TRUTH
   floor: 1
   title: "M\xFCd\xFCr'\xFCn Sesi"
+  secret: 0
   description: "Tesisi y\xF6neten ses, Dr. Ilgaz Eren'in eski kay\u0131tlar\u0131.
     Program\u0131 o tasarlad\u0131, sonra kendini dene\u011Fe d\xF6n\xFC\u015Ft\xFCrd\xFC:
     <b>Denek 41</b>.\nM\xFCd\xFCr sensin. Ya da senden geriye kalan."

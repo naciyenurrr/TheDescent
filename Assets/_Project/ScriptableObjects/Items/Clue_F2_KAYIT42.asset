@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F2_KAYIT42
   floor: 2
   title: "Kay\u0131t 42 Tasla\u011F\u0131"
+  secret: 0
   description: "M\xDCD\xDCRL\xDCK TASLA\u011EI \u2014 <b>KAYIT 42</b>\n\"\xD6l\xE7\xFCm
     ba\u015Far\u0131l\u0131 say\u0131l\u0131rsa denek son kez silinir; d\xF6ng\xFC
     onun yerine kendi sesiyle s\xFCrer.\"\n\"Kar\u015F\u0131l\u0131\u011F\u0131nda

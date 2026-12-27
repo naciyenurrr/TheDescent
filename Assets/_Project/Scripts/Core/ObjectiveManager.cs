@@ -15,6 +15,9 @@ namespace TheDescent.Core
         /// <summary>Hint text for the current objective (empty when the step has none).</summary>
         public string CurrentHint { get; private set; } = string.Empty;
 
+        /// <summary>The same help in up to three steps, from a nudge to the solution.</summary>
+        public System.Collections.Generic.IReadOnlyList<string> CurrentHints { get; private set; } = new string[0];
+
         public event Action<string> ObjectiveChanged;
 
         private void Awake() => Instance = this;
@@ -41,6 +44,7 @@ namespace TheDescent.Core
             FloorEntry floor = FloorManager.Instance != null ? FloorManager.Instance.Current : null;
             string text = string.Empty;
             string hint = string.Empty;
+            var levels = new System.Collections.Generic.List<string>();
             if (floor != null && floor.data != null)
             {
                 foreach (ObjectiveStep step in floor.data.objectives)
@@ -49,12 +53,14 @@ namespace TheDescent.Core
                     {
                         text = step.text;
                         hint = step.hint;
+                        levels = step.HintLevels();
                         break;
                     }
                 }
             }
 
             CurrentHint = hint ?? string.Empty;
+            CurrentHints = levels;
             if (text == CurrentObjective) return;
             CurrentObjective = text;
             ObjectiveChanged?.Invoke(text);

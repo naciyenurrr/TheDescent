@@ -22,12 +22,19 @@ MonoBehaviour:
       k\xFC\xE7\xFCk masaya y\xFCr\xFC: \xFCst\xFCnde beyaz bir k\xE2\u011F\u0131t
       var. Yakla\u015F\u0131nca ekran\u0131n alt\u0131nda <color=#E0A33A>[E] K\xE2\u011F\u0131d\u0131
       oku</color> yaz\u0131s\u0131 \xE7\u0131kar, E'ye bas."
+    softHint: "Uyand\u0131\u011F\u0131n yerde sana b\u0131rak\u0131lm\u0131\u015F
+      bir \u015Fey var."
+    solution: "Masadaki k\xE2\u011F\u0131t: numaran <b>41</b>. Bunu akl\u0131nda
+      tut."
   - text: "Di\u011Fer mahk\xFBmlardan bilgi topla."
     completeFlag: F7_MARA_WARNED
     hint: "H\xFCcre kap\u0131n a\xE7\u0131k. D\u0131\u015Far\u0131 \xE7\u0131k ve
       salonun <b>do\u011Fu</b> taraf\u0131ndaki ortak alana (masalar ve sandalyeler)
       git. Orada dola\u015Fan ya\u015Fl\u0131 mahk\xFBm <b>17</b> ile konu\u015F:
       \"Memur'u nas\u0131l ge\xE7erim?\" diye sor."
+    softHint: "Bu kurallar\u0131 senden \xF6nce \xF6\u011Frenmi\u015F biri var."
+    solution: "Ortak alandaki 17 ile konu\u015F. \xD6\u011Frenece\u011Fin: Memur'a
+      isim de\u011Fil <b>numara</b> s\xF6ylenir."
   - text: "Kay\u0131t Memuru'na kendini kaydettir."
     completeFlag: F7_REGISTERED
     hint: "Kay\u0131t Memuru, salonun ortas\u0131nda, asans\xF6r\xFCn \xF6n\xFCndeki
@@ -35,12 +42,18 @@ MonoBehaviour:
       yaz\u0131yordu; unuttuysan <color=#E0A33A>[Tab]</color> ile defterine bak.
       Yanl\u0131\u015F cevap alarm \xE7ald\u0131r\u0131r, 3 yanl\u0131\u015Fta oyun
       biter."
+    softHint: "O senin kim oldu\u011Funu de\u011Fil, ne yazd\u0131\u011F\u0131n\u0131
+      bilmek istiyor."
+    solution: Memur'a "<b>Ben Denek 41'im</b>" de.
   - text: "Asans\xF6r\xFC \xE7a\u011F\u0131r ve a\u015Fa\u011F\u0131 in."
     completeFlag: ARRIVED_F6
     hint: "Asans\xF6r kap\u0131s\u0131n\u0131n sa\u011F\u0131ndaki k\xFC\xE7\xFCk
       paneldeki lamba art\u0131k ye\u015Fil. Panele <color=#E0A33A>E</color> ile
       bas, kap\u0131lar a\xE7\u0131l\u0131nca i\xE7eri gir ve kabindeki panelden
       a\u015Fa\u011F\u0131 in."
+    softHint: "Kay\u0131tl\u0131 olan\u0131 asans\xF6r ta\u015F\u0131r."
+    solution: "Kap\u0131n\u0131n sa\u011F\u0131ndaki paneli kullan, kabine gir, i\xE7erideki
+      panele bas."
   elevatorUnlockFlag: F7_REGISTERED
   elevatorLockedMessage: "ER\u0130\u015E\u0130M REDDED\u0130LD\u0130."
   fogColor: {r: 0.1, g: 0.11, b: 0.14, a: 1}

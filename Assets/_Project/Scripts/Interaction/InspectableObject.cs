@@ -24,6 +24,28 @@ namespace TheDescent.Interaction
         [Tooltip("If set, the object can only be inspected once this flag exists.")]
         [SerializeField] private string requiredFlag;
 
+        [Tooltip("Optional: the object is picked up, so this part disappears once the flag is set.")]
+        [SerializeField] private GameObject takenPart;
+
+        public void SetTakenPart(GameObject part) => takenPart = part;
+
+        private void Start()
+        {
+            if (takenPart == null) return;
+            ProgressionManager.Instance.Restored += HideIfTaken;
+            HideIfTaken();
+        }
+
+        private void OnDestroy()
+        {
+            if (takenPart != null && ProgressionManager.Instance != null) ProgressionManager.Instance.Restored -= HideIfTaken;
+        }
+
+        private void HideIfTaken()
+        {
+            if (!string.IsNullOrEmpty(flagToSet) && ProgressionManager.Instance.HasFlag(flagToSet)) { takenPart.SetActive(false); gameObject.SetActive(false); }
+        }
+
         public string Prompt => prompt;
         public Transform InteractionPoint => transform;
 
@@ -42,6 +64,7 @@ namespace TheDescent.Interaction
             if (InspectPanel.Instance != null) InspectPanel.Instance.Show(title, body);
             if (clue != null && InventoryManager.Instance != null) InventoryManager.Instance.AddClue(clue);
             if (!string.IsNullOrEmpty(flagToSet)) ProgressionManager.Instance.SetFlag(flagToSet);
+            if (takenPart != null) HideIfTaken();
         }
     }
 }

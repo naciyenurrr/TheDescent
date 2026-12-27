@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F3_HOOK_KEY
   floor: 3
   title: Kurutucudaki Anahtar
+  secret: 0
   description: "Kurutucu 2'nin t\xFCy filtresinin i\xE7inde, h\xE2l\xE2 \u0131l\u0131k
     bir anahtar.\nEtiketi: <b>KANCA 3 \u2014 N\xF6bet kul\xFCbesi, arka kap\u0131</b>.\nBiri
     onu kulland\u0131ktan sonra \xE7ama\u015F\u0131rlar\u0131n aras\u0131na saklam\u0131\u015F."

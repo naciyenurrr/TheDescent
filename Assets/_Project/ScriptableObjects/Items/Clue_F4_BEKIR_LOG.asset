@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F4_BEKIR_LOG
   floor: 4
   title: Bekir'in Vardiya Defteri
+  secret: 0
   description: "Ya\u011F lekeli bir defter:\n\"G3 yine d\xFC\u015Ft\xFC. Senkron
     yaln\u0131zca <b>bo\u015F hatta</b> tutuyor: ana \u015Falteri indir, \u015Falter
     <b>30 saniye</b> sonra kendini kurar.\"\n\"Kazanc\u0131 u\u011Fultuda sa\u011F\u0131r.

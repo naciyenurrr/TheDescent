@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F2_DOCS
   floor: 2
   title: Program Belgeleri
+  secret: 0
   description: "TORTU PROGRAMI \u2014 KURUCU DOSYA. Kenarlar el yaz\u0131s\u0131
     notlarla dolu; imza: <b>Dr. Ilgaz Eren</b>.\nSorgu tutana\u011F\u0131ndaki \xF6rne\u011Fi
     yan\u0131na koyuyorsun: ayn\u0131 e\u011Fik 'k', ayn\u0131 kapanmayan 'a', sat\u0131r

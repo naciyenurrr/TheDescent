@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F4_ENERGY_LEDGER
   floor: 4
   title: Enerji Defteri
+  secret: 0
   description: "Her sat\u0131r bir ini\u015F. Son sat\u0131r:\n<b>\u0130ni\u015F
     40 \u2014 Denek 41 \u2014 \xFCretim tamam. Kar\u015F\u0131 y\xFCk: H\xFCcre 41
     yeniden uyand\u0131r\u0131ld\u0131.</b>\n\xDCstteki otuz dokuz sat\u0131rda da

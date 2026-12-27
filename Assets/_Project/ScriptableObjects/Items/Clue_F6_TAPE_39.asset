@@ -15,6 +15,7 @@ MonoBehaviour:
   id: F6_TAPE_39
   floor: 6
   title: "Ar\u015Fiv Kayd\u0131: \u0130ni\u015F 39"
+  secret: 0
   description: "Ekranda bu kat\u0131n avlusu. Tarih damgas\u0131 kaz\u0131nm\u0131\u015F;
     k\xF6\u015Fede yaln\u0131zca <b>\u0130N\u0130\u015E 39</b> yaz\u0131yor.\nG\xF6r\xFCnt\xFCdeki
     mahk\xFBm sensin: ayn\u0131 y\xFCr\xFCy\xFC\u015F, sol elindeki ayn\u0131 yara

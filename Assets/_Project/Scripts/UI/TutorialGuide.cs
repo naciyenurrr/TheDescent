@@ -132,17 +132,30 @@ namespace TheDescent.UI
 
         private void OnJournal() => journalOpened = true;
 
+        // Hints open in steps: the first press only nudges, the next ones say more. A new objective starts over.
+        private int hintLevel = -1;
+        private string hintObjective;
+
         private void OnHint()
         {
             if (introOpen) return;
             hintUsed = true;
-            if (hintGroup.alpha > 0f) { HideHint(); return; }
+            string objective = ObjectiveManager.Instance.CurrentObjective;
+            var levels = ObjectiveManager.Instance.CurrentHints;
+            bool visible = hintGroup.alpha > 0f;
+            if (objective != hintObjective) { hintObjective = objective; hintLevel = -1; visible = false; }
 
-            string hint = ObjectiveManager.Instance.CurrentHint;
-            if (string.IsNullOrEmpty(hint)) hint = "Bu hedef için ipucu yok. Etrafı incele ve insanlarla konuş.";
-            hintLabel.text = $"<size=75%><color=#E0A33A>İPUCU</color>   <color=#8A9099>{ObjectiveManager.Instance.CurrentObjective}</color></size>\n{hint}";
+            // Hidden: show the level reached so far. Visible: one step further, or close after the last one.
+            if (visible && hintLevel >= levels.Count - 1) { HideHint(); return; }
+            if (visible || hintLevel < 0) hintLevel++;
+            hintLevel = Mathf.Clamp(hintLevel, 0, Mathf.Max(0, levels.Count - 1));
+
+            string hint = levels.Count > 0 ? levels[hintLevel] : "Bu hedef için ipucu yok. Etrafı incele ve insanlarla konuş.";
+            string more = hintLevel < levels.Count - 1 ? "<color=#E0A33A>[H]</color> daha açık ipucu" : "<color=#E0A33A>[H]</color> kapat";
+            string name = hintLevel == 0 ? "İPUCU" : hintLevel == 1 ? "YOL TARİFİ" : "ÇÖZÜM";
+            hintLabel.text = $"<size=75%><color=#E0A33A>{name}</color>  <color=#8A9099>{Mathf.Min(hintLevel + 1, Mathf.Max(1, levels.Count))}/{Mathf.Max(1, levels.Count)}   {objective}</color></size>\n{hint}\n<size=70%><color=#8A9099>{more}</color></size>";
             if (hintRoutine != null) StopCoroutine(hintRoutine);
-            hintRoutine = StartCoroutine(ShowHintFor(hintSeconds));
+            hintRoutine = StartCoroutine(ShowHintFor(hintSeconds + 3f * hintLevel));
         }
 
         private IEnumerator ShowHintFor(float seconds)
