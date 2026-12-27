@@ -260,6 +260,16 @@ public static class PlaytestF21
                 Talk(Named<NPCDialogue>("Director"), "Döngüyü kırıyorum");
                 sb.AppendLine($"SURFACE_OPEN={P.HasFlag("F1_SURFACE_OPEN")} DECIDED={P.HasFlag("F1_DECIDED")} E42={P.HasFlag("ENDING_42")} objective='{ObjectiveManager.Instance.CurrentObjective}'");
                 break;
+            case "decidetrap":
+                // the extra answer unlocked by linking two clues in the journal
+                P.SetFlag("DEDUCED_OFFER");
+                Player.Teleport(new Vector3(21.6f, Y1, -27f), Quaternion.Euler(0, 90, 0));
+                Talk(Named<NPCDialogue>("Director"), "Bu teklifi daha önce", "Yine de kabul");
+                sb.AppendLine($"E42={P.HasFlag("ENDING_42")} DECIDED={P.HasFlag("F1_DECIDED")}");
+                break;
+            case "fall":
+                Player.Teleport(new Vector3(30f, Y1 - 6f, -20f), Quaternion.identity);
+                break;
             case "decide42":
                 Player.Teleport(new Vector3(21.6f, Y1, -27f), Quaternion.Euler(0, 90, 0));
                 Talk(Named<NPCDialogue>("Director"), "Teklifi kabul");

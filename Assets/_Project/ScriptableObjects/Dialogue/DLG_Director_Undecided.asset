@@ -63,6 +63,29 @@ MonoBehaviour:
       - type: 0
         value: F1_DECIDED
         clue: {fileID: 0}
+    - text: "Bu teklifi daha \xF6nce de g\xF6rd\xFCm. Kendime iki kez 'izin verme'
+        yazd\u0131m."
+      nextNodeId: trap
+      condition:
+        requiredFlags:
+        - DEDUCED_OFFER
+        - F5_TOOK_PILL
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
+    - text: "Bu teklifi daha \xF6nce de g\xF6rd\xFCm. Kendime iki kez 'izin verme'
+        yazd\u0131m."
+      nextNodeId: trap
+      condition:
+        requiredFlags:
+        - DEDUCED_OFFER
+        - F3_HANDED_OVER
+        forbiddenFlags:
+        - F5_TOOK_PILL
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions: []
     - text: Biraz daha.
       nextNodeId: 
       condition:
@@ -71,6 +94,42 @@ MonoBehaviour:
         requiredClues: []
       hideIfUnavailable: 1
       actions: []
+    nextNodeId: 
+    onEnter: []
+  - id: trap
+    speaker: 
+    text: "(Hoparl\xF6rde bir kesik, sonra ayn\u0131 kelimeler ba\u015Fka bir tonla.)
+      ...Bunu fark eden ilk ini\u015F bu. O h\xE2lde ne yapaca\u011F\u0131n\u0131
+      da biliyorsun."
+    choices:
+    - text: "D\xF6ng\xFCy\xFC k\u0131r\u0131yorum. \u0130kimiz birden \xE7\u0131kaca\u011F\u0131z."
+      nextNodeId: surface
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: F1_SURFACE_OPEN
+        clue: {fileID: 0}
+      - type: 0
+        value: F1_DECIDED
+        clue: {fileID: 0}
+    - text: "Yine de kabul ediyorum. (Kay\u0131t 42)"
+      nextNodeId: accept
+      condition:
+        requiredFlags: []
+        forbiddenFlags: []
+        requiredClues: []
+      hideIfUnavailable: 1
+      actions:
+      - type: 0
+        value: ENDING_42
+        clue: {fileID: 0}
+      - type: 0
+        value: F1_DECIDED
+        clue: {fileID: 0}
     nextNodeId: 
     onEnter: []
   - id: surface

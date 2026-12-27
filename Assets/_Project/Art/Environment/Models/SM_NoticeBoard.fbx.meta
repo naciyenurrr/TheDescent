@@ -77,6 +77,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Dust
+    second: {fileID: 2100000, guid: c613cbc3f1a98ae489f31ce907d1b20a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Enamel
     second: {fileID: 2100000, guid: ba63ac714e950ee44a7d941b355eb92a, type: 2}
   - first:

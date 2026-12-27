@@ -14,6 +14,7 @@ namespace TheDescent.EditorTools
         // ===================================================================================== FLOOR 7: cold registry
         private static void DressFloor7(Transform f, ContentFactory.Content content)
         {
+            Dust(f, new Vector3(0, 2.2f, -8f), new Vector3(28f, 3.6f, 16f), 160);
             Transform p = Group("Dressing", f).transform, lights = f.Find("Lights");
             Color ink = M_TextDark;
 
@@ -135,6 +136,7 @@ namespace TheDescent.EditorTools
         // ===================================================================================== FLOOR 5: a garden that is dying
         private static void DressFloor5(Transform f, ContentFactory.Content content)
         {
+            Dust(f, new Vector3(0, 2.4f, -17.5f), new Vector3(24f, 4f, 15f), 140);
             Transform p = Group("Dressing", f).transform, lights = f.Find("Lights");
             // ---- one painted pipe per valve, from the manifold to its bed: the lines can be followed with the eye
             for (int i = 0; i < ContentFactory.F5Lines.Length; i++)
@@ -173,7 +175,7 @@ namespace TheDescent.EditorTools
             Note(f, "40 KEZ AYNI YÜZ", new Vector3(-9.21f, 1.6f, -8f), 270f, 0.45f, 0.3f, 0.6f, new Color(0.5f, 0.1f, 0.1f));
             // ---- record room
             Kit(p, "DeskLamp", -10.75f, 0.77f, 4.95f, 160f); Kit(p, "Typewriter", -6.45f, 0.77f, 6.65f, 270f); Kit(p, "FolderStack", -9.7f, 0.77f, 4.9f, 30f);
-            Stash(f, "5", new Vector3(-13.6f, 0, 4.2f), 90f, content.secrets[5]);
+            Stash(f, "5", new Vector3(12.6f, 0, 3.05f), 180f, content.secrets[5]);
             _ = lights;
         }
 
@@ -223,7 +225,7 @@ namespace TheDescent.EditorTools
                 Object.DestroyImmediate(BoxMinMax("CrankTrail", p, a, b, M["M_FloorPaint"]).GetComponent<Collider>());
             Note(f, "G3 DÜŞERSE:\nKRANK ELLE.\nÖNCE HAT BOŞ!", new Vector3(-16.43f, 1.65f, -18.6f), 270f, 0.55f, 0.6f, 0.7f, M_TextDark);
             PointLight("CrankGlow", lights, new Vector3(-18.3f, 1.8f, -17.2f), Palette.Amber, 1.4f, 2.6f);
-            Stash(f, "4", new Vector3(-25.4f, 0, -26.5f), 0f, content.secrets[4]);
+            Stash(f, "4", new Vector3(-16.75f, 0, -24.4f), 270f, content.secrets[4]);
             // ---- switch room: Bekir's corner
             Kit(p, "ToolBoard", 5.22f, 1.75f, -1.4f, 90f); Kit(p, "Toolbox", 6.4f, 1f, 0.4f, 20f); Kit(p, "FuseBox", 7.3f, 1.4f, 3.38f, 180f); Kit(p, "FuseBox", 12.4f, 1.4f, 3.38f, 180f);
             Kit(p, "Mug", 9.9f, 0.77f, -6.4f, 0f); Kit(p, "Radio", 8.95f, 0.77f, -6.8f, 0f); Kit(p, "DeskLamp", 9.95f, 0.77f, -6.85f, 0f); Kit(p, "WallClock", 13.98f, 3.4f, -6f, 270f); Kit(p, "Bin", 8.2f, 0, -7.2f, 0f);
@@ -235,6 +237,7 @@ namespace TheDescent.EditorTools
         // ===================================================================================== FLOOR 3: too many people, too little room
         private static void DressFloor3(Transform f, ContentFactory.Content content)
         {
+            Dust(f, new Vector3(0, 1.8f, -17f), new Vector3(30f, 3f, 14f), 160);
             Transform p = Group("Dressing", f).transform, lights = f.Find("Lights");
             Color ink = M_TextDark, red = new Color(0.6f, 0.14f, 0.1f), blue = new Color(0.15f, 0.25f, 0.5f);
             // ---- ward: every bunk belongs to somebody
@@ -278,6 +281,7 @@ namespace TheDescent.EditorTools
         // ===================================================================================== FLOOR 2: a labyrinth of paper
         private static void DressFloor2(Transform f, ContentFactory.Content content)
         {
+            Dust(f, new Vector3(0, 2f, -25f), new Vector3(34f, 3.4f, 24f), 200);
             Transform p = Group("Dressing", f).transform, lights = f.Find("Lights");
             Color paper = Palette.Paper, red = new Color(0.55f, 0.1f, 0.08f);
             // ---- checkpoint
@@ -326,6 +330,7 @@ namespace TheDescent.EditorTools
         // ===================================================================================== FLOOR 1: what all of it feeds
         private static void DressFloor1(Transform f, ContentFactory.Content content)
         {
+            Dust(f, new Vector3(0, 3f, -30f), new Vector3(30f, 5f, 24f), 160);
             Transform p = Group("Dressing", f).transform, lights = f.Find("Lights");
             Color cold = new Color(0.72f, 0.86f, 1f);
             // ---- the core, behind the breaker panel, and everything that runs into it

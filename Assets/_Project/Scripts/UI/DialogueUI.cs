@@ -23,6 +23,16 @@ namespace TheDescent.UI
         [SerializeField] private List<Button> choiceButtons = new List<Button>();
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private float charactersPerSecond = 55f;
+        [SerializeField] private Image accent;
+
+        /// <summary>Everyone speaks in their own colour (matched against the start of the name).</summary>
+        private static readonly (string name, Color colour)[] Voices =
+        {
+            ("Kayıt", new Color(0.62f, 0.76f, 0.86f)), ("Mara", new Color(0.88f, 0.64f, 0.23f)), ("Denek 17", new Color(0.88f, 0.64f, 0.23f)), ("17", new Color(0.88f, 0.64f, 0.23f)),
+            ("Teo", new Color(0.55f, 0.68f, 1f)), ("Denek 29", new Color(0.55f, 0.68f, 1f)), ("Dr", new Color(0.55f, 0.85f, 0.6f)), ("Selin", new Color(0.55f, 0.85f, 0.6f)),
+            ("Usta", new Color(1f, 0.55f, 0.32f)), ("Bekir", new Color(1f, 0.55f, 0.32f)), ("Kaan", new Color(0.86f, 0.5f, 0.46f)), ("Defne", new Color(0.93f, 0.68f, 0.74f)),
+            ("Müdür", new Color(0.9f, 0.9f, 0.95f)),
+        };
 
         private static readonly System.Globalization.CultureInfo Turkish = new System.Globalization.CultureInfo("tr-TR"); // i -> İ, ı -> I
         private DialogueManager manager;
@@ -32,8 +42,9 @@ namespace TheDescent.UI
         private bool hasChoices;
         private float shownAt;
 
-        public void Configure(CanvasGroup group, TMP_Text speaker, TMP_Text body, TMP_Text hint, List<Button> buttons, PlayerInputReader reader)
+        public void Configure(CanvasGroup group, TMP_Text speaker, TMP_Text body, TMP_Text hint, List<Button> buttons, PlayerInputReader reader, Image accentLine)
         {
+            accent = accentLine;
             panel = group; speakerLabel = speaker; bodyLabel = body; continueHint = hint; choiceButtons = buttons; input = reader;
         }
 
@@ -67,6 +78,9 @@ namespace TheDescent.UI
             panel.blocksRaycasts = true;
             panel.interactable = true;
             speakerLabel.text = speaker.ToUpper(Turkish);
+            Color voice = TheDescent.Core.Palette.Amber;
+            foreach (var v in Voices) if (speaker.StartsWith(v.name, System.StringComparison.OrdinalIgnoreCase)) { voice = v.colour; break; }
+            speakerLabel.color = accent.color = voice;
             shownAt = Time.unscaledTime;
 
             shownChoices.Clear();

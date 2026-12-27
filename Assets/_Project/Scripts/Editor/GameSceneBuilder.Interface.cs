@@ -79,6 +79,45 @@ namespace TheDescent.EditorTools
             return s;
         }
 
+        private static ParticleSystem Particles(string name, Transform parent, Vector3 at, string material, int max, float rate, Vector2 life, Vector2 size, Vector3 box)
+        {
+            GameObject g = Group(name, parent, at);
+            var ps = g.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.duration = 5f; main.loop = true; main.maxParticles = max; main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(life.x, life.y); main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f); main.startSpeed = 0f;
+            main.cullingMode = ParticleSystemCullingMode.PauseAndCatchup;
+            var emission = ps.emission; emission.rateOverTime = rate;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = box;
+            var fade = ps.colorOverLifetime; fade.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
+            fade.color = grad;
+            var r = g.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = M[material]; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            return ps;
+        }
+
+        /// <summary>Gölge is never quite solid: dark smoke trails behind him.</summary>
+        private static void Smoke(Transform body)
+        {
+            ParticleSystem ps = Particles("Smoke", body, new Vector3(0, 0.9f, 0), "M_Smoke", 60, 22f, new Vector2(1.4f, 2.6f), new Vector2(0.5f, 1.1f), new Vector3(0.45f, 1.6f, 0.45f));
+            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
+            v.x = new ParticleSystem.MinMaxCurve(-0.12f, 0.12f); v.y = new ParticleSystem.MinMaxCurve(0.05f, 0.35f); v.z = new ParticleSystem.MinMaxCurve(-0.12f, 0.12f);
+        }
+
+        /// <summary>A few slow specks of dust in the air of a room.</summary>
+        private static void Dust(Transform f, Vector3 centre, Vector3 size, int count)
+        {
+            ParticleSystem ps = Particles("Dust", f, centre, "M_Dust", count, count / 9f, new Vector2(7f, 11f), new Vector2(0.012f, 0.03f), size);
+            var main = ps.main; main.prewarm = true;
+            var v = ps.velocityOverLifetime; v.enabled = true;
+            v.x = new ParticleSystem.MinMaxCurve(-0.06f, 0.06f); v.y = new ParticleSystem.MinMaxCurve(-0.05f, 0.03f); v.z = new ParticleSystem.MinMaxCurve(-0.06f, 0.06f);
+        }
+
         private static void BuildSoundscape(GameObject systems)
         {
             AudioClip[] Four(string n) => Enumerable.Range(1, 4).Select(i => A[$"SFX_Step{n}_{i}"]).ToArray();

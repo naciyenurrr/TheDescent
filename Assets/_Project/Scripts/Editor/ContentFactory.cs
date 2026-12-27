@@ -779,11 +779,12 @@ namespace TheDescent.EditorTools
                 N("director", "Müdür sensin. Ya da senden geriye kalan. Bu tesisi kendini cezalandırmak için kurdun ve her seferinde nedenini unuttun.", next,
                     new[] { GiveClue(c.f1Truth), SetFlag(F1Truth) }),
             };
+            const string trapLine = "Bu teklifi daha önce de gördüm. Kendime iki kez 'izin verme' yazdım.";
             DialogueNode Decide(string id, string line, bool offer) => offer
                 ? N(id, line, null,
                     Ch("Teklifi kabul et. (Kayıt 42)", "accept", SetFlag(Ending42), SetFlag(F1Decided)),
                     Ch("Hayır. Döngüyü kırıyorum. İkimiz birden çıkacağız.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
-                    ChIf("Bu teklifi daha önce de gördüm. Kendime iki kez 'izin verme' yazdım.", "trap", new[] { D_Offer }, null, null, true),
+                    ChIf(trapLine, "trap", new[] { D_Offer }, null, null, true),
                     Ch("Biraz düşüneyim.", ""))
                 : N(id, line, null,
                     Ch("Döngüyü kırıyorum. Yukarı çıkacağım.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
@@ -815,7 +816,10 @@ namespace TheDescent.EditorTools
                     Ch("Döngüyü kırıyorum. Yukarı çıkacağım.", "surface", SetFlag(F1SurfaceOpen), SetFlag(F1Decided)),
                     ChIf("Teklifi kabul et. (Kayıt 42)", "accept", new[] { F5TookPill }, null, null, true, SetFlag(Ending42), SetFlag(F1Decided)),
                     ChIf("Teklifi kabul et. (Kayıt 42)", "accept", new[] { F3HandedOver }, new[] { F5TookPill }, null, true, SetFlag(Ending42), SetFlag(F1Decided)),
+                    ChIf(trapLine, "trap", new[] { D_Offer, F5TookPill }, null, null, true),
+                    ChIf(trapLine, "trap", new[] { D_Offer, F3HandedOver }, new[] { F5TookPill }, null, true),
                     Ch("Biraz daha.", "")),
+                trap,
                 N("surface", "Merdiven güneyde, YÜZEY yazan kapının ardında. Git.", ""),
                 N("accept", "Işıklar birazdan beyaza döner.", ""));
             DialogueData after = Dialogue("DLG_Director_After",

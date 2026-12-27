@@ -116,7 +116,13 @@ namespace TheDescent.UI
             titleRoutine = StartCoroutine(FadeTitle());
         }
 
-        private void OnClueAdded(ClueData clue) => ShowNotification($"Yeni ipucu: <color=#E0A33A>{clue.title}</color>   <size=80%><color=#8A9099>[Tab] Defter</color></size>");
+        private void OnClueAdded(ClueData clue)
+        {
+            string head = clue.secret ? "<color=#C58AE0>Gizli kayıt</color>" : "Yeni ipucu";
+            string link = DeductionManager.Instance != null && DeductionManager.Instance.HasOpenLink(clue)
+                ? "\n<size=80%><color=#7CC6E0>Bunu bildiğin başka bir şeyle bağlayabilirsin.</color></size>" : "";
+            ShowNotification($"{head}: <color=#E0A33A>{clue.title}</color>   <size=80%><color=#8A9099>[Tab] Defter</color></size>{link}");
+        }
 
         private void OnStateChanged(GameState previous, GameState current)
         {

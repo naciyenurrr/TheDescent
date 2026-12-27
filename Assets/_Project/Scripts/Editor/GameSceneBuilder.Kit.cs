@@ -45,6 +45,7 @@ namespace TheDescent.EditorTools
             M["M_GlassPort"] = Mat("M_GlassPort", new Color(0.08f, 0.11f, 0.13f), 0.3f, 0.94f);
             M["M_CoreGlow"] = Mat("M_CoreGlow", Color.white, 0f, 0.8f, emission: new Color(0.75f, 0.9f, 1f) * 3.2f);
             M["M_GlassClear"] = ClearGlass("M_GlassClear", new Color(0.75f, 0.9f, 0.9f, 0.22f));
+            M["M_Dust"] = TransparentUnlit("M_Dust", new Color(1f, 0.97f, 0.88f, 0.55f), SoftPuffTexture());
             M["M_Smoke"] = TransparentUnlit("M_Smoke", new Color(0.015f, 0.015f, 0.02f, 0.55f), SoftPuffTexture());
             string[] lines = { "A", "B", "C", "D" };
             Color[] paint = { new Color(0.75f, 0.2f, 0.16f), new Color(0.2f, 0.4f, 0.75f), new Color(0.85f, 0.68f, 0.18f), new Color(0.25f, 0.6f, 0.35f) };

@@ -183,7 +183,12 @@ namespace TheDescent.EditorTools
             BuildKeypadUI();
             BuildMainMenu();
             BuildSoundscape(systems);
-            foreach (CharacterAnimator c in world.GetComponentsInChildren<CharacterAnimator>(true)) c.gameObject.AddComponent<Gaze>();
+            // People look at you; guards must not give away that they "see" the player.
+            foreach (NPCDialogue who in world.GetComponentsInChildren<NPCDialogue>(true))
+            {
+                CharacterAnimator c = who.GetComponentInChildren<CharacterAnimator>(true) ?? who.GetComponentInParent<CharacterAnimator>(true);
+                if (c != null && c.GetComponent<Gaze>() == null) c.gameObject.AddComponent<Gaze>();
+            }
 
             var endSurface = systems.AddComponent<FlagEndingTrigger>();
             endSurface.Configure(ContentFactory.EndingSurface, "SON — YÜZEY",
@@ -279,7 +284,7 @@ namespace TheDescent.EditorTools
                 ["Band_Blue"] = Surface("M_BandBlue", "PaintedWall", new Color(0.36f, 0.44f, 0.5f), 0.33f),
                 ["Band_Green"] = Surface("M_BandGreen", "PaintedWall", new Color(0.38f, 0.5f, 0.42f), 0.33f),
                 ["Band_Rust"] = Surface("M_BandRust", "PaintedWall", new Color(0.62f, 0.45f, 0.38f), 0.33f),
-                ["M_Tile"] = Surface("M_Tile", "Tiles", new Color(0.78f, 0.8f, 0.78f), 0.5f),
+                ["M_Tile"] = Surface("M_Tile", "Tiles", new Color(0.6f, 0.63f, 0.6f), 0.5f),
                 ["M_Soil"] = Surface("M_Soil", "Soil", Color.white, 0.6f),
                 ["M_Leaf"] = Surface("M_Leaf", "Leaf", new Color(0.55f, 0.85f, 0.5f), 1f),
                 ["M_LeafDark"] = Surface("M_LeafDark", "Leaf", new Color(0.32f, 0.55f, 0.35f), 1f),
@@ -2457,9 +2462,10 @@ namespace TheDescent.EditorTools
                 cut.center = Vector3.up; cut.size = new Vector3(radius * 2f, 4f, radius * 2f); cut.area = 1; // Not Walkable
                 return new StalkerBehaviour.SafeZone { centre = spot, radius = radius };
             }
+            Smoke(golge.transform);
             golge.gameObject.AddComponent<StalkerBehaviour>().Configure(new[]
             {
-                Lit("Station", new Vector3(0, 0, -28f), 6.5f), Lit("Vestibule", new Vector3(0, 0, -5.8f), 5f),
+                Lit("Station", new Vector3(0, 0, -28f), 6.5f), Lit("Core", new Vector3(0, 0, -36f), 4.5f), Lit("Vestibule", new Vector3(0, 0, -5.8f), 5f),
                 Lit("Observation", new Vector3(-20f, 0, -27f), 5.5f), Lit("Result", new Vector3(20f, 0, -27f), 5.5f),
             }, corners, 1 << LayerEnvironment, ContentFactory.F1Records, ContentFactory.F1SurfaceOpen);
         }
@@ -2672,7 +2678,7 @@ namespace TheDescent.EditorTools
                 "<color=#8A9099>Bu binada yedi kat var ve tek çıkış yolu aşağıya inen asansör.</color>\n\n" +
                 "<color=#E0A33A>AMAÇ</color>\n" +
                 "Her katta ipucu topla, insanlarla konuş ve katın bekçisini geç. Bekçi seni onaylayınca asansör açılır ve bir alt kata inersin.\n" +
-                "<color=#8A9099>Sol üstteki <color=#E0A33A>HEDEF</color> yazısı sana sıradaki işi söyler. Takılırsan <color=#E0A33A>H</color> tuşuna bas.</color>",
+                "<color=#8A9099>Sol üstteki <color=#E0A33A>HEDEF</color> yazısı sana sıradaki işi söyler. Takılırsan <color=#E0A33A>H</color> tuşuna bas; her basışta biraz daha açık anlatır.\n\nHer katta isteğe bağlı bir <color=#E0A33A>kasa</color> var. Kodu yazılı değildir, öğrendiklerinden çıkar.</color>",
                 27, TextAlignmentOptions.TopLeft, new Vector2(0, 0), new Vector2(0.55f, 1), new Vector2(60, 110), new Vector2(-20, -140), text);
             Text("Controls", card.transform,
                 "<color=#E0A33A>KONTROLLER</color>\n" +
@@ -2683,7 +2689,7 @@ namespace TheDescent.EditorTools
                 "<color=#E0A33A>C</color><pos=32%>eğil (sessiz yürü)\n" +
                 "<color=#E0A33A>E</color><pos=32%>incele / konuş / kullan\n" +
                 "<color=#E0A33A>1 2 3 4</color><pos=32%>konuşmada cevap seç\n" +
-                "<color=#E0A33A>Tab</color><pos=32%>defter (ipuçların)\n" +
+                "<color=#E0A33A>Tab</color><pos=32%>defter: ipuçları, iki kanıtı bağla\n" +
                 "<color=#E0A33A>H</color><pos=32%>ipucu\n" +
                 "<color=#E0A33A>Esc</color><pos=32%>duraklat\n\n" +
                 "<size=85%><color=#8A9099>Üstteki pusula: <color=#E0A33A>K</color> kuzey, <color=#E0A33A>D</color> doğu, <color=#E0A33A>G</color> güney, <color=#E0A33A>B</color> batı</color></size>",
@@ -2714,16 +2720,23 @@ namespace TheDescent.EditorTools
 
             // ---- HUD ----
             RectTransform hud = Rect("HUD", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Image shade = Panel("InfoShade", hud, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -250), new Vector2(900, -24), Color.white);
+            shade.sprite = UiSprite("T_PanelFade"); shade.raycastTarget = false;
             TMP_Text floorLabel = Text("Floor", hud, "KAT 7", 24, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, -90), new Vector2(900, -40), muted);
             floorLabel.characterSpacing = 6;
             Panel("ObjectiveBar", hud, new Vector2(0, 1), new Vector2(0, 1), new Vector2(48, -100), new Vector2(52, -190), Palette.Amber);
             TMP_Text objective = Text("Objective", hud, "", 28, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(0, 1), new Vector2(66, -230), new Vector2(760, -96), text);
             Image promptBg = Panel("Prompt", hud, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-420, 150), new Vector2(420, 210), new Color(0.05f, 0.06f, 0.08f, 0.75f));
+            Panel("Accent", promptBg.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-60, 0), new Vector2(60, 2), Palette.Amber);
             TMP_Text prompt = Text("PromptText", promptBg.transform, "", 28, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, text);
             TMP_Text note = Text("Notification", hud, "", 28, TextAlignmentOptions.Top, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-520, -330), new Vector2(520, -230), text);
             TMP_Text title = Text("FloorTitle", hud, "", 76, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-900, -60), new Vector2(900, 340), text);
             title.characterSpacing = 8;
             Panel("Crosshair", hud, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-3, -3), new Vector2(3, 3), new Color(1, 1, 1, 0.35f));
+            Image ring = Panel("FocusRing", hud, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-24, -24), new Vector2(24, 24), Palette.Amber);
+            ring.sprite = UiSprite("T_FocusRing"); ring.raycastTarget = false;
+            CanvasGroup ringGroup = Group(ring.gameObject); ringGroup.alpha = 0f;
+            hud.gameObject.AddComponent<FocusMarker>().Configure(ring.rectTransform, ringGroup, interactor);
             var hudCtl = hud.gameObject.AddComponent<HUDController>();
             hudCtl.Configure(Group(hud.gameObject), floorLabel, objective, prompt, Group(promptBg.gameObject), note,
                 Group(note.gameObject), title, Group(title.gameObject), interactor);
@@ -2748,7 +2761,7 @@ namespace TheDescent.EditorTools
             // ---- Dialogue ----
             RectTransform dlg = Rect("Dialogue", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             Image box = Panel("Box", dlg, new Vector2(0.12f, 0), new Vector2(0.88f, 0), new Vector2(0, 40), new Vector2(0, 300), new Color(0.04f, 0.05f, 0.06f, 0.9f));
-            Panel("Accent", box.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -3), Vector2.zero, Palette.Amber);
+            Image accent = Panel("Accent", box.transform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -3), Vector2.zero, Palette.Amber);
             TMP_Text speaker = Text("Speaker", box.transform, "", 26, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -60), new Vector2(-40, -18), Palette.Amber);
             speaker.characterSpacing = 5;
             TMP_Text body = Text("Body", box.transform, "", 32, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(40, 40), new Vector2(-40, -70), text);
@@ -2759,13 +2772,15 @@ namespace TheDescent.EditorTools
                 float y = 320 + (3 - i) * 72;
                 buttons.Add(Button($"Choice{i + 1}", dlg, "", new Vector2(0.12f, 0), new Vector2(0.88f, 0), new Vector2(0, y), new Vector2(0, y + 62), 28, hoverSelects: false));
             }
-            dlg.gameObject.AddComponent<DialogueUI>().Configure(Group(dlg.gameObject), speaker, body, hint, buttons, input);
+            dlg.gameObject.AddComponent<DialogueUI>().Configure(Group(dlg.gameObject), speaker, body, hint, buttons, input, accent);
 
             // ---- Inspect (document) ----
             Image inspectBg = Panel("Inspect", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.82f));
-            Image paper = Panel("Paper", inspectBg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-520, -380), new Vector2(520, 380), Palette.Paper);
-            TMP_Text inspectTitle = Text("Title", paper.transform, "", 40, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(60, -120), new Vector2(-60, -50), Palette.Ink);
-            TMP_Text inspectBody = Text("Body", paper.transform, "", 30, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(60, 80), new Vector2(-60, -140), Palette.Ink);
+            Image paper = Panel("Paper", inspectBg.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-560, -430), new Vector2(560, 430), Color.white);
+            paper.sprite = UiSprite("T_PaperSheet");
+            TMP_Text inspectTitle = Text("Title", paper.transform, "", 40, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(80, -130), new Vector2(-80, -60), Palette.Ink);
+            TMP_Text inspectBody = Text("Body", paper.transform, "", 30, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(80, 80), new Vector2(-80, -150), Palette.Ink);
+            inspectBody.enableAutoSizing = true; inspectBody.fontSizeMax = 30; inspectBody.fontSizeMin = 20;
             Text("Hint", paper.transform, "[E] kapat", 22, TextAlignmentOptions.BottomRight, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-300, 24), new Vector2(-40, 60), Palette.Ink * 0.7f);
             inspectBg.gameObject.AddComponent<InspectPanel>().Configure(Group(inspectBg.gameObject), inspectTitle, inspectBody, input);
 
@@ -2911,7 +2926,7 @@ namespace TheDescent.EditorTools
             Button settings = Button("Settings", menuBg.transform, "Ayarlar", a, a, new Vector2(120, -140), new Vector2(560, -70), 32);
             Button quit = Button("Quit", menuBg.transform, "Çıkış", a, a, new Vector2(120, -230), new Vector2(560, -160), 32);
             TMP_Text error = Text("Error", menuBg.transform, "", 22, TextAlignmentOptions.TopLeft, a, a, new Vector2(124, -310), new Vector2(1100, -250), new Color(0.9f, 0.45f, 0.35f));
-            Text("Version", menuBg.transform, "sürüm 1.3 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
+            Text("Version", menuBg.transform, "sürüm 2.0 · Kat 7–1 · iki son", 18, TextAlignmentOptions.BottomLeft, Vector2.zero, Vector2.zero, new Vector2(124, 30), new Vector2(1000, 60), muted);
 
             // ---- confirm: new game over an existing save ----
             Image confirmBg = Panel("ConfirmNewGame", ui, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.85f));

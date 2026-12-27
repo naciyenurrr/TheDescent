@@ -103,6 +103,18 @@ namespace TheDescent.AI
             Threat = threat;
             Hunted = hunted;
             PlayerPresentation.Hunted = hunted;
+            CatchFall();
+        }
+
+        /// <summary>Safety net: whoever ends up below the floor (pushed through a wall, for instance) is put back at the checkpoint.</summary>
+        private void CatchFall()
+        {
+            if (!hasCheckpoint || capturing || !GameStateManager.Instance.IsPlaying) return;
+            var player = PlayerController.Instance;
+            var floor = FloorManager.Instance != null ? FloorManager.Instance.Current : null;
+            if (player == null || floor == null || player.transform.position.y > floor.root.transform.position.y - 3f) return;
+            Debug.LogWarning("Player below the floor: returned to the checkpoint.");
+            player.Teleport(checkpointPosition, checkpointRotation);
         }
 
         private void OnCaptured(GuardAI guard)
