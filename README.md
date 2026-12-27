@@ -126,5 +126,3 @@ bu proje için betiklerle yapıldı (`Tools/Blender/Characters`). Eğilme, tesli
  Unity paketleri (URP, Cinemachine, AI Navigation, Input System, TextMeshPro) Unity'nin kendi paketleri.
 
 - **Yazı tipi:** Liberation Sans (SIL Open Font License 1.1)
-- **Yapay zekâ kullanımı:** Kod, hikâye metinleri, 3B modeller ve ses efektleri Claude (Anthropic) yardımıyla
-  üretildi.
