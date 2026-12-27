@@ -16,8 +16,8 @@ MonoBehaviour:
   floor: 2
   title: "G\xFCvenlik Talimat\u0131"
   secret: 0
-  description: "G\xDCVENL\u0130K NOKTASI \u2014 TAL\u0130MAT 4\n\"Ar\u015Fivde iki
-    <b>Avc\u0131</b> g\xF6rev yapar. Telsizle ba\u011Fl\u0131d\u0131rlar: biri izinsiz
-    birini g\xF6r\xFCrse di\u011Feri de gelir.\"\n\"M\xFCd\xFCrl\xFCk kap\u0131s\u0131ndaki
+  description: "G\xDCVENL\u0130K NOKTASI \u2014 TAL\u0130MAT 4\n\"Raflar\u0131 <b>Ar\u015Fivci</b>
+    bekler. G\xF6z\xFC yoktur, borusu her sesi toplar. Yakalad\u0131\u011F\u0131n\u0131n
+    elindeki <b>son belgeyi</b> yerine koyar.\"\n\"M\xFCd\xFCrl\xFCk kap\u0131s\u0131ndaki
     terminal \xFC\xE7 a\u015Famal\u0131d\u0131r. <b>Hatal\u0131 giri\u015F alarm
     verir</b> ve s\u0131ray\u0131 s\u0131f\u0131rlar.\""

@@ -41,6 +41,9 @@ namespace TheDescent.AI
 
         public override string HudHint => "ona dön ya da ışığa gir";
 
+        public override string HudLabel => Guard.State == GuardState.Frozen ? "GÖLGE DURDU — GÖZÜNÜ AYIRMA" : "GÖLGE YAKLAŞIYOR";
+        public override string OnPlayerTaken() => "Sırtını döndüğün anda karanlık üstüne kapandı.\nEn başta, ışığın altında uyandın.";
+
         public override void OnGuardReset() => stared = 0f;
 
         // It never hears or answers alarms: everything is decided here, so Think always returns true.

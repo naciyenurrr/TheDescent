@@ -20,7 +20,7 @@ public static class PlaytestF6
     static PlayerController Player => PlayerController.Instance;
     static PlayerInteractor Interactor => Object.FindFirstObjectByType<PlayerInteractor>();
     static ProgressionManager P => ProgressionManager.Instance;
-    static GuardAI Gozcu => GuardAI.All.First(g => g.Config.displayName == "Gözcü");
+    static WatchingEye Eye => Object.FindFirstObjectByType<WatchingEye>();
 
     public static string Main(string stage)
     {
@@ -47,31 +47,12 @@ public static class PlaytestF6
                 dm.NodeShown += log;
                 teo.Interact(Interactor);
                 sb.AppendLine("teo -> " + last);
-                dm.Choose(Node(dm).choices[1]); sb.AppendLine("  gozcu -> " + last);
+                dm.Choose(Node(dm).choices[1]); sb.AppendLine("  goz -> " + last);
                 dm.Continue(); sb.AppendLine("  -> " + last);
                 dm.Continue(); sb.AppendLine("  -> " + last);
                 dm.Continue();
                 dm.NodeShown -= log;
                 sb.AppendLine($"MET_TEO={P.HasFlag("F6_MET_TEO")} teoList={Has("F6_TEO_LIST")} state={GameStateManager.Instance.State} objective='{ObjectiveManager.Instance.CurrentObjective}'");
-                break;
-            }
-            case "hear":
-            {
-                // Put the player 3 m from Gözcü and emit the noises a crouched / walking / running step makes.
-                GuardAI g = Gozcu;
-                Vector3 pos = g.transform.position + g.transform.right * 3f; pos.y = Y;
-                Player.Teleport(pos, Quaternion.identity);
-                NoiseSystem.Emit(pos, 1.6f, NoiseKind.Footstep);
-                sb.AppendLine($"crouch step @3m: state={g.State} susp={g.Suspicion:F2} (expected: not heard)");
-                NoiseSystem.Emit(pos, 5f, NoiseKind.Footstep);
-                sb.AppendLine($"walk step @3m queued: susp={g.Suspicion:F2}");
-                break;
-            }
-            case "run":
-            {
-                GuardAI g = Gozcu;
-                for (int i = 0; i < 3; i++) NoiseSystem.Emit(Player.transform.position, 12f, NoiseKind.Footstep);
-                sb.AppendLine($"3 running steps queued: state={g.State} susp={g.Suspicion:F2}");
                 break;
             }
             case "codes":
@@ -113,9 +94,8 @@ public static class PlaytestF6
             }
             case "afterloop":
             {
-                var door = Object.FindFirstObjectByType<SlidingDoor>();
-                var rot = Object.FindFirstObjectByType<Rotator>();
-                sb.AppendLine($"door open={door.IsOpen} panelLocalZ={door.transform.Find("Panel").localPosition.z:F2} searchlight rotating={rot.enabled}");
+                var door = Object.FindObjectsByType<SlidingDoor>(FindObjectsSortMode.None).First(d => Mathf.Abs(d.transform.position.y - Y) < 5f);
+                sb.AppendLine($"door open={door.IsOpen} panelLocalZ={door.transform.Find("Panel").localPosition.z:F2} eye={Eye.State}");
                 break;
             }
             case "confront":
@@ -164,9 +144,9 @@ public static class PlaytestF6
             }
         }
 
-        GuardAI gz = GuardAI.All.FirstOrDefault(g => g.Config.displayName == "Gözcü");
+        WatchingEye gz = Eye;
         sb.AppendLine($"[{stage}] t={Time.time:F1} game={GameStateManager.Instance.State} floor={FloorManager.Instance.Current.data.floorNumber} player={Player.transform.position} " +
-                      (gz != null ? $"gozcu={gz.State} susp={gz.Suspicion:F2} pos={gz.transform.position} dist={gz.DistanceToPlayer:F1} captures={CaptureManager.Instance.CaptureCount}" : "no gozcu"));
+                      (gz != null ? $"eye={gz.State} level={gz.Level:F2} captures={CaptureManager.Instance.CaptureCount}" : "no eye"));
         return sb.ToString();
     }
 

@@ -214,7 +214,7 @@ namespace TheDescent.EditorTools
 
         // =====================================================================================
         //  FLOOR 6 — SURVEILLANCE ("Gözetim Katı")
-        //  Teo (Denek 29), the blind guardian Gözcü, the camera-loop terminal, the archive tapes.
+        //  Teo (Denek 29), the Eye on its rail, the camera-loop terminal, the archive tapes.
         // =====================================================================================
         private static void BuildFloor6Content(Content c)
         {
@@ -227,7 +227,7 @@ namespace TheDescent.EditorTools
                     $"Kamera direğine kazınmış plaka ({cam.where}):\nKAMERA {cam.id} — DÖNGÜ KODU <b>{cam.code}</b>");
             }
             c.teoList = Clue("F6_TEO_LIST", "Teo'nun Kamera Listesi", 6,
-                "Teo'ya göre arşiv kapısını üç kamera görüyor: <b>K1, K3, K4</b>.\nÜçünün kodunu kontrol odasındaki terminale girersen kameralar tekrar moduna geçer ve kapı açılır.\n\"Yanlış kod girersen alarm çalar. O zaman O gelir.\"");
+                "Teo'ya göre arşiv kapısını üç kamera görüyor: <b>K1, K3, K4</b>.\nÜçünün kodunu kontrol odasındaki terminale girersen kameralar tekrar moduna geçer ve kapı açılır.\n\"Yanlış kod girersen alarm çalar. O zaman O uyanır.\"");
             c.maintenanceLog = Clue("F6_MAINT_LOG", "Bakım Defteri", 6,
                 "Kontrol odasındaki defter, son sayfa:\n\"K1 — lens kırık, 3 haftadır sinyal yok. Arşiv kapısı geçici olarak <b>K2</b>'ye devredildi.\"\nAltında imza: <b>Teknisyen 29</b>.");
             c.tape39 = Clue("F6_TAPE_39", "Arşiv Kaydı: İniş 39", 6,
@@ -246,7 +246,7 @@ namespace TheDescent.EditorTools
                 ("Bu katta birinin saklandığını duydun. Onu bul.", F6MetTeo,
                  "Asansörden çıkınca <b>soldaki</b> (doğu) kapıdan kontrol odasına gir, oradan kuzeydeki <b>bakım koridoruna</b> geç. Koridorun dibinde biri saklanıyor."),
                 ("Arşiv kapısını gören kameraları döngüye al.", F6LoopSet,
-                 "Kodlar avludaki <b>kamera direklerinde</b> yazılı. Avluda kör bekçi <b>Gözcü</b> dolaşıyor: seni görmez ama duyar. <color=#E0A33A>[C]</color> ile eğil, koşma. " +
+                 "Kodlar avludaki <b>kamera direklerinde</b> yazılı. Avlunun tavanındaki rayda <b>Göz</b> geziyor: sağırdır, yalnızca ışık konisinin içini görür. Işığın dışında kal, duvarların arkasına geç. " +
                  "Kodları kontrol odasındaki terminale gir. Teo'nun listesine körü körüne güvenme: kontrol odasındaki <b>bakım defterini</b> oku."),
                 ("Arşivdeki kayıtları izle.", F6SawTapes,
                  "Arşiv, asansörden çıkınca <b>sağdaki</b> (batı) kapı. Döngü kurulunca kilidi açıldı. İçerideki monitöre bak."),
@@ -267,26 +267,26 @@ namespace TheDescent.EditorTools
                 N("s2", "Arşive bak. Gördüğüne inanma. Ya da inan. Burada ikisi de aynı kapıya çıkıyor.", ""));
 
             DialogueData teoConfront = Dialogue("DLG_Teo_Confront",
-                N("start", "Yine mi sen? Kodları buldun mu? Eğil, diyorum, eğil!", null,
+                N("start", "Yine mi sen? Kodları buldun mu? Işıktan uzak dur, diyorum!", null,
                     ChCond("Bakım defterine göre K1 üç haftadır bozuk. İmza: Teknisyen 29.", "truth", new[] { c.maintenanceLog }),
                     Ch("Neden bana yardım ediyorsun?", "why"),
                     Ch("Sonra konuşuruz.", "bye")),
-                N("truth", "(Uzun bir sessizlik. Tık... tık... uzaktan Gözcü'nün sesi.) ...Demek okuyorsun. İyi.", "truth2"),
+                N("truth", "(Uzun bir sessizlik. Uzakta, rayın üstünde bir motor vızıldıyor.) ...Demek okuyorsun. İyi.", "truth2"),
                 N("truth2", "Evet, defteri ben yazdım. K1 kör. Kapıyı K2 görüyor. Seni denemem gerekiyordu. Geçen sefer listeye körü körüne güvendin ve...", "truth3"),
                 N("truth3", "Boş ver. Doğru liste: <b>K2, K3, K4</b>. Bu sefer işe yarasın.", "",
                     onEnter: new[] { SetFlag(F6TeoTruth) }),
                 N("why", "Yardım mı? (Gülüyor.) Burada kimse kimseye yardım etmez. Ben sadece sonunu görmek istiyorum. Bu sefer farklı mı bitecek?", ""),
-                N("bye", "Sessiz ol. O hep dinliyor.", ""));
+                N("bye", "Gölgede kal. O hep bakıyor.", ""));
 
             DialogueData teoFirst = Dialogue("DLG_Teo_First",
-                N("start", "Şşşt! Eğil! (Fısıltıyla) Duyuyor musun? Tık... tık... Gözcü. Kör ama her adımını duyar.", null,
+                N("start", "Işıktan çekil! (Seni duvarın dibine çekiyor.) Duyuyor musun? Rayın üstünde bir motor. Göz. Sağırdır, istediğin kadar bağır. Ama ışığı değerse seni görür.", null,
                     Ch("Sen kimsin?", "who"),
-                    Ch("Gözcü ne?", "gozcu"),
+                    Ch("Göz ne?", "goz"),
                     Ch("Buradan nasıl aşağı inerim?", "down")),
                 N("who", "Yirmi dokuz. Eskiden bu kameraları ben kurardım. Şimdi onlar beni izliyor. Sen... yüzün tanıdık. Daha önce burada mıydın?", "down"),
-                N("gozcu", "Avludaki bekçi. Gözleri yok, kulakları var. Koşarsan tüm avlu duyar. Eğilirsen dibinden geçebilirsin. Yakalarsa uyandığında yine asansörün önündesin. Ama her seferinde biraz daha az şey hatırlarsın.", "down"),
+                N("goz", "Avlunun tavanında, rayda gezen bir kamera. Gördüğü tek yer ışığının içi. Seni görürse avlu kapısını indirir ve kırmızıya döner. O zaman bir duvarın arkasına geç, sabret. Kırmızı ışıkta kalırsan yine asansörün önünde uyanırsın.", "down"),
                 N("down", "Asansörü kameralar izliyor, döngüye almadan inemezsin. Önce arşiv kapısını gören kameraları tekrar moduna al.", "list"),
-                N("list", "Kapıyı üç kamera görüyor: <b>K1, K3 ve K4</b>. Kodları direklerde yazar. Kontrol odasındaki terminale gir. Yanlış kod girersen alarm çalar... ve O gelir.", "",
+                N("list", "Kapıyı üç kamera görüyor: <b>K1, K3 ve K4</b>. Kodları direklerde yazar. Kontrol odasındaki terminale gir. Yanlış kod girersen alarm çalar... ve O uyanır.", "",
                     onEnter: new[] { GiveClue(c.teoList), SetFlag(F6MetTeo) }));
 
             c.teo.Add(Cond("Döngüden sonra", teoAfterLoop, required: new[] { F6LoopSet }));
@@ -341,7 +341,7 @@ namespace TheDescent.EditorTools
                 ("Seradaki kadınla konuş.", F5MetSelin,
                  "Asansörden çıkınca <b>güneydeki</b> geniş açıklıktan yeşil ışıklı seraya gir. Bitkilerin arasında beyaz önlüklü biri var."),
                 ("Mühürlü kayıt odasını aç: seranın sulama basıncını ayarla.", F5PressureOk,
-                 "Vanalar ve pompa seranın <b>güneydoğu</b> köşesinde. Her saksının <b>etiketinde</b> hattı ve sulama günleri yazar. " +
+                 "Vanalar ve pompa seranın <b>güneydoğu</b> köşesinde. Toprağın altında <b>Sarmaşık</b> var: adımları hisseder. Taş yolda kal, toprakta eğil ve ara ver. Her saksının <b>etiketinde</b> hattı ve sulama günleri yazar. " +
                  "Bugünün hangi gün olduğunu doğudaki <b>ilaç laboratuvarının</b> takviminden öğren. Yalnızca bugünün hatlarını aç, sonra pompayı çalıştır."),
                 ("Kayıt odasındaki belgeleri oku.", F5ReadProtocol,
                  "Kayıt odası, batıdaki <b>muayene koridorunun</b> kuzey ucunda. Hidrolik kapı artık açık."),
@@ -379,7 +379,7 @@ namespace TheDescent.EditorTools
                     ChFlagNot("Hapı... yine de alayım.", "pill", F5TookPill, new[] { GiveClue(c.pillNote), SetFlag(F5TookPill) }),
                     Ch("Hiç.", "bye")),
                 N("lift", "Çünkü ben izin vermedim. Aşağıdakiler yeni gelenleri hazır olmadan istemez. Hazır olduğunda bilirim.", ""),
-                N("room", "Eski kayıtlar. Kilidi sulama hattına bağlı; o boruları kimse doğru açamıyor zaten. Bitkilerime dokunma, olur mu?", ""),
+                N("room", "Eski kayıtlar. Kilidi sulama hattına bağlı; o boruları kimse doğru açamıyor zaten. Toprağa basma, olur mu? Kökler her adımı hisseder. Yalnız buhardan korkarlar.", ""),
                 N("pill", "(Gülümsüyor.) Aferin. Bak, hemen geçiyor. Hiçbir şey acı vermiyor artık, değil mi?", ""),
                 N("bye", "Bahçe seni bekler.", ""));
 
@@ -403,7 +403,7 @@ namespace TheDescent.EditorTools
 
         // =====================================================================================
         //  FLOOR 4 — THE MACHINE FLOOR ("Makine Katı")
-        //  Usta Bekir (maintenance man), the guardian Kazancı (hears only when the machines stop),
+        //  Usta Bekir (maintenance man), the current in the metal floor (gone while the machines stand still),
         //  the power-distribution puzzle, and the reveal: the elevator is powered by the cycle itself.
         // =====================================================================================
         private static void BuildFloor4Content(Content c)
@@ -416,7 +416,7 @@ namespace TheDescent.EditorTools
                 "\"Kapasiteyi aşan yük sigortayı attırır.\"");
             c.bekirLog = Clue("F4_BEKIR_LOG", "Bekir'in Vardiya Defteri", 4,
                 "Yağ lekeli bir defter:\n\"G3 yine düştü. Senkron yalnızca <b>boş hatta</b> tutuyor: ana şalteri indir, " +
-                "şalter <b>30 saniye</b> sonra kendini kurar.\"\n\"Kazancı uğultuda sağır. Makineler susunca başını çeviriyor. <b>Koşma.</b>\"");
+                "şalter <b>30 saniye</b> sonra kendini kurar.\"\n\"Salonun zemini kaçak yapıyor. Şerit önce <b>sarı</b> yanar, sonra çarpar. Hat boşken zemin ölüdür.\"");
             c.breakerSequence = Clue("F4_BREAKER_SEQ", "Acil Durum Kapatma Sırası", 4,
                 "Ana şalterin yanındaki metal etiket:\nACİL DURUM KAPATMA SIRASI — <b>3 · 1 · 4 · 2</b>\n" +
                 "<size=80%>Altına kazınmış: \"arşiv kapısı da bunu sorar\"</size>");
@@ -440,11 +440,11 @@ namespace TheDescent.EditorTools
                  "Kapasiteyi aşarsan sigorta atar ve makineler susar."),
                 ("Üçüncü jeneratörü (G3) ana hatta bağla.", F4G3Online,
                  "G3, jeneratör salonunun batısındaki <b>kazan dairesinde</b>. Dolu hatta senkron olmaz: önce şalter odasındaki " +
-                 "<b>ana şalteri</b> indir, sonra 30 saniye içinde kazan dairesine yürü ve G3'ün kolunu çevir. " +
-                 "Şalterin sesi Kazancı'yı odaya çeker: <b>servis kapısından</b> çık. Makineler susunca her adımı duyar, <b>koşma</b>."),
+                 "<b>ana şalteri</b> indir, sonra 30 saniye içinde kazan dairesine git ve G3'ün kolunu çevir. " +
+                 "Hat boşken zeminde <b>akım</b> da yoktur: <b>servis kapısından</b> çık, salonu dümdüz geç."),
                 ("Asansöre güç ver.", F4LiftPowered,
                  "Asansör motoru 6 birim ister; üç jeneratörün toplamı da 6. Panoda diğer her şeyi kapat, sonra <b>Asansör</b>ü aç. " +
-                 "Işıklar sönecek; Kazancı'nın lambasından uzak dur."),
+                 "Işıklar sönecek; zemindeki <b>akım</b> sürecek. Sarı yanan şeride basma."),
                 ("Asansörle aşağı in.", ArrivedF3,
                  "Asansör kapısının sağındaki panelden asansörü çağır, kabine gir ve aşağı in."));
             c.floor4.elevatorLockedMessage = "ASANSÖR KİLİTLİ — Motorda güç yok.";
@@ -474,7 +474,7 @@ namespace TheDescent.EditorTools
 
             DialogueData afterG3 = Dialogue("DLG_Bekir_AfterG3", Nodes(
                 N("start", "G3 dönüyor! Otuz yıl sonra ilk kez kendi sesiyle. Şimdi asansöre altı birim ver. " +
-                           "Bu, ışıkları da kapatmak demek. Karanlıkta Kazancı'nın lambasından uzak dur.", null,
+                           "Bu, ışıkları da kapatmak demek. Karanlıkta zemine bak: sarı yanan şerit birazdan çarpar.", null,
                     askTruth, Ch("Tamam.", "")),
                 truth));
 
@@ -485,27 +485,27 @@ namespace TheDescent.EditorTools
                     askTruth,
                     Ch("Hiç.", "bye")),
                 N("panel", "Kapı bir birim, havalandırma bir birim. Işıklar da açıksa üç eder, iki jeneratör dört verir: sığarsın. " +
-                           "Altı birimlik asansörü şimdi zorlarsan sigorta atar, her şey susar ve Kazancı sesin geldiği yere gelir.", ""),
-                N("g3", "Ana şalteri indir, hat boşalsın. Otuz saniyen olur. Şalterin gürültüsü Kazancı'yı buraya getirir; " +
-                        "o ön kapıdan girerken sen arkadaki <b>servis kapısından</b> çık. Kazan dairesine <b>yürü</b>, kolu çevir. " +
-                        "Koşarsan duyar, eğilirsen yetişemezsin.", ""),
-                N("bye", "Uğultuyu dinle. Sustuğu an sen de sus.", ""),
+                           "Altı birimlik asansörü şimdi zorlarsan sigorta atar, her şey susar. Zemindeki akım da, sekiz saniyeliğine.", ""),
+                N("g3", "Ana şalteri indir, hat boşalsın. Otuz saniyen olur. Makineler durunca zemindeki akım da kesilir; " +
+                        "arkadaki <b>servis kapısından</b> çık, salonu dümdüz geç, kazan dairesinde kolu çevir. " +
+                        "Otuz saniye dolunca zemin yeniden canlanır.", ""),
+                N("bye", "Zemini izle. Sarı yanan yere basma.", ""),
                 truth));
 
             DialogueData first = Dialogue("DLG_Bekir_First",
                 N("start", "(Bir jeneratörün kapağına yarı gömülmüş, elinde bir İngiliz anahtarı.) Kapıyı aralık bırakma, uğultu kaçmasın. " +
                            "...Yeni misin? Burada herkes yeni. Ben Bekir. Eskiden Usta Bekir derlerdi, diyecek kimse kalmadı.", null,
                     Ch("Asansör neden inmiyor?", "lift", SetFlag(F4MetBekir)),
-                    Ch("Salonda dolaşan o şey ne?", "kazanci", SetFlag(F4MetBekir))),
+                    Ch("Salonun zemini neden parlıyor?", "akim", SetFlag(F4MetBekir))),
                 N("lift", "Asansörün motoru altı birim çeker. Bu iki jeneratör ancak dört verir. Üçüncüsü, G3, kazan dairesinde sustu. Senkronu kaçtı.", "plan"),
-                N("kazanci", "Kazancı. Bu katın bekçisi. Gözü var ama asıl kulağı keskin. Makineler dönerken uğultudan bir şey duymaz. " +
-                             "Sustuklarında nefesini bile duyar.", "plan"),
+                N("akim", "Akım kaçıyor. Jeneratörler dönerken zemin canlı: elektrik kuzeyden güneye dalga dalga yürür. Şerit önce sarı yanar, sonra çarpar. " +
+                             "Dalganın arkasından yürü, siyah paspaslarda dinlen. Üst üste üç kez çarpılan bir daha kalkmaz.", "plan"),
                 N("plan", "Kazan dairesinin kapısı elektrikli. İçerisi buhar dolu, çünkü havalandırma kapalı. Panodan ikisine güç ver. " +
                           "Sonra G3: dolu hatta senkron olmaz. Ana şalteri indirirsen her şey susar. Otuz saniyen olur.", null,
                     Ch("Otuz saniye mi?", "thirty"),
                     Ch("Anladım.", "end")),
-                N("thirty", "Ana şalter kendini yeniden kurar; eski bir emniyet. Şalterden kazana yürüyerek yetişirsin. " +
-                            "Şalterin sesi onu buraya çeker, sen servis kapısından çık. Koşarsan duyar. Eğilirsen geç kalırsın. Yürü.", "end"),
+                N("thirty", "Ana şalter kendini yeniden kurar; eski bir emniyet. Şalterden kazana yetişirsin. " +
+                            "O otuz saniye zemin de ölüdür. Servis kapısından çık, oyalanma.", "end"),
                 N("end", "Ben buradayım. Hep buradaydım.", ""));
 
             c.bekir.Add(Cond("Asansöre güç verildikten sonra", afterLift, required: new[] { F4LiftPowered }));
@@ -529,7 +529,7 @@ namespace TheDescent.EditorTools
         // =====================================================================================
         //  FLOOR 3 — THE WARD ("Koğuş")
         //  Mara (17, came down from above), Defne, Kaan. The guardian is the informant: one of them
-        //  reports to the night guard. Deduction from physical evidence, then a decision.
+        //  reports, and a report starts a roll call. Deduction from physical evidence, then a decision.
         // =====================================================================================
         private static void BuildFloor3Content(Content c)
         {
@@ -573,7 +573,7 @@ namespace TheDescent.EditorTools
                 ("Muhbiri bul.", F3InformantKnown,
                  "Dört kanıt gerek: <b>koğuş listesi</b>, <b>yemekhane oturma düzeni</b>, <b>çamaşırhane defteri</b> ve kayıp <b>anahtar</b>. " +
                  "Hepsine uyan tek bir kişi var. Bulunca Mara'ya söyle. Birinin eşyalarını karıştırırken kimin baktığına dikkat et: " +
-                 "muhbir görürse nöbetçiye haber verir."),
+                 "<b>muhbir</b> görürse ihbar eder, <b>sayım</b> başlar. Süre dolmadan 41 numaralı ranzana dön."),
                 ("Muhbirle yüzleş ve kararını ver.", F3Decided,
                  "Kaan <b>koğuşta</b>, dolapların yanında."),
                 ("Asansörün kilidini aç.", F3ElevatorOpen,
@@ -623,7 +623,7 @@ namespace TheDescent.EditorTools
                 N("wrong", "(Başını sallıyor.) Kanıtların bunu söylemiyor. Bir daha bak: kim nerede oturdu, kim ne zaman oradaydı.", ""),
                 N("wrongMara", "Salı gecesi ben daha yukarıdaydım. Listeye bak.", ""),
                 N("right", "(Sesini alçaltıyor.) Masa 3. Gece vardiyası. Kurutucu. ...Kaan'ın bir kızı var dışarıda. " +
-                           "Onu nöbetçiye verirsen sayım biter, asansör açılır. Vermezsen... başka bir yol bulman gerekir. Karar senin.", ""));
+                           "Onu yönetime verirsen sayımlar biter, asansör açılır. Vermezsen... başka bir yol bulman gerekir. Karar senin.", ""));
 
             DialogueData maraFirst = Dialogue("DLG_Mara_F3_First",
                 N("start", "(Tabağını itip sana bakıyor. Bir an bir şey söyleyecek gibi oluyor.) ...Otur. Burada ayakta durana bakarlar.", null,
@@ -685,16 +685,16 @@ namespace TheDescent.EditorTools
                 N("start", "(Dolabın kapağını kapatıyor. Sesin tonundan anlıyor.) ...Mara'ya söyledin, değil mi?", null,
                     Ch("Anahtar kurutucudaydı, Kaan. Masa 3'te sen oturuyordun.", "admit")),
                 N("admit", "Her ihbara bir mektup veriyorlar. Kızımdan. On iki mektup oldu. On ikinci mektupta \"ne zaman geleceksin\" diye soruyor.", "plead"),
-                N("plead", "Beni nöbetçiye verirsen sayım biter, asansörün açılır. Vermezsen... çamaşırhanenin arkasında bir tünel var. " +
+                N("plead", "Beni yönetime verirsen sayımlar biter, asansörün açılır. Vermezsen... çamaşırhanenin arkasında bir tünel var. " +
                            "Bakım odasına çıkar. Kilidi oradan açabilirsin. Kimse bilmez.", null,
-                    Ch("Seni nöbetçiye teslim ediyorum.", "handover",
+                    Ch("Seni yönetime teslim ediyorum.", "handover",
                         SetFlag(F3HandedOver), SetFlag(F3Decided), SetFlag(F3ElevatorOpen)),
                     Ch("Kimseye söylemeyeceğim. Tüneli göster.", "spare",
                         SetFlag(F3Spared), SetFlag(F3Decided), RaiseEvent("TRUST+KAAN"))),
                 N("handover", "(Gözlerini kapatıyor.) Anlıyorum. ...Ben de senin yerinde olsam belki böyle yapardım.", ""),
                 N("spare", "(Bir süre konuşamıyor.) Izgara batı duvarında. Tünel alçak, eğilerek git. Bakım odasındaki kol asansörün kilidini açar.", ""));
             DialogueData kaanFriendly = Dialogue("DLG_Kaan_Friendly",
-                N("start", "Hoş geldin, komşu. Alt ranza boş, istersen senin olsun. Burada kimse kimseye güvenmez ama ben denerim.", null,
+                N("start", "Hoş geldin, komşu. Güney duvarındaki 41 numaralı ranza senin. Sayım başlarsa oraya koş. Burada kimse kimseye güvenmez ama ben denerim.", null,
                     Ch("Salı akşamı neredeydin?", "tuesday"),
                     Ch("Muhbir kim olabilir?", "who"),
                     Ch("Sonra görüşürüz.", "")),
@@ -709,7 +709,7 @@ namespace TheDescent.EditorTools
         private static void BuildFloor2Content(Content c)
         {
             c.f2Notice = Clue("F2_NOTICE", "Güvenlik Talimatı", 2,
-                "GÜVENLİK NOKTASI — TALİMAT 4\n\"Arşivde iki <b>Avcı</b> görev yapar. Telsizle bağlıdırlar: biri izinsiz birini görürse diğeri de gelir.\"\n" +
+                "GÜVENLİK NOKTASI — TALİMAT 4\n\"Rafları <b>Arşivci</b> bekler. Gözü yoktur, borusu her sesi toplar. Yakaladığının elindeki <b>son belgeyi</b> yerine koyar.\"\n" +
                 "\"Müdürlük kapısındaki terminal üç aşamalıdır. <b>Hatalı giriş alarm verir</b> ve sırayı sıfırlar.\"");
             c.f2Sample = Clue("F2_SAMPLE", "Sorgu Tutanağı", 2,
                 "SORGU TUTANAĞI — DENEK 41, İNİŞ 38\n\"Denekten el yazısı örneği istendi. Denek tek bir cümle yazdı: <b>'Bu sefer kendini hatırla.'</b>\"\n" +
@@ -727,8 +727,8 @@ namespace TheDescent.EditorTools
             c.floor2 = Floor("Floor_02_Archive", 2, "Arşiv ve Güvenlik", "Her şeyin yazıldığı yer.", F2Unlocked,
                 new Color(0.1f, 0.03f, 0.03f), 0.02f, new Color(0.45f, 0.34f, 0.36f),
                 ("Güvenlik noktasını geç, arşive gir.", F2InArchive,
-                 "Güvenlik noktası holün güneyinde. Arşivde iki <b>Avcı</b> dolaşıyor; biri seni görürse diğerini çağırır. " +
-                 "<color=#E0A33A>[C]</color> ile eğil, rafların arkasında kal, koşma."),
+                 "Güvenlik noktası holün güneyinde. Raflar arasında kör <b>Arşivci</b> geziyor: görmez ama her sesi duyar. " +
+                 "<color=#E0A33A>[C]</color> ile eğil, cam kırıklarına basma, koşma."),
                 ("Sorgu odasını ara.", F2ReadSample,
                  "Sorgu odası arşivin <b>batısında</b>. Masadaki tutanağı oku."),
                 ("Müdür'ün ofisinin kapısını aç.", F2OfficeOpen,
@@ -805,7 +805,7 @@ namespace TheDescent.EditorTools
             };
             var handedNodes = new List<DialogueNode>(Truth("decide"))
             {
-                Decide("decide", "Kaan'ı nöbetçiye verdin. Bir canı bir kapıyla takas etmeyi biliyorsun." + offerTail, true), trap, surface, accept
+                Decide("decide", "Kaan'ı yönetime verdin. Bir canı bir kapıyla takas etmeyi biliyorsun." + offerTail, true), trap, surface, accept
             };
             DialogueData plain = Dialogue("DLG_Director_Truth", plainNodes.ToArray());
             DialogueData pill = Dialogue("DLG_Director_Offer_Pill", pillNodes.ToArray());

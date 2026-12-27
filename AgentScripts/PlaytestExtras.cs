@@ -70,13 +70,9 @@ public static class PlaytestExtras
         journal.GetType().GetMethod("Toggle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(journal, null); yield return 0.2f;
         Check(journal.IsOpen && gsm.State == GameState.Dialogue, "journal opens"); journal.Select(3); yield return 0.3f;
         journal.GetType().GetMethod("Toggle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(journal, null); Check(!journal.IsOpen && gsm.State == GameState.Playing, "journal closes");
-        // Gözcü: glass and loudspeaker
-        FloorManager.Instance.SetCurrentFloor(6); yield return 0.2f; Transform r6 = FloorManager.Instance.Current.root.transform;
-        GuardAI gz = r6.GetComponentsInChildren<GuardAI>(true).First(); gz.enabled = true; P.Teleport(r6.position + new Vector3(8f, 0.05f, -3f), Quaternion.identity); yield return 1f;
-        var lure = r6.GetComponentInChildren<NoiseLure>(true); Vector3 horn = r6.position + new Vector3(12.8f, 0, -10.6f); float d0 = Vector3.Distance(gz.transform.position, horn); lure.Interact(I);
-        float dMin = d0; for (int i = 0; i < 24; i++) { yield return 0.5f; dMin = Mathf.Min(dMin, Vector3.Distance(gz.transform.position, horn)); if (dMin < 3f) break; }
-        Check(dMin < 4f, $"Gözcü goes to the loudspeaker: {d0:F1} m -> {dMin:F1} m, state {gz.State}"); Check(!lure.CanInteract(I), "loudspeaker cools down");
-        var trap = r6.GetComponentsInChildren<NoiseTrap>(true).OrderBy(t => t.transform.position.x).First(); gz.ResetGuard(r6.position); yield return 0.2f;
+        // broken glass on 2 (the enemies themselves: EnemyTest)
+        FloorManager.Instance.SetCurrentFloor(2); yield return 0.2f; Transform r6 = FloorManager.Instance.Current.root.transform;
+        var trap = r6.GetComponentsInChildren<NoiseTrap>(true).OrderBy(t => t.transform.position.x).First(); yield return 0.2f;
         var walker = P.GetComponent<FootstepAudio>(); P.Teleport(trap.transform.position + Vector3.up * 0.05f, Quaternion.identity); yield return 0.4f;
                 walker.GetType().GetField("Stepped", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(walker)?.GetType().GetMethod("Invoke").Invoke(walker.GetType().GetField("Stepped", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(walker), null);
         Check(NoiseSystem.LastNoiseRadius == 10f, $"step on glass carries {NoiseSystem.LastNoiseRadius} m");

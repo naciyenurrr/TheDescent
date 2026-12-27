@@ -643,3 +643,35 @@ Bu sınamalar tek oturumda değil, kat kat ve düzeltmeler arasında yapıldı; 
 **Dayanıklılık (editör, 6 dakika, katlar arasında sürekli dolaşarak):** toplam bellek 699–723 MB arasında, nesne sayısı sabit (yaklaşık 32.000), 0 hata. Saatler süren oturum denenmedi.
 
 **Denenmeyen:** oyun kolu, başka bilgisayar, baştan sona elle oynama.
+
+## Yedi farklı düşman (2026-12-27)
+
+Hocanın isteği: düşmanlar her katta farklı özellikte olsun, hepsi nöbetçi olmasın. Beş kattaki nöbetçi kaldırıldı,
+yerlerine başka bir şeyi algılayan tehlikeler geldi. Kat 7 (Memur) ve Kat 1 (Gölge) kaldı, yakalama yazıları kendilerine özgü oldu.
+
+| Kat | Önce | Şimdi | Algısı |
+|---|---|---|---|
+| 6 | Gözcü | **Göz** (rayda kamera robotu) | görüş |
+| 5 | Budayıcı | **Sarmaşık** | topraktaki adım |
+| 4 | Kazancı | **Akım** (elektrikli zemin) | ritim |
+| 3 | Nöbetçi | **Muhbir ve sayım** | güven |
+| 2 | iki Avcı | **Arşivci** (altı bacaklı kör yaratık) | ses |
+
+- **Kod:** `AI/FloorThreat.cs`, `AI/Threats/`, `AI/Behaviours/ArchivistBehaviour.cs`, `Animation/CrawlerLegs.cs`, `Editor/GameSceneBuilder.Enemies.cs`.
+- **Model ve ses:** 9 model (`make_kit.py`) ve 10 ses (`generate_audio_kit.py`) betiklerle üretildi; dışarıdan varlık yok.
+
+| Bulunan hata | Çözüm |
+|---|---|
+| Bir katın tehlikesi komşu katta da göstergede görünüyordu (komşu katlar açık duruyor) | `CaptureManager` yalnız oyuncunun katını sayıyor |
+| Radyonun menzili 30 m idi, tek kalan Arşivci 38 m uzakta olabiliyordu | Menzil 60 m, araştırma süresi 25 sn |
+
+**Test (editör, betikle; `AgentScripts/EnemyTest.cs`, `make_story.py`):** yedi düşmanın fark etme, yakalama, kurtulma ve sıfırlanması sanal oyun
+kolundan gelen gerçek girişle denendi. Hikâye Kat 7'den "Yüzey" sonuna bir oturumda oynatıldı; Kat 3'ün iki kararı ayrıca denendi.
+Kasalar, defter, ortam 40/40; radyo, gerilim, düşme koruması 6/6. Oyuncu bulmacalar arasında ışınlanarak taşındı.
+
+**Build:** `TheDescent_20261227_2049` (329 MB, 0 hata, 0 uyarı). Sınırsız benchmark, 8 görüş, tek tur: 144–229 FPS, GC 0 KB, Player.log'da hata yok.
+**Elle (build 2049, yalnız Kat 4):** eski bir kayıt yüklendi, akımlı zeminde yüründü, üç kez çarpılıp yakalanma görüldü. Öbür katların düşmanları exe'de elle denenmedi.
+Beş sunum kaydı editörde yeni sahneye hatasız yüklendi.
+**Denenmeyen:** oyun kolunun kendisi, başka bilgisayar, baştan sona elle oynama. Hocaya gösterilecek video yeniden çekilmedi.
+
+Artık sahnede kullanılmayan, silinmemiş dosyalar: `AmbushBehaviour`, `MechanicBehaviour`, `InformedGuard`, `HunterTeam` ve eski düşman modelleri.

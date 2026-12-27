@@ -38,11 +38,11 @@ MonoBehaviour:
     onEnter: []
   - id: plead
     speaker: 
-    text: "Beni n\xF6bet\xE7iye verirsen say\u0131m biter, asans\xF6r\xFCn a\xE7\u0131l\u0131r.
+    text: "Beni y\xF6netime verirsen say\u0131mlar biter, asans\xF6r\xFCn a\xE7\u0131l\u0131r.
       Vermezsen... \xE7ama\u015F\u0131rhanenin arkas\u0131nda bir t\xFCnel var. Bak\u0131m
       odas\u0131na \xE7\u0131kar. Kilidi oradan a\xE7abilirsin. Kimse bilmez."
     choices:
-    - text: "Seni n\xF6bet\xE7iye teslim ediyorum."
+    - text: "Seni y\xF6netime teslim ediyorum."
       nextNodeId: handover
       condition:
         requiredFlags: []

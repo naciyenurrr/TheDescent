@@ -16,7 +16,7 @@ MonoBehaviour:
   nodes:
   - id: start
     speaker: 
-    text: "Yine mi sen? Kodlar\u0131 buldun mu? E\u011Fil, diyorum, e\u011Fil!"
+    text: "Yine mi sen? Kodlar\u0131 buldun mu? I\u015F\u0131ktan uzak dur, diyorum!"
     choices:
     - text: "Bak\u0131m defterine g\xF6re K1 \xFC\xE7 haftad\u0131r bozuk. \u0130mza:
         Teknisyen 29."
@@ -48,8 +48,8 @@ MonoBehaviour:
     onEnter: []
   - id: truth
     speaker: 
-    text: "(Uzun bir sessizlik. T\u0131k... t\u0131k... uzaktan G\xF6zc\xFC'n\xFCn
-      sesi.) ...Demek okuyorsun. \u0130yi."
+    text: "(Uzun bir sessizlik. Uzakta, ray\u0131n \xFCst\xFCnde bir motor v\u0131z\u0131ld\u0131yor.)
+      ...Demek okuyorsun. \u0130yi."
     choices: []
     nextNodeId: truth2
     onEnter: []
@@ -80,7 +80,7 @@ MonoBehaviour:
     onEnter: []
   - id: bye
     speaker: 
-    text: Sessiz ol. O hep dinliyor.
+    text: "G\xF6lgede kal. O hep bak\u0131yor."
     choices: []
     nextNodeId: 
     onEnter: []

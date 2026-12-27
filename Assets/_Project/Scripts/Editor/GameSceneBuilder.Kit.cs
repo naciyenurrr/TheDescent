@@ -53,8 +53,9 @@ namespace TheDescent.EditorTools
             M["M_TermScreen"] = Screen("M_TermScreen", "T_ScreenTerminal", new Color(0.35f, 1f, 0.55f), 1.5f);
             for (int i = 0; i < 6; i++) M["M_Feed" + i] = Screen("M_Feed" + i, "T_Feed" + i, new Color(0.35f, 0.5f, 0.85f), 1.1f);
 
+            CreateEnemyMaterials();
             var remap = new Dictionary<string, Material>();
-            foreach (var kv in M) if (kv.Key.StartsWith("M_") && kv.Key != "M_Smoke" && kv.Key != "M_Steam") remap[kv.Key] = kv.Value;
+            foreach (var kv in M) if (kv.Key.StartsWith("M_") && kv.Key != "M_Smoke" && kv.Key != "M_Steam" && kv.Key != "M_Arc") remap[kv.Key] = kv.Value;
             AssetDatabase.StartAssetEditing();
             try
             {

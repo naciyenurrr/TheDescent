@@ -21,6 +21,12 @@ namespace TheDescent.AI
         /// <summary>Shown under the threat bar instead of the posture text. Null = crouching helps, as usual.</summary>
         public virtual string HudHint => null;
 
+        /// <summary>The words above the threat bar. Null = the usual ones.</summary>
+        public virtual string HudLabel => null;
+
+        /// <summary>The player was caught by this enemy. Do what it does to its catch and return the line for the black screen (null = the usual ones).</summary>
+        public virtual string OnPlayerTaken() => null;
+
         /// <summary>Called for an alarm or a colleague's call. True = handled here.</summary>
         public virtual bool OnAlert(Vector3 position, GuardAI caller) => false;
 

@@ -691,8 +691,107 @@ def PendantLamp(p,r):
 def Rubble(p,r):
     for i in range(16): a=r.uniform(0,6.28); d=.6*math.sqrt(r.random()); s=r.uniform(.04,.16); p.blob((d*math.cos(a),d*math.sin(a),s*.4),s,'M_Concrete',1,.7,.28,r)
 
+# =============================================================== the enemies that are not people
+@model
+def EyeTrolley(p,r):
+    """Floor 6: the carriage that carries the Eye. Origin on the rail (rail runs along Y), the Eye hangs .62 below."""
+    for y in(-.2,.2):
+        for x in(-.1,.1): p.cyl((x,y,.02),.075,.035,'M_Steel',16,axis='X'); p.cyl((x*1.35,y,.02),.03,.03,'M_Dark',8,axis='X')
+        p.box((-.15,y-.05,-.2),(-.115,y+.05,.05),'M_Dark',.006); p.box((.115,y-.05,-.2),(.15,y+.05,.05),'M_Dark',.006)
+    p.box((-.16,-.34,-.27),(.16,.34,-.16),'M_GenPaint',.018); p.box((-.12,.1,-.36),(.12,.32,-.27),'M_Dark',.012); lathe(p,(0,0,-.40),[(.05,0),(.05,.08),(.09,.13)],'M_Steel',14)
+    for s in(-1,1): p.tube([(s*.10,.22,-.33),(s*.24,.24,-.45),(s*.2,.12,-.60),(s*.08,.16,-.66)],.016,'M_Black',6)
+    p.cyl((.1,-.345,-.215),.022,.02,'M_CamLED',10,bevel=0,axis='Y')
+@model
+def EyeBall(p,r):
+    """Origin in the middle, looks along the front. Enamel shell, iron lids, a big glowing iris."""
+    prof=[(.02,-.36),(.16,-.33),(.26,-.25),(.33,-.13),(.35,0),(.33,.13),(.285,.21)]
+    lathe(p,(0,0,0),prof,'M_Enamel',30,'Y')                                       # lathe 'Y' turns +height into -Y
+    ring(p,(0,-.215,0),.285,.03,'M_Dark',30,8,'Y'); ring(p,(0,-.265,0),.215,.022,'M_Steel',28,8,'Y')
+    p.cyl((0,-.235,0),.20,.05,'M_Black',28,axis='Y'); p.cyl((0,-.262,0),.135,.012,'M_EyeIris',26,bevel=0,axis='Y'); p.cyl((0,-.270,0),.05,.01,'M_Black',18,bevel=0,axis='Y')
+    for k in range(10): a=k*2*math.pi/10; p.tube([(.055*math.cos(a),-.271,.055*math.sin(a)),(.125*math.cos(a+.25),-.271,.125*math.sin(a+.25))],.004,'M_Black',4)
+    for s in(-1,1):
+        t=bmesh.new(); g={}; n,m=12,5
+        for i in range(n+1):
+            for j in range(m+1): a=math.pi*i/n; b=.55+.62*j/m; R=.372; g[i,j]=t.verts.new((R*math.cos(a)*math.cos(.35*(1-j/m)),-R*math.sin(a)*math.cos(b),s*R*math.sin(b)*(.35+.65*math.sin(a))))
+        for i in range(n):
+            for j in range(m): t.faces.new((g[i,j],g[i+1,j],g[i+1,j+1],g[i,j+1]))
+        bmesh.ops.recalc_face_normals(t,faces=t.faces); bmesh.ops.solidify(t,geom=t.faces[:],thickness=.014); p.add(t,'M_GenPaint')
+        p.cyl((s*.365,0,0),.07,.06,'M_Steel',14,axis='X'); p.box((s*.40-.018,-.05,0),(s*.40+.018,.05,.44),'M_Dark',.006)
+    p.box((-.418,-.05,.42),(.418,.05,.46),'M_Dark',.008); p.cyl((0,0,.47),.055,.05,'M_Steel',12)
+    for k in range(5): a=k*.5-1.0; p.tube([(.12*math.sin(a),.31,.12*math.cos(a)),(.16*math.sin(a),.44,.05),(.05*math.sin(a),.40,.3),(0,.08,.45)],.011,'M_Black' if k%2 else 'M_LampRed',6)
+@model
+def EyeBeam(p,r):
+    """Cone of light: starts at the origin, one metre long along the front, radius one at the end. V runs along it."""
+    t=bmesh.new(); u=t.loops.layers.uv.new(); n=36; A=[(math.cos(2*math.pi*i/n),math.sin(2*math.pi*i/n)) for i in range(n+1)]; k=.03
+    for i in range(n):
+        q=[(A[i],k,0),(A[i+1],k,0),(A[i+1],1,1),(A[i],1,1)]; f=t.faces.new([t.verts.new((c[0]*R,-y,c[1]*R)) for c,R,y in q])
+        for l,(c,R,y) in zip(f.loops,q): l[u].uv=((i+(c==A[i+1]))/n,y)
+    bmesh.ops.remove_doubles(t,verts=t.verts,dist=1e-5); bmesh.ops.recalc_face_normals(t,faces=t.faces); p.add(t,'M_EyeBeam',True)
+@model
+def VineHeart(p,r):
+    """Floor 5: the plant itself. A trunk of plaited roots, 2.1 m, that ends in a cup (origin of the flower at z 2.1)."""
+    for k in range(9):
+        a0=k*2*math.pi/9; pts=[]
+        for i in range(13):
+            h=i/12; a=a0+h*3.4; R=.34*(1-.62*h)+.14*math.sin(h*math.pi)+.05*math.sin(k*2+h*7); pts.append((R*math.cos(a),R*math.sin(a),2.1*h))
+        p.tube(pts,.085+.02*(k%3),'M_Root',9,True,.55)
+    for k in range(13):
+        a=k*2*math.pi/13+r.uniform(-.15,.15); L=r.uniform(1.3,2.7); pts=[]
+        for i in range(10): h=i/9; w=a+.35*math.sin(h*5+k); d=.2+L*h; pts.append((d*math.cos(w),d*math.sin(w),max(.0,.42*(1-h)**3+.05*math.sin(h*9+k)*(1-h))+.03))
+        p.tube(pts,r.uniform(.06,.105),'M_Root',8,True,.18)
+        for q in range(3): c=V(pts[3+q*2]); p.leaf(c+V((0,0,.05)),r.uniform(0,6.28),r.uniform(.2,.7),r.uniform(.2,.34),r.uniform(.11,.17),'M_LeafDark',.5,.3,3)
+    for k in range(20): h=r.uniform(.25,.95); a=r.uniform(0,6.28); R=.36*(1-.5*h)+.08; p.leaf((R*math.cos(a),R*math.sin(a),2.1*h),a-H,r.uniform(-.2,.6),r.uniform(.22,.4),r.uniform(.12,.2),'M_LeafDark' if k%3 else 'M_Leaf',.7,.3,4)
+    for k in range(16): h=r.uniform(.1,.9); a=r.uniform(0,6.28); R=.36*(1-.5*h)+.10; p.tube([(R*.8*math.cos(a),R*.8*math.sin(a),2.1*h),((R+.14)*math.cos(a),(R+.14)*math.sin(a),2.1*h+.05)],.014,'M_DryLeaf',5,True,.1)
+    lathe(p,(0,0,2.0),[(.10,0),(.20,.05),(.24,.13),(.20,.17)],'M_LeafDark',18)
+@model
+def VinePetal(p,r):
+    """One petal, .95 long, stands up from the origin and opens toward the front."""
+    for s in(1,-1):
+        t=bmesh.new(); u=t.loops.layers.uv.new(); g={}; n,m=9,6
+        for i in range(n+1):
+            for j in range(m+1): k=i/n; q=j/m*2-1; w=.25*math.sin(math.pi*min(1,k**.75*.97+.03))**.8+.015; g[i,j]=(t.verts.new((q*w,-.12*math.sin(k*math.pi)+.10*q*q+.16*k*k*k+(0 if s>0 else .012),.95*k)),(j/m,k))
+        for i in range(n):
+            for j in range(m):
+                q=[g[i,j],g[i,j+1],g[i+1,j+1],g[i+1,j]]; q=q if s>0 else q[::-1]; f=t.faces.new([x[0] for x in q])
+                for l,x in zip(f.loops,q): l[u].uv=x[1]
+        p.add(t,'M_Petal' if s>0 else 'M_LeafDark',True)
+    for k in range(7): z=.25+k*.1; w=.25*math.sin(math.pi*min(1,(z/.95)**.75*.97+.03))**.8; [p.tube([(x*w,.05+.16*(z/.95)**3,z),(x*w*1.15,-.05,z+.03)],.008,'M_Paper',5,True,.1) for x in(-1,1)]
+@model
+def ArchivistBody(p,r):
+    """Floor 2: a creature made of what it guards. Origin in the middle of the body, front = the drawer it eats with."""
+    p.box((-.24,-.52,-.16),(.24,.46,-.10),'M_Wood',.012)
+    z=-.10
+    for k in range(9):
+        h=r.uniform(.035,.075); w=.25-.012*abs(k-3)+r.uniform(-.02,.03); l=.46-.02*k+r.uniform(-.03,.03); p.box((-w,-l,z),(w,l*.92,z+h),['M_Folder','M_Card','M_Leather','M_Paper'][k%4],.006,1,rot('Z',r.uniform(-9,9))); z+=h+.003
+    for k in range(34):
+        a=r.uniform(0,6.28); q=r.uniform(-.08,z-.02); t=bmesh.new(); w=r.uniform(.07,.12); L=r.uniform(.16,.34); g=[]
+        for i in range(4): h=i/3; g.append([t.verts.new((s*w,-L*h,-.22*L*h*h*3+.02*math.sin(i*2+k)*s)) for s in(-1,1)])
+        for i in range(3): t.faces.new((g[i][0],g[i][1],g[i+1][1],g[i+1][0]))
+        t.transform(Matrix.Translation((.17*math.cos(a),.34*math.sin(a),q))@Matrix.Rotation(a+H,4,'Z')@rot('X',r.uniform(-25,25))); b=t.copy(); bmesh.ops.reverse_faces(b,faces=b.faces); [setattr(v,'co',v.co+V((0,0,-.002))) for v in b.verts]; p.add(t,'M_Paper' if k%4 else 'M_Linen'); p.add(b,'M_Paper')
+    for y in(-.28,0,.26): p.tube([(-.30,y,-.15),(-.31,y,.12),(-.24,y,z+.02),(0,y,z+.05),(.24,y,z+.02),(.31,y,.12),(.30,y,-.15)],.018,'M_Leather',6)
+    p.box((-.2,-.60,-.15),(.2,-.46,.09),'M_Dark',.012); p.box((-.175,-.625,-.13),(.175,-.60,.07),'M_Wood',.008); p.box((-.07,-.632,-.02),(.07,-.624,.045),'M_Brass',.003,1); p.box((-.055,-.636,-.01),(.055,-.63,.035),'M_Paper',.001,1); p.tube([(-.05,-.63,-.08),(-.04,-.665,-.09),(.04,-.665,-.09),(.05,-.63,-.08)],.008,'M_Brass',6)
+    for x in(-1,1):
+        for y in(-.36,-.02,.32): p.blob((x*.27,y,-.10),.06,'M_Dark',2)
+    p.tube([(0,-.30,z),(0,-.36,z+.14),(0,-.42,z+.22)],.035,'M_Brass',10)
+@model
+def ArchivistHorn(p,r):
+    """Its only sense: a gramophone horn. Origin at the neck, opens along the front."""
+    t=bmesh.new(); u=t.loops.layers.uv.new(); n=24; prof=[(.03,0),(.034,.10),(.05,.22),(.085,.34),(.15,.45),(.25,.53),(.36,.565),(.375,.56)]; R=[]
+    for q,(rad,h) in enumerate(prof): R.append([t.verts.new((rad*(1+.07*math.cos(8*2*math.pi*j/n)*(q/7)**2)*math.cos(2*math.pi*j/n),-h,rad*(1+.07*math.cos(8*2*math.pi*j/n)*(q/7)**2)*math.sin(2*math.pi*j/n))) for j in range(n)])
+    for a,b in zip(R,R[1:]):
+        for j in range(n): t.faces.new((a[j],a[(j+1)%n],b[(j+1)%n],b[j]))
+    bmesh.ops.recalc_face_normals(t,faces=t.faces); bmesh.ops.solidify(t,geom=t.faces[:],thickness=.006); p.add(t,'M_Brass'); p.blob((0,.01,0),.05,'M_Dark',2); p.cyl((0,-.12,0),.012,.02,'M_Black',8,bevel=0,axis='Y')
+def limb(p,L,r0,r1,claw):
+    p.blob((0,0,0),r0*1.55,'M_Brass',2); p.tube([(0,-.02,0),(.012,-L*.35,.02),(-.008,-L*.7,.012),(0,-L,0)],r0,'M_Dark',8,True,r1/r0)
+    for k in range(4): y=-L*(.16+.2*k); p.box((-r0*1.5,y-.05,-r0*1.4),(r0*1.5,y+.05,r0*1.4),'M_Paper' if k%2 else 'M_Card',.004,1,rot('Y',17*k))
+    if claw: p.tube([(0,-L*.93,0),(0,-L,0),(0,-L-.02,0)],.014,'M_Steel',6,True,.2)
+@model
+def ArchivistLegA(p,r): limb(p,.62,.030,.024,False)
+@model
+def ArchivistLegB(p,r): limb(p,.92,.024,.010,True)
+
 # =============================================================== contact sheets
-PAL={**{f'M_Feed{i}':(.1,.25,.8) for i in range(6)},'M_Rust':(.3,.13,.07),'M_Steel':(.45,.47,.5),'M_Dark':(.09,.09,.11),'M_Black':(.03,.03,.03),'M_Plastic':(.62,.58,.48),'M_Enamel':(.82,.84,.82),'M_Fabric':(.5,.5,.42),'M_Paper':(.85,.82,.72),'M_Amber':(.9,.5,.1),'M_Wood':(.35,.2,.1),'M_Card':(.55,.40,.24),'M_Folder':(.70,.55,.30),'M_Leaf':(.2,.45,.12),'M_LeafDark':(.08,.25,.08),'M_DryLeaf':(.38,.24,.10),'M_Blanket':(.45,.05,.04),'M_BlanketBlue':(.1,.15,.35),'M_Linen':(.8,.78,.7),'M_LightPanel':(1,1,.9),'M_LampRed':(1,.1,.05),'M_LampGreen':(.1,1,.2),'M_CamLED':(1,0,0),'M_Monitor':(.1,.25,.8),'M_MonitorDim':(.04,.08,.2),'M_TermScreen':(.1,.7,.25),'M_GenPaint':(.2,.32,.22),'M_Locker':(.28,.38,.28),'M_Brass':(.7,.5,.2),'M_Bottle':(.25,.12,.04),'M_PillGreen':(.1,.5,.2),'M_GlassClear':(.6,.8,.8),'M_Glass':(.1,.2,.2),'M_GlassPort':(.1,.15,.18),'M_Mirror':(.7,.75,.8),'M_Terracotta':(.6,.25,.13),'M_Soil':(.12,.07,.04),'M_ValveRed':(.6,.06,.04),'M_Copper':(.75,.35,.15),'M_CoreGlow':(.8,.95,1),'M_Fire':(1,.4,.05),'M_Sodium':(1,.6,.15),'M_Concrete':(.5,.5,.48),'M_Leather':(.22,.08,.05),'M_IndOff':(.05,.05,.05)}
+PAL={'M_EyeIris':(1,.75,.4),'M_EyeBeam':(.7,.8,1),'M_Root':(.22,.17,.1),'M_Petal':(.75,.35,.35),**{f'M_Feed{i}':(.1,.25,.8) for i in range(6)},'M_Rust':(.3,.13,.07),'M_Steel':(.45,.47,.5),'M_Dark':(.09,.09,.11),'M_Black':(.03,.03,.03),'M_Plastic':(.62,.58,.48),'M_Enamel':(.82,.84,.82),'M_Fabric':(.5,.5,.42),'M_Paper':(.85,.82,.72),'M_Amber':(.9,.5,.1),'M_Wood':(.35,.2,.1),'M_Card':(.55,.40,.24),'M_Folder':(.70,.55,.30),'M_Leaf':(.2,.45,.12),'M_LeafDark':(.08,.25,.08),'M_DryLeaf':(.38,.24,.10),'M_Blanket':(.45,.05,.04),'M_BlanketBlue':(.1,.15,.35),'M_Linen':(.8,.78,.7),'M_LightPanel':(1,1,.9),'M_LampRed':(1,.1,.05),'M_LampGreen':(.1,1,.2),'M_CamLED':(1,0,0),'M_Monitor':(.1,.25,.8),'M_MonitorDim':(.04,.08,.2),'M_TermScreen':(.1,.7,.25),'M_GenPaint':(.2,.32,.22),'M_Locker':(.28,.38,.28),'M_Brass':(.7,.5,.2),'M_Bottle':(.25,.12,.04),'M_PillGreen':(.1,.5,.2),'M_GlassClear':(.6,.8,.8),'M_Glass':(.1,.2,.2),'M_GlassPort':(.1,.15,.18),'M_Mirror':(.7,.75,.8),'M_Terracotta':(.6,.25,.13),'M_Soil':(.12,.07,.04),'M_ValveRed':(.6,.06,.04),'M_Copper':(.75,.35,.15),'M_CoreGlow':(.8,.95,1),'M_Fire':(1,.4,.05),'M_Sodium':(1,.6,.15),'M_Concrete':(.5,.5,.48),'M_Leather':(.22,.08,.05),'M_IndOff':(.05,.05,.05)}
 for m in bpy.data.materials: m.diffuse_color=(*PAL.get(m.name,(1,0,1)),1); (m.name in PAL) or print('RENK YOK',m.name)
 sc=bpy.context.scene; cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam; cam.data.type='ORTHO'
 sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True; sh.show_shadows=False; sc.render.resolution_x=1600; sc.render.resolution_y=1000

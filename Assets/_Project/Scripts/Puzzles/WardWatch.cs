@@ -14,9 +14,8 @@ namespace TheDescent.Puzzles
     ///    "TRUST+ID" / "TRUST-ID"; being caught going through someone's things costs trust.
     ///    Mirror flags keep dialogue conditions simple: F3_TRUST_ID (trust ≥ 1), F3_DISTRUST_ID (trust &lt; 0).
     ///  * The informant: while unmasked (no decision flag), the informant reports every suspicious act
-    ///    it witnesses. A report chimes the PA and sends the night guard to the spot, fully alert.
-    ///  * The night guard is bored: outside an alert he barely looks (sight scale), so the ward is a
-    ///    place you can live in, not a stealth level, until someone talks.
+    ///    it witnesses. Nobody runs after the player: a report starts a roll call (<see cref="RollCall"/>), and
+    ///    whoever is not at the own bunk in time is fetched. The danger here is to trust the wrong person.
     /// </summary>
     public class WardWatch : MonoBehaviour
     {
@@ -26,33 +25,22 @@ namespace TheDescent.Puzzles
         [SerializeField] private string informantId = "KAAN";
         [SerializeField] private string decidedFlag = "F3_DECIDED";
         [SerializeField] private string reportsCounter = "F3_REPORTS";
-        [SerializeField] private GuardAI guard;
-        [SerializeField] private float boredSight = 0.25f;
-        [SerializeField] private float alertSeconds = 25f;
-        [SerializeField] private AudioSource pa;
-        [SerializeField] private AudioClip chime;
-
-        private float alertUntil = -1f;
+        [SerializeField] private RollCall rollCall;
 
         public IReadOnlyList<WardWitness> Witnesses => witnesses;
-        public bool GuardAlert => Time.time < alertUntil;
+        public RollCall Count => rollCall;
         public static string TrustCounter(string id) => "F3_TRUST_" + id;
         public static string TrustFlag(string id) => "F3_TRUST_" + id;
         public static string DistrustFlag(string id) => "F3_DISTRUST_" + id;
 
-        public void Configure(WardWitness[] all, string informant, GuardAI nightGuard, AudioSource source, AudioClip paChime)
+        public void Configure(WardWitness[] all, string informant, RollCall count)
         {
-            witnesses = all; informantId = informant; guard = nightGuard; pa = source; chime = paChime;
+            witnesses = all; informantId = informant; rollCall = count;
         }
 
         private void Awake() => Instance = this;
         private void OnDestroy() { if (Instance == this) Instance = null; StoryEvents.Raised -= OnStoryEvent; }
         private void Start() => StoryEvents.Raised += OnStoryEvent;
-
-        private void Update()
-        {
-            if (guard != null) guard.SightScale = GuardAlert ? 1f : boredSight;
-        }
 
         /// <summary>Is anyone looking at the player right now? (Shown in the search prompt.)</summary>
         public WardWitness Watcher()
@@ -79,10 +67,8 @@ namespace TheDescent.Puzzles
                 if (w.Id == informantId && !p.HasFlag(decidedFlag))
                 {
                     p.IncrementCounter(reportsCounter);
-                    alertUntil = Time.time + alertSeconds;
-                    if (pa != null && chime != null) pa.PlayOneShot(chime);
-                    if (guard != null) guard.ReceiveAlert(PlayerController.Instance.transform.position);
-                    HUDController.Notify("Hoparlör: \"Koğuş üç, yerinde kal. Nöbetçi geliyor.\"\n<size=80%>Biri seni " + what + " görüp haber verdi.</size>");
+                    if (rollCall.Begin())
+                        HUDController.Notify("Hoparlör: \"Koğuş üç, sayım! Herkes ranzasının başına.\"\n<size=80%>Biri seni " + what + " görüp ihbar etti.</size>");
                 }
                 else if (w.Id != informantId)
                 {

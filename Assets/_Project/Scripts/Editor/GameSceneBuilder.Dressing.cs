@@ -106,7 +106,7 @@ namespace TheDescent.EditorTools
             Kit(p, "ArchiveBox", -13.6f, 0, -0.4f, 10f); Kit(p, "ArchiveBox", -13.6f, 0.26f, -0.4f, -8f); Kit(p, "ArchiveBox", -13.1f, 0, -0.45f, 30f);
             for (int i = 0; i < 5; i++) Kit(p, i % 2 == 0 ? "ArchiveBox" : "FolderStack", -13.2f + i * 0.7f, 1.36f, -7.8f + (i % 2) * 2.8f, i * 20f);
             Stash(f, "6", new Vector3(-6f, 0, -0.42f), 180f, content.secrets[6]);
-            // ---- yard: watched from every side, and full of things that make noise
+            // ---- yard: watched from every side, and full of cables
             Vector3 cab = new Vector3(0, 6.9f, -17.5f);
             foreach (Vector3 a in new[] { new Vector3(-12.6f, 3.7f, -11f), new Vector3(-12.6f, 3.7f, -24.6f), new Vector3(12.6f, 3.7f, -24.6f) }) Wire(p, a, cab, 0.8f);
             Wire(p, new Vector3(-13.6f, 6.6f, -15.4f), cab, 0.5f); Wire(p, new Vector3(13.6f, 6.6f, -15.4f), cab, 0.5f);
@@ -120,17 +120,7 @@ namespace TheDescent.EditorTools
             Kit(p, "Ladder", 0.9f, 0, -15.98f, 0f); Kit(p, "ElectricPanel", -0.6f, 1.3f, -15.98f, 0f);
             Kit(p, "Transformer", 12.9f, 0, -17.6f, 270f, true); Kit(p, "OilDrum", -13.2f, 0, -20.8f, 0f, true); Kit(p, "OilDrum", -13.1f, 0, -21.6f, 40f, true);
             Kit(p, "Hazard", -6.3f, 0, -15.2f, 0f); Kit(p, "Hazard", 6.3f, 0, -20.2f, 0f); Kit(p, "CableFloor", 10f, 0, -17f, 5f); Kit(p, "Rubble", 11f, 0, -25f, 40f); Kit(p, "Rubble", -11.4f, 0, -14.6f, 0f);
-            GlassPatch(f, 4.6f, -15.2f); GlassPatch(f, -4.8f, -20.4f); GlassPatch(f, -10.2f, -22.6f); GlassPatch(f, 3.4f, -23f);
-            Note(f, "KÖR.\nAMA DUYUYOR.", new Vector3(1.75f, 1.6f, -9.43f), 180f, 0.6f, 0.42f, 0.8f, new Color(0.55f, 0.1f, 0.08f));
-            // A loudspeaker in the far corner, worked from the control room: he follows the sound.
-            Kit(p, "Horn", 13.97f, 3f, -10.3f, 270f);
-            GameObject lure = Group("SpeakerSwitch", f, new Vector3(11.3f, 1.15f, -0.6f));
-            lure.layer = LayerInteractable;
-            var lc = lure.AddComponent<BoxCollider>(); lc.isTrigger = true; lc.size = new Vector3(0.5f, 0.6f, 1.2f);
-            Transform horn = Group("YardSpeaker", f, new Vector3(12.8f, 0.2f, -10.6f)).transform;
-            AudioSource tone = Speaker(horn.gameObject, 5f, 45f);
-            lure.AddComponent<NoiseLure>().Configure("Avlu hoparlörünü çal", "Avlunun kuzeydoğu köşesinde hoparlör ötüyor. Gözcü sese gider.", horn, tone, A["SFX_SpeakerTone"]);
-            SignText(f, "Sign_Speaker", "AVLU HOPARLÖRÜ", new Vector3(12.4f, 1.12f, -0.6f), 90f, 0.7f, Palette.Amber);
+            Note(f, "SAĞIR.\nAMA GÖRÜYOR.", new Vector3(1.75f, 1.6f, -9.43f), 180f, 0.6f, 0.42f, 0.8f, new Color(0.55f, 0.1f, 0.08f));
         }
 
         // ===================================================================================== FLOOR 5: a garden that is dying
@@ -305,6 +295,8 @@ namespace TheDescent.EditorTools
                 { Kit(p, "PendantLamp", x, 5f, z, 0f); SpotLight("AislePool", lights, new Vector3(x, 4f, z), new Vector3(90, 0, 0), new Color(0.75f, 0.82f, 1f), 11f, 6f, 62f, false); }
             Kit(p, "WallShelf", -17.75f, 0, -15.6f, 90f, true); Kit(p, "TapeRecorder", 17.4f, 1.36f, -37.4f, 270f); Kit(p, "Ladder", 0.4f, 0, -33.42f, 180f); Kit(p, "Ladder", -12.2f, 0, -16.08f, 0f);
             NoiseRadio(f, new Vector3(-17.4f, 1.32f, -13f));
+            GlassPatch(f, -12f, -19.2f); GlassPatch(f, 5.4f, -24.7f); GlassPatch(f, -3.6f, -30.2f); GlassPatch(f, 12.6f, -30.2f); // it hears every step on these
+            Note(f, "GÖRMÜYOR.\nDUYUYOR.", new Vector3(-2.42f, 1.7f, -16.5f), 90f, 0.6f, 0.42f, 0.8f, red);
             // ---- interrogation room: one lamp, one table, someone behind the mirror
             Kit(p, "PendantLamp", -22.4f, 3.4f, -24.6f, 0f); Kit(p, "TapeRecorder", -22.25f, 0.77f, -24.05f, 90f); Kit(p, "SecurityCam", -25.97f, 2.8f, -29.4f, 90f); Kit(p, "Gurney", -25.3f, 0, -28.4f, 0f, true); Kit(p, "IVStand", -24.6f, 0, -29.3f, 0f);
             Kit(p, "InstrumentTrolley", -19.2f, 0, -29.4f, 0f, true); Kit(p, "Bucket", -19f, 0, -20f, 0f); Kit(p, "WallClock", -25.97f, 2.4f, -24.6f, 90f); Kit(p, "Projector", -19.4f, 0, -21.4f, 230f);
@@ -316,7 +308,7 @@ namespace TheDescent.EditorTools
             Stash(f, "2", new Vector3(22.2f, 0, -29.65f), 0f, content.secrets[2]);
         }
 
-        /// <summary>An old radio in the archive: it pulls a Hunter within 30 m to its corner for a while.</summary>
+        /// <summary>An old radio in the archive: it pulls the Archivist within 60 m, so from anywhere on the floor to its corner for a while.</summary>
         private static void NoiseRadio(Transform f, Vector3 at)
         {
             Kit(f, "Radio", at.x, at.y, at.z, 90f);
@@ -324,7 +316,7 @@ namespace TheDescent.EditorTools
             g.layer = LayerInteractable;
             var c = g.AddComponent<BoxCollider>(); c.isTrigger = true; c.size = new Vector3(0.9f, 0.9f, 0.8f);
             AudioSource a = Speaker(g, 4f, 40f);
-            g.AddComponent<NoiseLure>().Configure("Radyoyu aç", "Radyo cızırdıyor. Yakındaki Avcı bu köşeye bakmaya gelecek; oyalanma.", g.transform, a, A["SFX_SpeakerTone"]);
+            g.AddComponent<NoiseLure>().Configure("Radyoyu aç", "Radyo cızırdıyor. Arşivci sesi duydu, bu köşeye geliyor: sessizce uzaklaş.", g.transform, a, A["SFX_SpeakerTone"]);
         }
 
         // ===================================================================================== FLOOR 1: what all of it feeds

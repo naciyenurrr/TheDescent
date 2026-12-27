@@ -1,7 +1,7 @@
 # THE DESCENT — Sunum Notları (yaklaşık 12–15 dakika)
 
 ## Sunumdan önce (5 dk)
-1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261227_1858` (klasörün tamamı).
+1. Build klasörünü sunum bilgisayarına kopyala: `Builds/Windows/TheDescent_20261227_2049` (klasörün tamamı).
 2. Oyunu bir kez aç ve kapat. Ayarlar'dan çözünürlüğü projektöre göre seç.
 3. Hazır kayıtlar build klasörünün içinde de var: `SunumKayitlari\KayitYukle.ps1 kat2` (README'de anlatılıyor).
 4. Ses açık olsun. Oyunun havası büyük ölçüde seslerden geliyor.
@@ -23,10 +23,10 @@
 - Asansör: fiziksel asansör, katlar arasında yükleme ekranı yok.
 - Vurgulanacak teknik nokta: ipucu olmadan doğru seçenek kapalı (koşullu diyalog sistemi).
 
-### 3. Gardiyan yapay zekâsı: Kat 2 (3 dk) — `kat2` kaydı
-- İki Avcı devriyede. Eğilerek raf arkasından geç: raflar görüşü kesiyor.
-- Bilerek görün: biri kovalarken diğeri çıkışa koşup yolu kesiyor. Yakalanınca oyun bitmiyor, kontrol noktasına dönülüyor.
-- Terminal: yanlış kod → alarm, iki Avcı da terminale geliyor. Doğru kodlar: **952 → 3142 → 1403**.
+### 3. Yapay zekâ: Kat 2 (3 dk) — `kat2` kaydı
+- **Arşivci** kör ama her sesi duyuyor. Önünde kıpırdamadan dur: seni fark etmez. Eğilerek yürü, sonra bilerek koş.
+- Yakalanınca oyun bitmiyor, kontrol noktasına dönülüyor; ama son belge rafına geri gidiyor.
+- Terminal: yanlış kod → alarm, Arşivci terminale geliyor. Doğru kodlar: **952 → 3142 → 1403**.
 - Anlatılacak: kodun her parçası başka bir kattan geliyor (Kat 6 kamerası, Kat 4 kapatma sırası, Kat 3'teki tarih).
 - Ofiste belgeler: "El yazısı senin."
 
@@ -39,10 +39,10 @@
 - (Vakit kalırsa `kat1_hap` kaydıyla **SON — KAYIT 42**: hapı alan oyuncuya teklif geliyor.)
 
 ### 5. Teknik taraf (3 dk)
-- Unity 6.3 URP; 112 C# dosyası, yaklaşık 14.700 satır. Eşyalar Blender'da, sesler Python ile üretildi; insanlar MakeHuman (CC0) tabanlı, hareketler CMU mocap.
+- Unity 6.3 URP; 121 C# dosyası, yaklaşık 16.000 satır. Eşyalar Blender'da, sesler Python ile üretildi; insanlar MakeHuman (CC0) tabanlı, hareketler CMU mocap.
 - Sahnenin tamamı kodla üretiliyor (GameSceneBuilder). Tasarım değişince sahne tek komutla yeniden kuruluyor.
 - Bayrak tabanlı ilerleme: kararlar katlar arasında taşınıyor (hap → son, muhbir → son).
-- Gardiyan durum makinesi: görüş, duyma, telsiz. Ortak beyin (`GuardAI`) + kat başına küçük bir davranış bileşeni. Yedi kat, yedi farklı düşman (tablo: `KOD_CALISMA_REHBERI.md`).
+- Yedi kat, yedi farklı algı: bilgi, görüş, dokunma, zamanlama, güven, ses, bakış. Yürüyenler `GuardAI`, yürümeyenler `FloorThreat` ailesinden (tablo: `KOD_CALISMA_REHBERI.md`).
 - Performans: 60 FPS sabit, karede 0 KB çöp toplama. Benchmark modu var (F3 ile canlı katman da gösterilebilir).
 - Test: her kat için otomatik oyun testi betikleri; ekran görüntüleriyle görsel kontrol.
 
@@ -52,8 +52,8 @@
 
 ## Olası sorular
 - **Neden tek sahne?** Toplam bellek çok küçük (7–8 MB yönetilen). Komşu katlar hazır tutulduğu için asansörde takılma yok.
-- **Gardiyan nasıl görüyor?** Mesafe, açı, iki ışınla görüş hattı ve zamanla dolan bir şüphe değeri.
-  Eğilmek görüş mesafesini azaltıyor.
+- **Göz nasıl görüyor?** Mesafe, ışık konisinin açısı, iki ışınla görüş hattı ve zamanla dolan bir fark etme değeri.
+  Ekranda gördüğün ışık, kodun kontrol ettiği koninin aynısı.
 - **Kayıt nasıl çalışıyor?** Bütün durum bayraklar ve sayaçlardan oluşuyor. JSON olarak yazılıyor.
   Önce geçici dosyaya yazılıp sonra yerine konuyor ve bir yedek tutuluyor.
 - **Hazır varlık kullandınız mı?** Hazır oyun, şablon ya da kit yok. İnsanlar için açık lisanslı kaynak var:

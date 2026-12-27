@@ -84,3 +84,23 @@ for i in range(3):
         k=int(SR*q.uniform(0,.12)); m=modes(.2,[q.uniform(2400,5200),q.uniform(5200,9000)],[.02,.012],[1,.6],q); x[k:k+len(m)]+=m*q.uniform(.3,1)
     save(f'SFX/SFX_GlassCrunch_{i+1}.wav',x+.5*band(len(t),1800,9000,rng=q)*np.exp(-t/.04),.7)
 t=T(2.6); save('SFX/SFX_SpeakerTone.wav',room((np.sign(np.sin(2*np.pi*620*t))*.25+.5*np.sin(2*np.pi*930*t))*(np.sin(2*np.pi*1.6*t)>0)*np.minimum(1,(2.6-t)*4)+.1*band(len(t),900,4000),1.2,.3,3000),.7)
+
+# ---- the enemies that are not people: the Eye, the vine, the current, the roll call, the Archivist
+n=int(SR*2); save('SFX/SFX_EyeServo.wav',.5*loop_sine(n,184)*slow(n,3,.4)+.25*loop_sine(n,552)*slow(n,7,.8)+.35*band(n,900,3200)*slow(n,9,.8)+.3*loop_sine(n,46),.45,False)
+b=np.zeros(int(SR*1.3))
+for k in range(3): t=T(.16); put(b,np.sign(np.sin(2*np.pi*(740+190*k)*t))*np.exp(-t/.09),.02+k*.15,.5)
+put(b,modes(.6,[92,184,410,960],[.22,.16,.08,.04],[1,.8,.5,.3]),.5,1.1); save('SFX/SFX_EyeLock.wav',room(b,.9,.3),.75)
+n=int(SR*2); q=band(n,18,70); save('SFX/SFX_ArcLoop.wav',(np.sign(loop_sine(n,100))*.35+.7*band(n,1500,9000))*np.clip(np.abs(q)*1.6,0,1)+.35*loop_sine(n,100)+.2*loop_sine(n,200),.6,False)
+t=T(.7); save('SFX/SFX_Zap.wav',room((band(len(t),900,11000)*np.exp(-t/.07)+.8*np.sign(np.sin(2*np.pi*100*t))*np.exp(-t/.16)*(band(len(t),30,120)>-.1)),.6,.25,6000),.85)
+t=T(.28); save('SFX/SFX_ArcTick.wav',modes(.28,[74,148,1210],[.09,.05,.012],[1,.5,.35]),.6)
+def vine(rng,s): t=T(s); return sum(np.roll(band(len(t),240,2400,rng=rng)*np.exp(-t/.03),int(SR*rng.uniform(0,s*.8)))*rng.uniform(.3,1) for _ in range(16))
+q=np.random.default_rng(71); t=T(1.6); save('SFX/SFX_VineCreep.wav',(vine(q,1.6)+.5*band(len(t),70,320,rng=q))*np.sin(np.pi*t/1.6)**.8,.55)
+t=T(.8); x=band(len(t),180,1900)*np.exp(-t/.10)*1.2+np.sin(2*np.pi*(95*t-45*t*t))*np.exp(-t/.14); save('SFX/SFX_VineGrab.wav',room(x,.5,.2),.85)
+def rustle(rng):
+    b=np.zeros(int(SR*1.5))
+    for k in range(7): t=T(rng.uniform(.07,.16)); put(b,band(len(t),1600,9000,rng=rng)*np.sin(np.pi*t/t[-1])**.7,.05+k*.15+rng.uniform(0,.06),rng.uniform(.25,.7))
+    for k in range(6): put(b,modes(.06,[rng.uniform(700,1100),rng.uniform(1900,2600)],[.012,.008],[1,.6],rng),.04+k*.17+rng.uniform(0,.05),.8)
+    return b
+save('SFX/SFX_ArchivistCrawl.wav',rustle(np.random.default_rng(81)),.6)
+t=T(1.7); f=160+110*np.sin(np.pi*t/1.7); ph=np.cumsum(f)/SR; x=((ph%1)-.5)*np.sin(np.pi*t/1.7)**.6*(.6+.4*np.sin(2*np.pi*31*t)); F=np.fft.rfft(x); q=np.fft.rfftfreq(len(t),1/SR); x=np.fft.irfft(F*sum(np.exp(-((q-c)/90)**2) for c in(520,980,1750)),len(t)); save('SFX/SFX_ArchivistCall.wav',room(x+.05*rustle(np.random.default_rng(82))[:len(x)].sum()*0,1.2,.45),.75)
+t=T(.09); save('SFX/SFX_RollTick.wav',modes(.09,[880,1760],[.02,.012],[1,.4]),.5)

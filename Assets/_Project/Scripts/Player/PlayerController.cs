@@ -60,6 +60,18 @@ namespace TheDescent.Player
         public float RunSpeed => runSpeed;
         public float WalkSpeed => walkSpeed;
 
+        /// <summary>Held by something (the vine on floor 5): the player can look around but not walk or jump.</summary>
+        public bool Rooted { get; set; }
+        private Vector3 shove;
+        private float shoveLeft, shoveSeconds = 1f;
+
+        /// <summary>Throws the player in a direction for a moment (an electric strike). Walls still stop the body.</summary>
+        public void Shove(Vector3 velocity, float seconds)
+        {
+            shove = velocity; shoveLeft = shoveSeconds = seconds;
+            horizontalVelocity = Vector3.zero;
+        }
+
         /// <summary>Raised on touching the ground after a fall. Argument: impact speed (m/s).</summary>
         public event Action<float> Landed;
 
@@ -99,6 +111,7 @@ namespace TheDescent.Player
         private void Update()
         {
             bool canControl = GameStateManager.Instance == null || GameStateManager.Instance.IsPlaying;
+            if (Rooted || shoveLeft > 0f) canControl = false;
             Vector2 moveInput = canControl ? input.Move : Vector2.zero;
 
             // 1. Camera-relative direction (flattened so looking down doesn't slow us).
@@ -149,6 +162,11 @@ namespace TheDescent.Player
 
             // 6. Move with collision.
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime;
+            if (shoveLeft > 0f)
+            {
+                motion += shove * (shoveLeft / shoveSeconds * Time.deltaTime);
+                shoveLeft -= Time.deltaTime;
+            }
             controller.Move(motion);
         }
 
@@ -159,6 +177,7 @@ namespace TheDescent.Player
             controller.enabled = true;
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
+            shoveLeft = 0f;
             lowestAirVelocity = 0f;
             wasGrounded = true;
         }

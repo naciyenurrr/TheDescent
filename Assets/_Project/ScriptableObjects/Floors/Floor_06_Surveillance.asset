@@ -29,16 +29,18 @@ MonoBehaviour:
   - text: "Ar\u015Fiv kap\u0131s\u0131n\u0131 g\xF6ren kameralar\u0131 d\xF6ng\xFCye
       al."
     completeFlag: F6_LOOP_SET
-    hint: "Kodlar avludaki <b>kamera direklerinde</b> yaz\u0131l\u0131. Avluda k\xF6r
-      bek\xE7i <b>G\xF6zc\xFC</b> dola\u015F\u0131yor: seni g\xF6rmez ama duyar.
-      <color=#E0A33A>[C]</color> ile e\u011Fil, ko\u015Fma. Kodlar\u0131 kontrol
-      odas\u0131ndaki terminale gir. Teo'nun listesine k\xF6r\xFC k\xF6r\xFCne g\xFCvenme:
-      kontrol odas\u0131ndaki <b>bak\u0131m defterini</b> oku."
+    hint: "Kodlar avludaki <b>kamera direklerinde</b> yaz\u0131l\u0131. Avlunun tavan\u0131ndaki
+      rayda <b>G\xF6z</b> geziyor: sa\u011F\u0131rd\u0131r, yaln\u0131zca \u0131\u015F\u0131k
+      konisinin i\xE7ini g\xF6r\xFCr. I\u015F\u0131\u011F\u0131n d\u0131\u015F\u0131nda
+      kal, duvarlar\u0131n arkas\u0131na ge\xE7. Kodlar\u0131 kontrol odas\u0131ndaki
+      terminale gir. Teo'nun listesine k\xF6r\xFC k\xF6r\xFCne g\xFCvenme: kontrol
+      odas\u0131ndaki <b>bak\u0131m defterini</b> oku."
     softHint: "Bir liste ne zaman yaz\u0131ld\u0131ysa o g\xFCn\xFC anlat\u0131r.
-      Kap\u0131y\u0131 bug\xFCn kim izliyor? K\xF6r bek\xE7iyi oyalamak da m\xFCmk\xFCn."
+      Kap\u0131y\u0131 bug\xFCn kim izliyor? G\xF6z sa\u011F\u0131rd\u0131r ama bir
+      \u0131\u015F\u0131k onu oyalar."
     solution: "K1 bozuk, yerine <b>K2</b> bak\u0131yor. Terminale K2, K3 ve K4'\xFCn
       kodlar\u0131n\u0131 gir: <b>952</b>, <b>207</b>, <b>663</b>. Kontrol odas\u0131ndaki
-      <b>avlu hoparl\xF6r\xFC</b> G\xF6zc\xFC'y\xFC uzak k\xF6\u015Feye \xE7eker."
+      <b>i\u015Faret lambas\u0131</b> G\xF6z'\xFC uzak k\xF6\u015Feye bakt\u0131r\u0131r."
   - text: "Ar\u015Fivdeki kay\u0131tlar\u0131 izle."
     completeFlag: F6_SAW_TAPES
     hint: "Ar\u015Fiv, asans\xF6rden \xE7\u0131k\u0131nca <b>sa\u011Fdaki</b> (bat\u0131)

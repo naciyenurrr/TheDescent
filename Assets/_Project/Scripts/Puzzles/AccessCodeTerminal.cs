@@ -87,7 +87,7 @@ namespace TheDescent.Puzzles
             if (alarmClip != null && source != null) source.PlayOneShot(alarmClip);
             NoiseSystem.Emit(transform.position, alarmNoiseRadius, NoiseKind.Alarm);
             if (guards != null) foreach (GuardAI g in guards) if (g != null && g.isActiveAndEnabled) g.ReceiveAlert(transform.position);
-            HUDController.Notify("ALARM! Kod sıfırlandı. Avcılar terminale geliyor — uzaklaş.");
+            HUDController.Notify("ALARM! Kod sıfırlandı. Arşivci sesi duydu, terminale geliyor — uzaklaş.");
             return "HATALI KOD.\n<color=#E0735A>ALARM. Sıra baştan.</color>";
         }
     }

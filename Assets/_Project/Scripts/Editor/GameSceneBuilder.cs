@@ -742,7 +742,7 @@ namespace TheDescent.EditorTools
         //    control room       x 3.4..14, z -9..3.4      → terminal, monitor wall, maintenance log
         //    corridor           x -5..14,  z 3.6..7.4     → Teo hides in the nook west of the shaft
         //    archive            x -14..-5, z -9..0        → locked until the camera loop is set
-        //    courtyard          x -14..14, z -26..-9      → tower with searchlight, 4 camera posts, Gözcü
+        //    courtyard          x -14..14, z -26..-9      → tower, 4 camera posts, the Eye on its rail
         // =====================================================================================
         private static void BuildFloor6(Transform f, ContentFactory.Content content, Transform player)
         {
@@ -802,7 +802,7 @@ namespace TheDescent.EditorTools
             SignText(f, "Sign_Floor", "KAT 6 — GÖZETİM", new Vector3(0, 3.6f, -8.95f), 180f, 5f, new Color(0.55f, 0.7f, 1f));
             SignText(f, "Sign_Ctrl", "KONTROL", new Vector3(4.95f, 3.2f, -6.3f), 90f, 3f, Palette.Canvas * 0.8f);
             SignText(f, "Sign_Archive", "ARŞİV", new Vector3(-4.95f, 3.2f, -6.3f), -90f, 3f, Palette.Canvas * 0.8f);
-            WorldText(f, "Sign_Quiet", "SESSİZ OL", new Vector3(0, 4.2f, -9.45f), 0f, 4f, new Color(0.8f, 0.25f, 0.2f));
+            WorldText(f, "Sign_Quiet", "IŞIKTA DURMA", new Vector3(0, 4.2f, -9.45f), 0f, 4f, new Color(0.8f, 0.25f, 0.2f));
 
             // ---------------- control room ----------------
             // Monitor wall: a grid of blue screens on the east wall (emissive, no extra lights needed).
@@ -884,18 +884,17 @@ namespace TheDescent.EditorTools
             door.Configure(panel.transform, new Vector3(0, 0, 1.9f), doorAudio, A["SFX_DoorSlide"], lamp.GetComponent<Renderer>(), M["M_LampGreen"]);
 
             // ---------------- courtyard ----------------
-            // Tower: concrete core, a steel cab on top, a rotating searchlight.
+            // Tower: concrete core, a steel cab on top. The Eye's rail runs around it.
             BoxMinMax("Tower", geo, new Vector3(-1.5f, 0, -19f), new Vector3(1.5f, 6.2f, -16f), wall);
             BoxMinMax("TowerCab", geo, new Vector3(-1.9f, 6.2f, -19.4f), new Vector3(1.9f, 7.2f, -15.6f), M["M_Steel"]);
             BoxMinMax("TowerSlit", props, new Vector3(-1.92f, 6.5f, -18.8f), new Vector3(1.92f, 6.8f, -16.2f), M["M_Monitor"]);
-            GameObject pivot = Group("SearchlightPivot", f, new Vector3(0, 7.6f, -17.5f));
-            Light search = SpotLight("Searchlight", pivot.transform, new Vector3(0, 0, 0.6f), new Vector3(38, 0, 0), new Color(0.85f, 0.9f, 1f), 160f, 22f, 28f, true);
-            var rot = pivot.AddComponent<Rotator>();
-            rot.Configure(new Vector3(0, 22f, 0), search);
-
-            // Low concrete barriers: something to weave between, and the guard's route goes around them.
+            // Low concrete barriers: cover from the Eye for whoever crouches behind them.
             BoxMinMax("Barrier_1", geo, new Vector3(-9f, 0, -15.5f), new Vector3(-6.5f, 1.0f, -15f), wall);
             BoxMinMax("Barrier_2", geo, new Vector3(6.5f, 0, -20.5f), new Vector3(9f, 1.0f, -20f), wall);
+            BoxMinMax("Cover_1", geo, new Vector3(-11.6f, 0, -21.4f), new Vector3(-8.6f, 2.4f, -21.1f), wall);
+            BoxMinMax("Cover_2", geo, new Vector3(8.6f, 0, -16.2f), new Vector3(11.6f, 2.4f, -15.9f), wall);
+            BoxMinMax("Cover_3", geo, new Vector3(-4.2f, 0, -14.4f), new Vector3(-3.9f, 2.4f, -11.8f), wall);
+            BoxMinMax("Cover_4", geo, new Vector3(4.6f, 0, -23.4f), new Vector3(4.9f, 2.4f, -20.8f), wall);
             Model("SM_Crate", props, new Vector3(-10.5f, 0, -19.5f), 20f);
             Model("SM_Crate", props, new Vector3(10.8f, 0, -13.2f), -10f);
             Model("SM_Crate", props, new Vector3(4.5f, 0, -24.8f), 40f);
@@ -936,27 +935,15 @@ namespace TheDescent.EditorTools
             }
             SpotLight("Vest_Lamp", lights, new Vector3(0, RoomH - 0.3f, -6.5f), new Vector3(90, 0, 0), Palette.ColdLight, 30f, 9f, 120f, true);
 
-            // ---------------- the guardian: Gözcü (blind, hunts by ear) ----------------
-            GuardConfig gozcu = GuardAsset("Guard_Gozcu", c =>
-            {
-                c.displayName = "Gözcü";
-                c.viewDistance = 0f; c.peripheralDistance = 1.6f;
-                c.hearing = 1.8f; c.hearingThreshold = 0.1f; c.noiseSuspicion = 0.55f; c.suspicionDecay = 0.12f;
-                c.patrolSpeed = 1.1f; c.investigateSpeed = 1.9f; c.chaseSpeed = 3.8f; c.waitAtPoint = 3f;
-                c.loseSightTime = 4f; c.searchDuration = 14f; c.searchRadius = 5f; c.captureDistance = 1.2f;
-                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 2.6f;
-            });
-            GuardAI gozcuAI = Guard("Gozcu", f, new Vector3(-6f, 0, -12.5f), 90f, gozcu,
-                new[] { new Vector3(-6f, 0, -12.5f), new Vector3(6f, 0, -12.5f), new Vector3(7.5f, 0, -22.8f), new Vector3(-7.5f, 0, -22.8f) },
-                "Gozcu");
-            gozcuAI.transform.localScale = Vector3.one * 1.08f;
-            gozcuAI.SetIdleSound(A["SFX_GozcuClick"]);
+            // ---------------- the enemy: the Eye ----------------
+            WatchingEye eye = BuildEye(f, YardH);
+            BuildEyeDecoy(f, eye);
+            UnityEventTools.AddVoidPersistentListener(terminal.OnAlarm, eye.Alarm);
 
             // ---------------- story reactions ----------------
             var onLoop = Group("OnLoopSet", f).AddComponent<FlagReaction>();
             onLoop.Configure(ContentFactory.F6LoopSet);
             UnityEventTools.AddVoidPersistentListener(onLoop.OnSet, door.Open);
-            UnityEventTools.AddVoidPersistentListener(onLoop.OnSet, rot.StopGreen);
             foreach (FlickeringLight fl in yardFlickers) UnityEventTools.AddVoidPersistentListener(terminal.OnAlarm, fl.TriggerAlarmDefault);
             _ = player;
         }
@@ -1188,40 +1175,8 @@ namespace TheDescent.EditorTools
             selinTalk.Configure("Dr. Selin Aras", selin.transform.Find("TalkPoint"));
             selinTalk.Conversations.AddRange(content.selin);
 
-            // ---------------- the enemy: Budayıcı (hides between the beds, afraid of steam) ----------------
-            GuardConfig budayiciCfg = GuardAsset("Guard_Budayici", c =>
-            {
-                c.displayName = "Budayıcı";
-                c.viewDistance = 10f; c.viewAngle = 130f; c.peripheralDistance = 1.8f; c.crouchVisibility = 0.55f;
-                c.secondsToDetect = 0.8f; c.suspicionDecay = 0.35f; c.investigateThreshold = 0.35f;
-                c.hearing = 1f; c.hearingThreshold = 0.25f; c.noiseSuspicion = 0.2f;
-                c.patrolSpeed = 1.8f; c.investigateSpeed = 2.4f; c.chaseSpeed = 4.4f; c.waitAtPoint = 2f;
-                c.loseSightTime = 2f; c.searchDuration = 6f; c.searchRadius = 4f; c.captureDistance = 1.3f;
-                c.alertRadius = 0f; c.torch = false; c.idleSoundInterval = 5f;
-            });
-            Transform[] hiding =
-            {
-                Spot("Hide_NW", npcs, new Vector3(-9f, 0, -10.9f), 100f),
-                Spot("Hide_NE", npcs, new Vector3(10.5f, 0, -10.9f), 260f),
-                Spot("Hide_SW", npcs, new Vector3(-9f, 0, -24.6f), 60f),
-            };
-            GuardAI budayici = Guard("Budayici", f, new Vector3(-9f, 0, -10.9f), 100f, budayiciCfg, new Vector3[0], "Budayici");
-            budayici.SetIdleSound(A["SFX_Switch"]); // the snip of his shears tells where he hides
-            Transform hand = budayici.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
-            Vector3 fingers = (hand.position - hand.parent.position).normalized; // the forearm continues into the hand
-            Transform shears = Group("Shears", hand).transform;
-            shears.position = hand.position + fingers * 0.09f;
-            shears.rotation = Quaternion.LookRotation(budayici.transform.forward, Vector3.up);
-            foreach (float a in new[] { -5f, 5f })
-            {
-                Transform blade = Group("Blade", shears).transform;
-                blade.localRotation = Quaternion.Euler(0, a, 0);
-                Box("Steel", blade, new Vector3(0, 0, 0.2f), new Vector3(0.012f, 0.035f, 0.26f), M["M_Steel"], false);
-                Box("Grip", blade, new Vector3(0, 0, -0.03f), new Vector3(0.025f, 0.03f, 0.2f), M["M_Blanket"], false);
-            }
-            foreach (Collider c in shears.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
-            budayici.gameObject.AddComponent<AmbushBehaviour>().Configure(hiding, steam,
-                Spot("Greenhouse_Centre", npcs, new Vector3(0, 0, -17.7f), 0f), ContentFactory.F5MetSelin);
+            // ---------------- the enemy: the Vine under the soil ----------------
+            BuildVine(f, lights, steam);
 
             // ---------------- reception light ----------------
             SpotLight("Rec_Lamp", lights, new Vector3(0, RoomH - 0.3f, -6.5f), new Vector3(90, 0, 0), clinicWhite, 50f, 9f, 120f, false);
@@ -1369,7 +1324,7 @@ namespace TheDescent.EditorTools
         //  Layout (local, +z = north, shaft at the origin):
         //    vestibule (spawn)   x -5..5,    z -9.4..-3.4  → east door: switch room, south opening: generator hall
         //    switch room         x 5.2..14,  z -9.4..3.4   → power panel, main breaker, Bekir; service door south into the hall
-        //    generator hall      x -16..16,  z -30..-9.8   → G1, G2, crates, Kazancı's patrol (8 m high)
+        //    generator hall      x -16..16,  z -30..-9.8   → G1, G2, crates, the live metal floor (8 m high)
         //    boiler room         x -26..-16.4, z -27..-14  → powered door from the hall, steam until vented, G3 + crank, the cycle diagram
         // =====================================================================================
         private static void BuildFloor4(Transform f, ContentFactory.Content content)
@@ -1464,7 +1419,7 @@ namespace TheDescent.EditorTools
             PowerGrid.Generator g1 = MakeGenerator("G1", f, new Vector3(-7f, 0, -17f), 0f, 1f);
             PowerGrid.Generator g2 = MakeGenerator("G2", f, new Vector3(7f, 0, -17f), 0f, 1f);
 
-            // Cover: crates and pipe runs. Kazancı's lamp is easy to read; the crates break its line of sight.
+            // Cover: crates and pipe runs. they stand on the live floor and break up the view.
             foreach (var (pos, yaw) in new[] { (new Vector3(-13.6f, 0, -14.6f), 10f), (new Vector3(-3.2f, 0, -24.4f), 80f), (new Vector3(2.8f, 0, -24.8f), 0f),
                                                (new Vector3(12.8f, 0, -22f), 30f), (new Vector3(-12.8f, 0, -26.2f), 0f), (new Vector3(4.2f, 0, -12.4f), 60f),
                                                (new Vector3(-13.4f, 0, -18.4f), 0f), (new Vector3(14.6f, 0, -28.6f), 45f) })
@@ -1645,24 +1600,6 @@ namespace TheDescent.EditorTools
             var door = doorRoot.AddComponent<SlidingDoor>();
             door.Configure(doorPanel.transform, new Vector3(0, 2.75f, 0), doorAudio, A["SFX_HydraulicRelease"], doorLamp.GetComponent<Renderer>(), M["M_LampGreen"]);
 
-            // ---------------- the guardian: Kazancı (mechanical; deaf inside the hum) ----------------
-            GuardConfig kazanciCfg = GuardAsset("Guard_Kazanci", c =>
-            {
-                c.displayName = "Kazancı";
-                c.viewDistance = 12f; c.viewAngle = 70f; c.peripheralDistance = 1.6f; c.crouchVisibility = 0.6f;
-                c.secondsToDetect = 1.2f; c.suspicionDecay = 0.2f; c.investigateThreshold = 0.35f;
-                c.hearing = 1.4f; c.hearingThreshold = 0.1f; c.noiseSuspicion = 0.35f;
-                c.patrolSpeed = 1.3f; c.investigateSpeed = 2.2f; c.chaseSpeed = 4.0f; c.waitAtPoint = 2f;
-                c.loseSightTime = 3f; c.searchDuration = 10f; c.searchRadius = 6f; c.captureDistance = 1.3f;
-                c.alertRadius = 0f; c.torch = true; c.torchColor = new Color(1f, 0.78f, 0.45f); c.idleSoundInterval = 2.2f;
-            });
-            GuardAI kazanci = Guard("Kazanci", f, new Vector3(-12f, 0, -12f), 90f, kazanciCfg,
-                new[] { new Vector3(-12f, 0, -12f), new Vector3(9.5f, 0, -12f), new Vector3(11f, 0, -26.5f), new Vector3(0f, 0, -21.5f), new Vector3(-10f, 0, -27.5f) },
-                "Kazanci");
-            kazanci.transform.localScale = Vector3.one * 1.12f;
-            kazanci.SetIdleSound(A["SFX_KazanciServo"]);
-            Box("HeadLamp", kazanci.transform, new Vector3(0f, 1.72f, 0.16f), new Vector3(0.22f, 0.12f, 0.08f), M["M_Sodium"], false).GetComponent<Collider>().enabled = false;
-
             // ---------------- the grid ----------------
             g1.lamp = genLampsPanel[0]; g2.lamp = genLampsPanel[1]; g3.lamp = genLampsPanel[2];
             Transform gridRoot = Group("PowerGrid", f).transform;
@@ -1670,9 +1607,9 @@ namespace TheDescent.EditorTools
             gridAudio.spatialBlend = 1f; gridAudio.playOnAwake = false; gridAudio.minDistance = 3f; gridAudio.maxDistance = 45f;
             var grid = gridRoot.gameObject.AddComponent<PowerGrid>();
             grid.Configure(new[] { g1, g2, g3 }, consumers, switchedLights.ToArray(), fixtures.ToArray(), M["M_Sodium"], M["M_SodiumOff"],
-                door, steam, readout, M["M_LampGreen"], M["M_IndOff"], M["M_LampRed"], panel, breaker, new[] { kazanci }, gridAudio,
+                door, steam, readout, M["M_LampGreen"], M["M_IndOff"], M["M_LampRed"], panel, breaker, new GuardAI[0], gridAudio,
                 A["SFX_Switch"], A["SFX_Overload"], A["SFX_PowerDown"], A["SFX_PowerUp"], A["SFX_CrankSync"]);
-            kazanci.gameObject.AddComponent<MechanicBehaviour>().Configure(grid, Spot("Kazanci_RepairSpot", f, new Vector3(12.5f, 0, -2f), 90f));
+            BuildLiveFloor(f, lights, grid); // the enemy: the current
             for (int i = 0; i < 4; i++) switches[i].gameObject.AddComponent<PowerSwitch>().Configure(grid, i, switches[i].Find("Handle"));
             breaker.gameObject.AddComponent<MainBreaker>().Configure(grid, bHandle);
             crankRoot.gameObject.AddComponent<GeneratorCrank>().Configure(grid, crank);
@@ -1682,7 +1619,7 @@ namespace TheDescent.EditorTools
         //  FLOOR 3 — THE WARD ("Koğuş")
         //  Layout (local, +z = north, shaft at the origin):
         //    vestibule (spawn)  x -5..5,       z -9.8..-3.4  → east door: guard post, west door (locked): maintenance room
-        //    guard post         x 5.2..11,     z -9.8..-3.4  → the night guard (bored until someone reports)
+        //    guard post         x 5.2..11,     z -9.8..-3.4  → empty; the roll call is run from the loudspeakers
         //    maintenance room   x -11..-5.4,   z -9.8..-3.4  → elevator lock lever; reached only through the tunnel
         //    corridor           x -2.5..2.5,   z -24..-9.8
         //    ward (west)        x -16..-2.5,   z -24..-9.8   → bunks, lockers, Kaan
@@ -1962,20 +1899,6 @@ namespace TheDescent.EditorTools
             }
             WorldText(f, "Sign_Tunnel", "41 BURADAN GEÇTİ", new Vector3(-19.75f, 0.8f, -18f), -90f, 1.1f, new Color(0.9f, 0.85f, 0.7f));
 
-            // ---------------- the night guard ----------------
-            GuardConfig nightCfg = GuardAsset("Guard_Nobetci", c =>
-            {
-                c.displayName = "Nöbetçi";
-                c.viewDistance = 11f; c.viewAngle = 60f; c.peripheralDistance = 1.2f; c.crouchVisibility = 0.6f;
-                c.secondsToDetect = 1.0f; c.suspicionDecay = 0.25f; c.investigateThreshold = 0.35f;
-                c.hearing = 0.6f; c.hearingThreshold = 0.25f; c.noiseSuspicion = 0.2f;
-                c.patrolSpeed = 1.1f; c.investigateSpeed = 2.6f; c.chaseSpeed = 4.2f; c.waitAtPoint = 6f;
-                c.loseSightTime = 3f; c.searchDuration = 12f; c.searchRadius = 5f; c.captureDistance = 1.3f;
-                c.alertRadius = 0f; c.torch = true; c.torchColor = new Color(1f, 0.9f, 0.7f); c.idleSoundInterval = 0f;
-            });
-            GuardAI nightGuard = Guard("Nobetci", f, new Vector3(8.4f, 0, -6.4f), 270f, nightCfg,
-                new[] { new Vector3(8.4f, 0, -6.4f), new Vector3(9.6f, 0, -4.6f) }, "Nobetci");
-
             // ---------------- inmates ----------------
             WardWitness Inmate(string goName, string id, string display, Vector3 pos, float yaw, string who, float slouch,
                                List<ConditionalDialogue> talks, float viewDist, float viewAngle, float sweep, float period)
@@ -1992,17 +1915,14 @@ namespace TheDescent.EditorTools
             WardWitness mara = Inmate("NPC_Mara_F3", "MARA", "Mara", new Vector3(9.5f, 0, -15.7f), 180f, "Mara", 8f, content.mara3, 8f, 60f, 0f, 1f);
             WardWitness defne = Inmate("NPC_Defne", "DEFNE", "Defne", new Vector3(1.7f, 0, -29.4f), 90f, "Defne", 6f, content.defne, 9f, 50f, 80f, 12f);
             WardWitness kaan = Inmate("NPC_Kaan", "KAAN", "Kaan", new Vector3(-6.6f, 0, -16.2f), -30f, "Kaan", 10f, content.kaan, 10f, 55f, 65f, 10f);
-            nightGuard.gameObject.AddComponent<InformedGuard>().Configure(kaan);
-            // Handed over: the guard takes Kaan away.
+            // Handed over: Kaan is taken away.
             var gone = kaan.gameObject.AddComponent<FlagReaction>();
             gone.Configure(ContentFactory.F3HandedOver);
             UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(gone.OnSet, kaan.gameObject.SetActive, false);
 
             // ---------------- the watch ----------------
             Transform watchRoot = Group("WardWatch", f, new Vector3(0, 3.5f, -17f)).transform;
-            AudioSource pa = watchRoot.gameObject.AddComponent<AudioSource>();
-            pa.spatialBlend = 0.3f; pa.playOnAwake = false; pa.volume = 0.9f;
-            watchRoot.gameObject.AddComponent<WardWatch>().Configure(new[] { mara, defne, kaan }, "KAAN", nightGuard, pa, A["SFX_PAChime"]);
+            watchRoot.gameObject.AddComponent<WardWatch>().Configure(new[] { mara, defne, kaan }, "KAAN", BuildRollCall(f, lights));
         }
 
         private static Color M_TextDark => new Color(0.18f, 0.16f, 0.14f);
@@ -2159,25 +2079,8 @@ namespace TheDescent.EditorTools
             odReact.Configure(ContentFactory.F2OfficeOpen);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(odReact.OnSet, odDoor.Open);
 
-            // ---- the hunters ----
-            GuardConfig avci = GuardAsset("Guard_Avci", c =>
-            {
-                c.displayName = "Avcı";
-                c.viewDistance = 12f; c.viewAngle = 70f; c.peripheralDistance = 1.6f; c.crouchVisibility = 0.55f;
-                c.secondsToDetect = 0.9f; c.suspicionDecay = 0.2f; c.investigateThreshold = 0.35f;
-                c.hearing = 1f; c.hearingThreshold = 0.15f; c.noiseSuspicion = 0.25f;
-                c.patrolSpeed = 1.5f; c.investigateSpeed = 2.6f; c.chaseSpeed = 4.3f; c.waitAtPoint = 2f;
-                c.loseSightTime = 3f; c.searchDuration = 14f; c.searchRadius = 7f; c.captureDistance = 1.3f;
-                c.alertRadius = 45f; c.torch = true; c.torchColor = new Color(0.85f, 0.9f, 1f); c.idleSoundInterval = 0f;
-            });
-            GuardAI hunter1 = Guard("Avci_1", f, new Vector3(-15f, 0, -19.2f), 90f, avci,
-                new[] { new Vector3(-15f, 0, -19.2f), new Vector3(9f, 0, -19.2f), new Vector3(9f, 0, -24.7f), new Vector3(-15f, 0, -24.7f) }, "Avci1");
-            GuardAI hunter2 = Guard("Avci_2", f, new Vector3(15f, 0, -35.5f), 270f, avci,
-                new[] { new Vector3(15f, 0, -35.5f), new Vector3(-15f, 0, -35.5f), new Vector3(-7f, 0, -30.2f), new Vector3(15f, 0, -30.2f), new Vector3(15.5f, 0, -24.7f) }, "Avci2");
-
-            Transform exitBlock = Spot("Hunter_CutOff", f, new Vector3(0, 0, -13.4f), 180f);
-            hunter1.gameObject.AddComponent<HunterTeam>().Configure(exitBlock);
-            hunter2.gameObject.AddComponent<HunterTeam>().Configure(exitBlock);
+            // ---- the enemy: the Archivist ----
+            GuardAI archivist = BuildArchivist(f, content);
 
             // ---- access terminal by the office door ----
             BoxMinMax("Access_Body", props, new Vector3(17.7f, 0.9f, -23.5f), new Vector3(18f, 1.8f, -22.8f), M["M_Dark"]);
@@ -2189,7 +2092,7 @@ namespace TheDescent.EditorTools
             termAudio.spatialBlend = 1f; termAudio.playOnAwake = false; termAudio.minDistance = 3f; termAudio.maxDistance = 40f;
             var stages = new List<AccessCodeTerminal.Stage>();
             foreach (var st in ContentFactory.F2Code) stages.Add(new AccessCodeTerminal.Stage { label = st.label, question = st.question, answer = st.answer });
-            term.AddComponent<AccessCodeTerminal>().Configure(stages, ContentFactory.F2OfficeOpen, new[] { hunter1, hunter2 }, termAudio, A["SFX_Alarm"], A["SFX_KeypadBeep"]);
+            term.AddComponent<AccessCodeTerminal>().Configure(stages, ContentFactory.F2OfficeOpen, new[] { archivist }, termAudio, A["SFX_Alarm"], A["SFX_KeypadBeep"]);
             PointLight("Access_Glow", lights, new Vector3(17.1f, 1.6f, -23.15f), new Color(0.4f, 1f, 0.6f), 0.8f, 2.2f);
         }
 
@@ -2677,7 +2580,7 @@ namespace TheDescent.EditorTools
                 "Soğuk bir hücrede uyanıyorsun. Kim olduğunu hatırlamıyorsun.\n" +
                 "<color=#8A9099>Bu binada yedi kat var ve tek çıkış yolu aşağıya inen asansör.</color>\n\n" +
                 "<color=#E0A33A>AMAÇ</color>\n" +
-                "Her katta ipucu topla, insanlarla konuş ve katın bekçisini geç. Bekçi seni onaylayınca asansör açılır ve bir alt kata inersin.\n" +
+                "Her katta ipucu topla, insanlarla konuş ve katın tehlikesini aş. Asansör açılınca bir alt kata inersin.\nHer katın düşmanı farklıdır: biri görür, biri duyar, biri dokunuşu hisseder. Ne yaptığını çöz, ona göre davran.\n" +
                 "<color=#8A9099>Sol üstteki <color=#E0A33A>HEDEF</color> yazısı sana sıradaki işi söyler. Takılırsan <color=#E0A33A>H</color> tuşuna bas; her basışta biraz daha açık anlatır.\n\nHer katta isteğe bağlı bir <color=#E0A33A>kasa</color> var. Kodu yazılı değildir, öğrendiklerinden çıkar.</color>",
                 27, TextAlignmentOptions.TopLeft, new Vector2(0, 0), new Vector2(0.55f, 1), new Vector2(60, 110), new Vector2(-20, -140), text);
             Text("Controls", card.transform,

@@ -24,7 +24,7 @@ public static class PlaytestF4
     static PlayerInteractor Interactor => Object.FindFirstObjectByType<PlayerInteractor>();
     static ProgressionManager P => ProgressionManager.Instance;
     static PowerGrid Grid => Object.FindFirstObjectByType<PowerGrid>();
-    static GuardAI Kazanci => GuardAI.All.FirstOrDefault(g => g.Config.displayName == "Kazancı");
+    static LiveFloor Current => Object.FindFirstObjectByType<LiveFloor>();
     static NPCDialogue Bekir => Object.FindObjectsByType<NPCDialogue>(FindObjectsSortMode.None).First(n => n.DisplayName.Contains("Bekir"));
     static PowerSwitch Switch(int i) => Object.FindObjectsByType<PowerSwitch>(FindObjectsSortMode.None).First(s => s.name == "Switch_" + i);
 
@@ -103,31 +103,6 @@ public static class PlaytestF4
                 sb.AppendLine($"after crank on a live bus: G3={Grid.G3Online}");
                 break;
             }
-            case "mask":
-            {
-                // Footstep 3 m from Kazancı while the generators hum: should go unheard.
-                GuardAI k = Kazanci;
-                Vector3 pos = k.transform.position + k.transform.right * 3f; pos.y = Y;
-                Player.Teleport(pos, Quaternion.identity);
-                float before = k.Suspicion; var st = k.State;
-                NoiseSystem.Emit(pos, 5f, NoiseKind.Footstep);
-                sb.AppendLine($"walk step @3m with hum: hearingScale={k.FootstepHearingScale:F2} state {st}->{k.State} susp {before:F2}->{k.Suspicion:F2} (expect: not heard)");
-                Player.Teleport(new Vector3(9.6f, Y, 2.0f), Quaternion.Euler(0, 0, 0));
-                break;
-            }
-            case "silentstep":
-            case "maskstep":
-            {
-                // A walking footstep (radius 5) emitted 3.5 m behind Kazancı; the player stays where they are.
-                GuardAI k = Kazanci;
-                Vector3 pos = k.transform.position - k.transform.forward * 3.5f;
-                NoiseSystem.Emit(pos, 5f, NoiseKind.Footstep);
-                sb.AppendLine($"{stage}: step emitted 3.5 m behind, hearingScale={k.FootstepHearingScale:F2}, loudness×hearing×scale={(1f - 3.5f / 5f) * k.Config.hearing * k.FootstepHearingScale:F2} vs threshold {k.Config.hearingThreshold:F2}; state now {k.State}");
-                break;
-            }
-            case "guard":
-                sb.AppendLine($"kazanci state={Kazanci.State} susp={Kazanci.Suspicion:F2}");
-                break;
             case "route":
             {
                 // Walking route the player must cover inside the 30 s window: breaker → service door → boiler room crank.
@@ -163,13 +138,6 @@ public static class PlaytestF4
                 sb.AppendLine(GridState());
                 break;
             }
-            case "silence":
-            {
-                GuardAI k = Kazanci;
-                sb.AppendLine($"after spin-down: hearingScale={k.FootstepHearingScale:F2} sightScale={k.SightScale:F2} kazanci={k.State} dest→breaker? dist to breaker={Vector3.Distance(k.transform.position, Object.FindFirstObjectByType<MainBreaker>().transform.position):F1}");
-                sb.AppendLine(GridState());
-                break;
-            }
             case "crank":
             {
                 Player.Teleport(new Vector3(-17.6f, Y, -17.4f), Quaternion.Euler(0, 270, 0));
@@ -193,7 +161,7 @@ public static class PlaytestF4
                 Switch(PowerGrid.Lift).Interact(Interactor);
                 sb.AppendLine($"LIFT_POWERED={P.HasFlag("F4_LIFT_POWERED")} unlocked4={ElevatorController.Instance.IsFloorUnlocked(4)} objective='{ObjectiveManager.Instance.CurrentObjective}'");
                 var sodium = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(l => l.name.StartsWith("Sodium_")).ToList();
-                sb.AppendLine($"sodium lights on={sodium.Count(l => l.enabled)}/{sodium.Count} kazanci sight={Kazanci.SightScale:F2} doorStillOpen={Object.FindObjectsByType<SlidingDoor>(FindObjectsSortMode.None).First(d => d.name == "BoilerDoor").IsOpen}");
+                sb.AppendLine($"sodium lights on={sodium.Count(l => l.enabled)}/{sodium.Count} floorCharged={Current.Charged} doorStillOpen={Object.FindObjectsByType<SlidingDoor>(FindObjectsSortMode.None).First(d => d.name == "BoilerDoor").IsOpen}");
                 sb.AppendLine(GridState());
                 break;
             }
@@ -256,9 +224,9 @@ public static class PlaytestF4
             }
         }
 
-        GuardAI kz = Kazanci;
+        LiveFloor kz = Current;
         sb.AppendLine($"[{stage}] t={Time.time:F1} game={GameStateManager.Instance.State} floor={FloorManager.Instance.Current.data.floorNumber} player={Player.transform.position} " +
-                      (kz != null ? $"kazanci={kz.State} susp={kz.Suspicion:F2} pos={kz.transform.position} dist={kz.DistanceToPlayer:F1} captures={CaptureManager.Instance.CaptureCount}" : "no kazanci"));
+                      (kz != null ? $"charged={kz.Charged} dose={kz.Dose:F2} captures={CaptureManager.Instance.CaptureCount}" : "no current"));
         return sb.ToString();
     }
 
@@ -267,8 +235,7 @@ public static class PlaytestF4
         var g = Grid;
         var cons = string.Join(" ", Enumerable.Range(0, 4).Select(i => $"{g.GetConsumer(i).label}={(g.IsOn(i) ? (g.Powered(i) ? "ON" : "on(unpowered)") : "off")}"));
         var gens = string.Join(" ", Enumerable.Range(0, 3).Select(i => $"{g.GetGenerator(i).label}:{(g.GetGenerator(i).online ? "online" : "OFF")}@{g.GetGenerator(i).speed:F2}"));
-        var k = Kazanci;
-        return $"  bus={g.Bus} load={g.Load}/{g.Capacity} left={g.SecondsLeft:F0}s steam={g.BoilerBlocked} | {cons} | {gens} | blackouts={P.GetCounter("F4_BLACKOUTS")} | kazanci hear={k?.FootstepHearingScale:F2} sight={k?.SightScale:F2}";
+        return $"  bus={g.Bus} load={g.Load}/{g.Capacity} left={g.SecondsLeft:F0}s steam={g.BoilerBlocked} | {cons} | {gens} | blackouts={P.GetCounter("F4_BLACKOUTS")} | floor charged={Current?.Charged}";
     }
 
     static bool Has(string clueId) => InventoryManager.Instance.Clues.Any(c => c.id == clueId);

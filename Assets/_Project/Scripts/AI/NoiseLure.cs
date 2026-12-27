@@ -12,7 +12,7 @@ namespace TheDescent.AI
         [SerializeField] private Transform speaker;
         [SerializeField] private AudioSource source;
         [SerializeField] private AudioClip clip;
-        [SerializeField] private float radius = 30f;
+        [SerializeField] private float radius = 60f;
         [SerializeField] private float cooldown = 40f;
 
         private float readyAt;

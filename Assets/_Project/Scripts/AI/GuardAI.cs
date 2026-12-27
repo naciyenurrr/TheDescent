@@ -69,6 +69,28 @@ namespace TheDescent.AI
                 return null;
             }
         }
+
+        /// <summary>The words above the threat bar for this enemy, or null.</summary>
+        public string HudLabel
+        {
+            get
+            {
+                foreach (GuardBehaviour b in behaviours) if (b.HudLabel != null) return b.HudLabel;
+                return null;
+            }
+        }
+
+        /// <summary>Lets the behaviours do what this enemy does to its catch. Returns the line for the black screen, or null.</summary>
+        public string TakePlayer()
+        {
+            foreach (GuardBehaviour b in behaviours)
+            {
+                string line = b.OnPlayerTaken();
+                if (line != null) return line;
+            }
+            return null;
+        }
+
         private Transform player;
         private PlayerController playerController;
 
@@ -308,7 +330,7 @@ namespace TheDescent.AI
                 case GuardState.Investigate:
                     if (CanSeePlayerNow) agent.SetDestination(lastKnownPosition);
                     if (Arrived()) EnterSearch();
-                    else if (stateTimer > 15f) EnterReturn(); // unreachable spot: give up
+                    else if (stateTimer > 25f) EnterReturn(); // unreachable spot: give up
                     break;
                 case GuardState.Search: TickSearch(); break;
                 case GuardState.Return: if (Arrived()) EnterPatrol(); break;
@@ -340,6 +362,8 @@ namespace TheDescent.AI
 
         public Transform Player => player;
         public bool HasHeardNoise => heardNoise;
+        /// <summary>Where that noise came from.</summary>
+        public Vector3 NoisePosition => noisePosition;
         public float StateTime => stateTimer;
         public bool HasArrived => Arrived();
         public Quaternion PostRotation => startRotation;

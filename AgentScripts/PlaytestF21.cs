@@ -22,7 +22,7 @@ public static class PlaytestF21
     static PlayerController Player => PlayerController.Instance;
     static PlayerInteractor Interactor => Object.FindFirstObjectByType<PlayerInteractor>();
     static ProgressionManager P => ProgressionManager.Instance;
-    static GuardAI Hunter(int i) => GuardAI.All.First(g => g.name == "Avci_" + i);
+    static GuardAI Archivist => GuardAI.All.First(g => g.name == "Arsivci");
     static T Named<T>(string n) where T : Component => Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(o => o.name == n);
     static T One<T>() where T : Component => Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None).First();
 
@@ -58,7 +58,7 @@ public static class PlaytestF21
             seen.ForEach(s => sb.AppendLine("  " + s));
             seen.Clear();
         }
-        string Hunters() => string.Join(" | ", new[] { 1, 2 }.Select(i => { var h = Hunter(i); return $"Avci_{i} {h.State} susp={h.Suspicion:F2} dist={h.DistanceToPlayer:F1} sees={h.CanSeePlayerNow}"; }));
+        string Hunters() { var h = Archivist; return $"Arsivci {h.State} susp={h.Suspicion:F2} dist={h.DistanceToPlayer:F1}"; }
         var term = One<AccessCodeTerminal>();
         var seq = One<ShutdownSequence>();
 
@@ -96,11 +96,11 @@ public static class PlaytestF21
                 break;
             case "spotted":
             {
-                // stand 5 m in front of hunter 1, in plain view
-                var h = Hunter(1);
+                // stand 5 m in front of it: it is blind
+                var h = Archivist;
                 Vector3 p = h.transform.position + h.transform.forward * 5f; p.y = Y2;
                 Player.Teleport(p, Quaternion.LookRotation(-h.transform.forward));
-                sb.AppendLine($"placed at {p} in front of Avci_1 ({h.transform.position})");
+                sb.AppendLine($"placed at {p} in front of Arsivci ({h.transform.position})");
                 break;
             }
             case "hide":

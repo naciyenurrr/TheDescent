@@ -45,16 +45,16 @@ Bilgi parça parça verilir. Her kat yalnızca bir parçayı açar:
 - **Eklenecek:** arşiv dolabında ikinci ipucu (eski kayıt kartı, "41 — 39. kayıt") ve ses kaydı.
 
 ### Kat 6 — Gözetim Katı
-- **Tema:** ortada dönen projektörlü bir gözetleme kulesi, monitör duvarları, kamera direkleri.
+- **Tema:** ortada bir gözetleme kulesi, tavanda kamera rayı, monitör duvarları, kamera direkleri.
 - **Alanlar:** kule avlusu, kamera kontrol odası, kayıt arşivi, bakım koridoru.
 - **NPC:** **Teo** (Denek 29). Kameraları ezbere bilen, paranoyak bir eski teknisyen.
   Bilgisi doğru ama bir yeri kasıtlı olarak yanlış: kör noktalardan birini yanlış söylüyor.
-- **Bekçi:** **Gözcü**. Kör, sadece sesle avlanıyor. Görüş konisi yok, duyma mesafesi geniş.
-  Oyuncu eğilerek ve sessiz ilerleyerek geçmek zorunda.
+- **Düşman:** **Göz**. Tavandaki rayda gezen kamera robotu. Sağır, yalnız ışık konisinin içini görür.
+  Oyuncu ışığı okuyarak ve duvarların arkasına geçerek ilerler.
 - **Bulmaca:** kamera döngüsü.
   1. Kontrol odasındaki terminale 3 kamera kodu girilerek kameralar tekrar moduna alınır.
   2. Kodlar ortamdaki kamera direklerinde yazılı.
-  3. Terminal yanlış kod girilince alarm çalar ve Gözcü o noktaya yönelir.
+  3. Terminal yanlış kod girilince alarm çalar, avlu kapısı iner ve Göz uyanır.
 - **Açığa çıkan:** arşivde oyuncunun önceki inişlerine ait görüntüler.
 - **Asansör koşulu:** kamera döngüsü kurulmuş olmalı.
 
@@ -63,7 +63,8 @@ Bilgi parça parça verilir. Her kat yalnızca bir parçayı açar:
 - **Alanlar:** sera, ilaç laboratuvarı, muayene odaları, mühürlü kayıt odası.
 - **NPC:** **Bahçıvan** (Dr. Selin Aras). Kibar, şefkatli ve tehlikeli. Oyuncuya "acıyı dindiren"
   bir hap teklif ediyor. Hapı almak alternatif sonun koşullarından biri.
-- **Bekçi:** Bahçıvan'ın kendisi. Onu geçmenin yolu kavga değil, ikna: topladığın kayıtlarla yalanını yüzüne vurmak.
+- **Düşman:** **Sarmaşık**. Bütün seranın altında kök salmış bir bitki. Toprağa basanı hisseder, taş yol güvenlidir.
+- **Bahçıvan:** onu geçmenin yolu kavga değil, ikna: topladığın kayıtlarla yalanını yüzüne vurmak.
 - **Bulmaca:** sulama basıncı. Dört vana ve bir basınç göstergesi var.
   Doğru vana kombinasyonu, seradaki bitki etiketlerinde yazan "sulama çizelgesi"nden çıkarılıyor.
   Yanlış kombinasyon boruyu patlatıp o alanı buharla kapatıyor (geçici).
@@ -73,12 +74,11 @@ Bilgi parça parça verilir. Her kat yalnızca bir parçayı açar:
 - **Tema:** turuncu sodyum lambalar, dev jeneratörler, buhar, sürekli uğultu.
 - **Alanlar:** jeneratör salonu, şalter odası, kazan dairesi, servis tünelleri.
 - **NPC:** **Usta Bekir**. Yıllardır buraya hapsolmuş bakımcı, tesisin "kalbini" tanıyor.
-- **Bekçi:** **Kazancı**. Makine seslerine duyarlı mekanik bir devriye.
-  Jeneratörler çalışırken oyuncuyu duyamıyor, durunca duyuyor.
-  Gerilim jeneratörleri kapatmak zorunda olduğunda başlıyor.
+- **Düşman:** **Akım**. Jeneratörler metal zemine kaçak yapıyor; elektrik ritimle yürüyor.
+  Ana şalter inince zemin 30 saniye ölü: bulmaca aynı zamanda düşmanı durduruyor.
 - **Bulmaca:** güç dağıtımı. Üç jeneratör ve dört tüketici var: ışıklar, kapı, havalandırma, asansör.
   Toplam kapasite sınırlı. Şalter panosunda güç atanıyor. Asansöre güç vermek için ışıkları
-  kapatmak, yani karanlıkta Kazancı'dan kaçmak gerekiyor.
+  kapatmak, yani akımlı zemini karanlıkta geçmek gerekiyor.
   Çok aşamalı ve zamanlamalı bir bulmaca.
 - **Açığa çıkan:** asansörün enerjisi "döngü"den geliyor.
 
@@ -86,7 +86,7 @@ Bilgi parça parça verilir. Her kat yalnızca bir parçayı açar:
 - **Tema:** kalabalık, sıcak sarı ışık, eşyalarla dolu yaşam alanları. En "insani" kat.
 - **Alanlar:** koğuş, yemekhane, çamaşırhane, gizli tünel.
 - **NPC'ler:** **Mara** (yukarıdan inmiş olarak), **Defne** ve **Kaan**. Her birinin güven puanı var.
-- **Bekçi:** **Muhbir**. Koğuştaki biri tesis adına çalışıyor.
+- **Düşman:** **Muhbir**. Koğuştaki biri tesis adına çalışıyor. Seni eşya karıştırırken görürse ihbar eder ve sayım başlar.
 - **Bulmaca:** çıkarım. Üç mahkûmun ifadelerinden ve fiziksel ipuçlarından muhbir bulunuyor
   (çamaşırhane kayıtları, yemekhane oturma düzeni, kayıp anahtar). Mantık bulmacası, tahmin gerektirmiyor.
 - **Karar:** muhbiri gardiyanlara mı teslim edeceksin, yoksa onu mu kurtaracaksın?
@@ -96,8 +96,8 @@ Bilgi parça parça verilir. Her kat yalnızca bir parçayı açar:
 ### Kat 2 — Arşiv ve Güvenlik
 - **Tema:** kırmızı alarm ışıkları, güvenlik kapıları, uzun arşiv rafları.
 - **Alanlar:** güvenlik kontrol noktası, arşiv labirenti, sorgu odası, Müdür'ün ofisi.
-- **Bekçi / karşılaşma:** iki **Avcı** gardiyan. Tam yapay zekâ (görüş, duyma, iletişim, arama).
-  Bir gardiyan oyuncuyu görünce diğerini çağırıyor.
+- **Düşman:** **Arşivci**. Kâğıttan, altı bacaklı, kör bir yaratık. Gramofon borusuyla her sesi duyar,
+  yakaladığının elindeki son belgeyi yerine geri koyar.
 - **Bulmaca:** çok aşamalı erişim kodu. Kod üç parçadan oluşuyor:
   Kat 6'daki kamera numarası, Kat 4'teki şalter dizisi ve Kat 3'te Mara'nın verdiği tarih.
   Önceki katlarda toplanan ipuçları burada birleşiyor.

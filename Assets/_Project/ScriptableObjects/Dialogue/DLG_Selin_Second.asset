@@ -69,7 +69,8 @@ MonoBehaviour:
   - id: room
     speaker: 
     text: "Eski kay\u0131tlar. Kilidi sulama hatt\u0131na ba\u011Fl\u0131; o borular\u0131
-      kimse do\u011Fru a\xE7am\u0131yor zaten. Bitkilerime dokunma, olur mu?"
+      kimse do\u011Fru a\xE7am\u0131yor zaten. Topra\u011Fa basma, olur mu? K\xF6kler
+      her ad\u0131m\u0131 hisseder. Yaln\u0131z buhardan korkarlar."
     choices: []
     nextNodeId: 
     onEnter: []

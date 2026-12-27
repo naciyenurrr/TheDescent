@@ -16,7 +16,7 @@ namespace TheDescent.Puzzles
     ///   • a code of a required camera → that camera loops (saved as a flag),
     ///   • the code of a camera that is not required (or broken) → ALARM,
     ///   • an unknown code → ALARM.
-    /// An alarm is a loud noise at the terminal: the blind guardian comes to listen.
+    /// An alarm locks the yard and wakes the Eye (<see cref="TheDescent.AI.WatchingEye.Alarm"/>).
     /// All required cameras looped → <see cref="solvedFlag"/>.
     /// </summary>
     public class CameraLoopTerminal : MonoBehaviour, IInteractable, IKeypadTerminal
@@ -132,7 +132,7 @@ namespace TheDescent.Puzzles
             if (alarmSource != null) alarmSource.Play();
             NoiseSystem.Emit(transform.position, alarmNoiseRadius, NoiseKind.Alarm);
             onAlarm.Invoke();
-            HUDController.Notify("ALARM! Terminal kilitlendi. Bir şey bu tarafa geliyor — saklan.");
+            HUDController.Notify("ALARM! Terminal kilitlendi. Avlu kapısı indi, Göz uyandı.");
         }
     }
 }

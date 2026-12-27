@@ -36,6 +36,8 @@ namespace TheDescent.Interaction
         private float lastBlockedTime = -1f;
 
         public IInteractable Focused { get; private set; }
+        /// <summary>The Interact key is needed for something else right now (tearing free from the vine).</summary>
+        public bool Suspended { get; set; }
 
         /// <summary>Raised when the focused interactable changes (null = nothing).</summary>
         public event Action<IInteractable> FocusChanged;
@@ -54,7 +56,7 @@ namespace TheDescent.Interaction
         private void Update()
         {
             bool playing = GameStateManager.Instance == null || GameStateManager.Instance.IsPlaying;
-            if (!playing)
+            if (!playing || Suspended)
             {
                 lastBlockedTime = Time.unscaledTime;
                 SetFocus(null);
@@ -103,7 +105,7 @@ namespace TheDescent.Interaction
 
         private void TryInteract()
         {
-            if (GameStateManager.Instance != null && !GameStateManager.Instance.IsPlaying) return;
+            if (Suspended || GameStateManager.Instance != null && !GameStateManager.Instance.IsPlaying) return;
             // E also closes dialogue/inspect panels; ignore that same key press here.
             if (Time.unscaledTime - lastBlockedTime < 0.25f) return;
             if (Focused == null || !Focused.CanInteract(this)) return;

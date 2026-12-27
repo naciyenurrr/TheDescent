@@ -11,7 +11,7 @@ Saniyede 2–10 kez iki iş yapılır (oyuncu yakınsa daha sık):
 |---|---|---|
 | Idle | Olduğu yerde bekler | Süre dolar → Patrol |
 | Patrol | Noktalar arasında gezer | Ses ya da görüntü → Investigate |
-| Investigate | Şüpheli noktaya gider | Varır → Search; 15 sn'de varamaz → Return |
+| Investigate | Şüpheli noktaya gider | Varır → Search; 25 sn'de varamaz → Return |
 | Search | Çevrede rastgele noktalara bakar | Süre dolar → Return |
 | Chase | Oyuncuyu kovalar | Yaklaşır → Capture; izini kaybeder → Search |
 | Capture | Oyuncuyu yakalar | Oyuncu geri dönünce sıfırlanır → Patrol |
@@ -24,35 +24,38 @@ Saniyede 2–10 kez iki iş yapılır (oyuncu yakınsa daha sık):
 - **Duyma (`OnNoiseHeard`)**: `NoiseSystem.Emit` sesin yarıçapındaki dinleyicilere haber verir. Yakın ses daha yüksektir. Duvarlar hesaba katılmaz.
 - **Haberleşme (`EnterChase` → `ReceiveAlert`)**: kovalayan gardiyan aynı kattaki, `alertRadius` içindeki diğerlerini çağırır.
 
-## 3. Her katın düşmanı (`AI/Behaviours/`)
-**Fikir:** ortak beyin `GuardAI`, kata özgü kısım küçük bir bileşen (`GuardBehaviour`). `GuardAI` her düşünmede önce
-bileşene sorar: `Think` **true** dönerse "kararı ben verdim", **false** dönerse "normal gardiyan gibi devam et".
-Alarm ya da çağrı gelince `OnAlert`, oyuncu yakalanıp geri dönünce `OnGuardReset` çağrılır.
+## 3. Her katın düşmanı
+**Fikir:** iki aile var, ortak noktaları `CaptureManager`.
+- **Yürüyenler** (`AI/Behaviours/`): ortak beyin `GuardAI`, kata özgü kısım küçük bir `GuardBehaviour`. `GuardAI` her düşünmede önce
+  bileşene sorar: `Think` **true** dönerse "kararı ben verdim", **false** dönerse "normal devam et". Yakalayınca `OnPlayerTaken` çağrılır.
+- **Yürümeyenler** (`AI/Threats/`): `FloorThreat`'ten türer. Her biri kendi algısını yazar; dışarıya yalnızca `Level` (0–1), `Label`, `Hint` verir.
+  Yakalayınca `CaptureManager.Take("yazı")` çağırır.
 
-| Kat | Düşman | Kendi durumları | Tek cümleyle |
-|---|---|---|---|
-| 7 | Kayıt Memuru (`RegistrarBehaviour`) | Post | Yanlış cevaba kadar kör ve sağır; sonra 2,5 sn verip kovalar. |
-| 6 | Gözcü (yalnızca `GuardConfig`) | — | `viewDistance = 0`: görmez, sesle avlanır. |
-| 5 | Budayıcı (`AmbushBehaviour`) | Ambush, Flee | Devriye gezmez, saklanır; yaklaşana saldırır, buhardan kaçar. |
-| 4 | Kazancı (`MechanicBehaviour`) | Repair | Işıklar 6 sn kapalı kalırsa panele gidip 4 sn'de açar. |
-| 3 | Nöbetçi (`InformedGuard`) | Question | İhbar yerinde seni bulamazsa Muhbir'e sorar; o seni görüyorsa gösterir. |
-| 2 | Avcılar (`HunterTeam`) | CutOff | Gören kovalar, çağrılan tek çıkışı tutar. |
-| 1 | Gölge (`StalkerBehaviour`) | Stalk, Frozen, Flee | Bakınca donar, bakmayınca yaklaşır, 4 sn bakınca kaçar. |
+| Kat | Düşman | Dosya | Algısı | Yakalarsa |
+|---|---|---|---|---|
+| 7 | Kayıt Memuru | `RegistrarBehaviour` | bilgi: yanlış cevaba kadar zararsız | hücre kapısına dönüş; 3 yanlışta oyun biter |
+| 6 | Göz | `WatchingEye`, `EyeDecoy` | görüş: yalnız ışık konisi, duymaz | avlu kapısı iner; kırmızı ışıkta 2,6 sn kalırsan yakalanırsın |
+| 5 | Sarmaşık | `CreepingVine` | dokunma: topraktaki adım | bacağa dolanır; 6 sn içinde 9 kez E |
+| 4 | Akım | `LiveFloor` | zamanlama: algısı yok, ritmi var | çarpar, geri atar; arka arkaya üçüncüde yakalanırsın |
+| 3 | Muhbir ve sayım | `WardWatch`, `RollCall` | güven: Muhbir seni karıştırırken görürse | sayım; süre dolmadan ranzaya dön |
+| 2 | Arşivci | `ArchivistBehaviour`, `CrawlerLegs` | ses: kör, her sesi duyar | son belge rafına döner, yeniden okuman gerekir |
+| 1 | Gölge | `StalkerBehaviour` | bakış: bakınca durur | karanlık çöker, başa dönersin |
 
 **Durum geçişleri**
 - **Memur:** Post → (yanlış cevap, konuşma kapandıktan 2,5 sn sonra) Chase → Capture; seni kaybederse Search → Return → Post. En çok 20 sn kovalar.
-- **Budayıcı:** Ambush → (yakında görür ya da ses duyar) Chase/Investigate → bitince başka saklanma yerinde Ambush. Buhar 10 m içindeyse Flee. Seradan çıkarsan bırakır. Selin'le konuşana kadar uyur (`F5_MET_SELIN`).
-- **Kazancı:** Patrol → (karanlık) Repair → Return → Patrol. Onarırken seni görür ya da duyarsa işi bırakır. Asansör çalışınca elektriğe dokunmaz, yoksa bulmacayı bozardı.
-- **Nöbetçi:** Investigate → Search → (5 sn) Question → Muhbir seni görüyorsa Investigate, görmüyorsa Return. İhbar başına bir kez sorar. Muhbir'e karar verilince (`F3_DECIDED`) bu yolu kapanır.
-- **Avcılar:** eşi kovalarken CutOff; kovalama bitince 8 sn daha bekler → Return. Terminal alarmında (çağıran yok, `caller == null`) ikisi de alarma gider.
+- **Göz:** Patrol → (1,1 sn ışıkta kalırsan) Lockdown → 14 sn görmezse Patrol. İşaret lambası: Decoyed. Kameralar döngüye girince: Blind.
+- **Sarmaşık:** toprakta koşarken 1,8 sn'de, yürürken 5 sn'de, eğilirken 15 sn'de dolar; taş yolda ve dururken boşalır. Buhardan sonra 20 sn saklanır.
+- **Akım:** zemin 8 şerit. `StateOf(şerit)` zamandan hesaplanır: her üçüncü şerit canlı, sıradaki sarı yanar. Vuruş 1,3 sn. Siyah paspaslar yalıtır.
+- **Sayım:** ilki 24 sn, her seferinde 3 sn kısalır, en az 15 sn. Muhbir hakkında karar verilince (`F3_DECIDED`) biter.
+- **Arşivci:** ortak beynin durumları. `viewDistance = 0`; 1,6 m içinde seni hisseder. Bacakları iki kemikli IK ile basar (`CrawlerLegs`).
 - **Gölge:** Idle → (kayıtlar işlenir) Stalk ↔ Frozen → Flee → Stalk. Yakalama mesafesi 1,2 m.
+
+**Komşu katlar neden karışmıyor?** Asansörde takılma olmasın diye bir alt ve bir üst kat da açık durur. `CaptureManager`
+yalnızca oyuncunun katındaki tehlikeleri sayar (`FloorThreat.SameFloor`), geride kalanı sıfırlar.
 
 **Gölge bakıldığını nasıl anlıyor? (`PlayerLooksAtMe`)** Dört şart: 16 m içinde mi, oyuncunun önünde mi, kameranın
 görüntüsünde mi (`WorldToViewportPoint`, 0–1 arası), arada duvar yok mu (`Linecast`).
 **Işığa neden giremiyor?** O alanlar NavMesh'ten kesildi (`NavMeshModifierVolume`, Not Walkable). Yol bulma oradan geçemez.
-
-**`GuardConfig` farkları:** Kazancı uğultuda ayak sesini zor duyar, karanlıkta az görür (`PowerGrid`). Nöbetçi'nin görüşü
-normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı menzili 45 m (`alertRadius`).
 
 ## 4. Animasyon (`Animation/CharacterAnimator.cs`)
 - Karakterin gerçek hızı ölçülür ve Animator'daki `Speed` değerine yazılır.
@@ -69,26 +72,26 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 | Sistem | Dosya | Nasıl çalışır |
 |---|---|---|
 | Çıkarım | `Inventory/DeductionManager.cs`, `DeductionData.cs` | Her çıkarım iki ipucu ve bir bayraktır. Defterde iki ipucu seçilince `TryLink` listede bu çifti arar (sıra önemli değil), bulursa bayrağı koyar. Bayrak olduğu için kayıt sistemi ek kod istemez. |
-| Kasa | `Puzzles/CodeLock.cs` | `IKeypadTerminal` arayüzünü kullanır, yani Kat 6 ve 2'deki tuş takımının aynısı açılır. Yanlışta `NoiseSystem.Emit` ile ses çıkarır (bekçi duyabilir), üç yanlışta 20 sn kilitlenir. |
+| Kasa | `Puzzles/CodeLock.cs` | `IKeypadTerminal` arayüzünü kullanır, yani Kat 6 ve 2'deki tuş takımının aynısı açılır. Yanlışta `NoiseSystem.Emit` ile ses çıkarır (Kat 2'de Arşivci duyabilir), üç yanlışta 20 sn kilitlenir. |
 | Üç kademeli ipucu | `Core/FloorData.cs`, `UI/TutorialGuide.cs` | Her hedefin üç metni var: `softHint`, `hint`, `solution`. H her basışta bir sonrakini gösterir, hedef değişince başa döner. |
 | Bakış | `Animation/Gaze.cs` | Saniyede 4 kez bakar: oyuncu 5 m içindeyse hedef verir. Kafayı çeviren `CharacterAnimator`. |
 | Kat ortamı | `Audio/FloorAmbience.cs` | İki ses kaynağı arasında çapraz geçiş; arada rastgele yönden uzak bir ses. |
 | Zemine göre adım | `Audio/SurfaceAudio.cs` | Ayağın altına kısa bir Raycast; malzemenin adından zemin türü. Sonuç collider başına saklanır. |
-| Gerilim | `Audio/TensionAudio.cs` | `Danger` (0–1) = şüphe ya da bekçinin yakınlığı, büyük olan. Müzik, kalp atışı ve kırmızı kenar bu tek değere bağlı. |
+| Gerilim | `Audio/TensionAudio.cs` | `Danger` (0–1) = düşmanın tehlike düzeyi ya da yakınlığı, büyük olan. Müzik, kalp atışı ve kırmızı kenar bu tek değere bağlı. |
 | Düşme koruması | `AI/CaptureManager.cs`, `CatchFall` | Oyuncu katın 3 m altına inerse kontrol noktasına döner. |
 
 ## 6. Kendini sına
 1. Gardiyan neden her karede düşünmüyor?
 2. Neden önce mesafe, en son Raycast kontrol ediliyor?
 3. Eğilmek hangi iki değeri etkiliyor?
-4. Gözcü kör olduğu halde seni nasıl yakalıyor?
+4. Arşivci kör olduğu halde seni nasıl yakalıyor?
 5. Ayarlar neden kodda değil de ScriptableObject'te?
 6. Yakalandıktan hemen sonra neden tekrar yakalanmıyorsun?
 7. Yeni bir düşman eklemek isteseydin hangi dosyalara dokunurdun?
 8. `Think` neden true/false döndürüyor?
-9. İki Avcı neden aynı yere koşmuyor?
+9. Göz'ün seni görmesi için hangi üç şart gerekir?
 10. Gölge ile diğer düşmanların görüşü arasındaki temel fark ne?
-11. Kazancı oyuncu için hem tehlike hem fırsat: neden?
+11. Akım neden ana şalter inince duruyor?
 12. Blend tree ne işe yarıyor, `Speed` nereden geliyor?
 13. Çıkarımlar neden ayrıca kaydedilmiyor?
 14. Kasa ile Kat 6 terminali aynı tuş takımını nasıl paylaşıyor?
@@ -102,11 +105,11 @@ normalde %25, ihbar gelince 25 sn tamdır (`WardWatch`). Avcıların çağrı me
 4. Sesle yerini bulur, 1,6 m içindeyken seni hisseder (`peripheralDistance`).
 5. Aynı kodla farklı düşmanlar yapılır ve değerler Inspector'dan değişir.
 6. `CaptureManager.GraceUntil` süresince görmez ve duymaz; ayrıca en uzak devriye noktasından başlar.
-7. `GuardBehaviour`'dan türeyen yeni bir sınıf ve bir `GuardConfig` asset'i. `GuardAI` yalnızca yeni bir durum adı gerekiyorsa değişir.
+7. Yürüyen bir düşmansa `GuardBehaviour`'dan türeyen bir sınıf ve bir `GuardConfig`. Yürümüyorsa `FloorThreat`'ten türeyen bir sınıf: `Level`, `Label`, `Hint` ve `ResetThreat` yazılır; HUD, müzik ve yakalanma kendiliğinden çalışır.
 8. Kararı kimin verdiğini söyler: true ise ortak mantık atlanır, false ise görme/kovalama kodu tekrar yazılmadan kullanılır.
-9. Çağrılan Avcı `OnAlert`'te yolunu çıkışa çevirir (CutOff). Böylece oyuncu iki yönden sıkışır.
-10. Diğerlerinde düşmanın görüş konisi, Gölge'de oyuncunun kamerası önemlidir.
-11. Işığı kapatmak onu panele çeker: yeri bilinir, ama panelin yanında olmak tehlikelidir.
+9. Menzil içinde olman, ışık konisinin (yarı açısı 15°) içinde olman ve arada duvar olmaması (Raycast).
+10. Göz'de düşmanın ışık konisi, Gölge'de oyuncunun kamerası önemlidir.
+11. `LiveFloor.Charged`, `PowerGrid.Capacity` değerine bakar. Hat boşsa kapasite 0 olur, zemin ölüdür. Bulmaca ile düşman aynı veriyi kullanır.
 12. Klipler arasında ani geçiş yerine yumuşak karışım verir. Hız, konum farkı / süre ile her karede ölçülür.
 13. Çözülen çıkarım bir ilerleme bayrağıdır; kayıt sistemi bütün bayrakları zaten yazıyor.
 14. İkisi de `IKeypadTerminal` arayüzünü uyguluyor. `KeypadUI` karşısındakinin ne olduğunu bilmez, yalnızca `Submit` çağırır.

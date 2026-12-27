@@ -54,6 +54,9 @@ namespace TheDescent.Inventory
             return true;
         }
 
+        /// <summary>Takes a clue away again (floor 2: the Archivist puts the paper back on its shelf).</summary>
+        public bool RemoveClue(ClueData clue) => clues.Remove(clue);
+
         /// <summary>Restores clues from saved ids (used by the save system).</summary>
         public void LoadClues(IEnumerable<string> ids)
         {

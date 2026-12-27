@@ -59,23 +59,22 @@ MonoBehaviour:
     text: "Kap\u0131 bir birim, havaland\u0131rma bir birim. I\u015F\u0131klar da
       a\xE7\u0131ksa \xFC\xE7 eder, iki jenerat\xF6r d\xF6rt verir: s\u0131\u011Fars\u0131n.
       Alt\u0131 birimlik asans\xF6r\xFC \u015Fimdi zorlarsan sigorta atar, her \u015Fey
-      susar ve Kazanc\u0131 sesin geldi\u011Fi yere gelir."
+      susar. Zemindeki ak\u0131m da, sekiz saniyeli\u011Fine."
     choices: []
     nextNodeId: 
     onEnter: []
   - id: g3
     speaker: 
-    text: "Ana \u015Falteri indir, hat bo\u015Fals\u0131n. Otuz saniyen olur. \u015Ealterin
-      g\xFCr\xFClt\xFCs\xFC Kazanc\u0131'y\u0131 buraya getirir; o \xF6n kap\u0131dan
-      girerken sen arkadaki <b>servis kap\u0131s\u0131ndan</b> \xE7\u0131k. Kazan
-      dairesine <b>y\xFCr\xFC</b>, kolu \xE7evir. Ko\u015Farsan duyar, e\u011Filirsen
-      yeti\u015Femezsin."
+    text: "Ana \u015Falteri indir, hat bo\u015Fals\u0131n. Otuz saniyen olur. Makineler
+      durunca zemindeki ak\u0131m da kesilir; arkadaki <b>servis kap\u0131s\u0131ndan</b>
+      \xE7\u0131k, salonu d\xFCmd\xFCz ge\xE7, kazan dairesinde kolu \xE7evir. Otuz
+      saniye dolunca zemin yeniden canlan\u0131r."
     choices: []
     nextNodeId: 
     onEnter: []
   - id: bye
     speaker: 
-    text: "U\u011Fultuyu dinle. Sustu\u011Fu an sen de sus."
+    text: "Zemini izle. Sar\u0131 yanan yere basma."
     choices: []
     nextNodeId: 
     onEnter: []

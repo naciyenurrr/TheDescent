@@ -28,14 +28,17 @@ MonoBehaviour:
       bas\u0131nc\u0131n\u0131 ayarla."
     completeFlag: F5_PRESSURE_OK
     hint: "Vanalar ve pompa seran\u0131n <b>g\xFCneydo\u011Fu</b> k\xF6\u015Fesinde.
-      Her saks\u0131n\u0131n <b>etiketinde</b> hatt\u0131 ve sulama g\xFCnleri yazar.
-      Bug\xFCn\xFCn hangi g\xFCn oldu\u011Funu do\u011Fudaki <b>ila\xE7 laboratuvar\u0131n\u0131n</b>
+      Topra\u011F\u0131n alt\u0131nda <b>Sarma\u015F\u0131k</b> var: ad\u0131mlar\u0131
+      hisseder. Ta\u015F yolda kal, toprakta e\u011Fil ve ara ver. Her saks\u0131n\u0131n
+      <b>etiketinde</b> hatt\u0131 ve sulama g\xFCnleri yazar. Bug\xFCn\xFCn hangi
+      g\xFCn oldu\u011Funu do\u011Fudaki <b>ila\xE7 laboratuvar\u0131n\u0131n</b>
       takviminden \xF6\u011Fren. Yaln\u0131zca bug\xFCn\xFCn hatlar\u0131n\u0131
       a\xE7, sonra pompay\u0131 \xE7al\u0131\u015Ft\u0131r."
     softHint: "Her hatt\u0131n bir rengi, her bitkinin bir g\xFCn\xFC var. Bug\xFCn
       g\xFCnlerden ne?"
     solution: "Bug\xFCn Per\u015Fembe. <b>A, C ve D</b> a\xE7\u0131k, <b>B</b> kapal\u0131
-      olmal\u0131: 2 + 2 + 1 = 5 bar. Sonra pompa kolunu \xE7ek."
+      olmal\u0131: 2 + 2 + 1 = 5 bar. Sonra pompa kolunu \xE7ek. Toprakta e\u011Fil:
+      Sarma\u015F\u0131k ad\u0131mlar\u0131 hisseder."
   - text: "Kay\u0131t odas\u0131ndaki belgeleri oku."
     completeFlag: F5_READ_PROTOCOL
     hint: "Kay\u0131t odas\u0131, bat\u0131daki <b>muayene koridorunun</b> kuzey

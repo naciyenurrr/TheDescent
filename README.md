@@ -1,7 +1,7 @@
 # THE DESCENT
 
 Yeraltında, yedi kat derinliğinde bir tesiste geçen, üçüncü şahıs kamerayla oynanan psikolojik gizem ve kaçış oyunu.
-Belleği olmadan Kat 7'deki bir hücrede uyanırsın. Asansörle kat kat inersin. Her katta bir bulmaca, bir bekçi ve
+Belleği olmadan Kat 7'deki bir hücrede uyanırsın. Asansörle kat kat inersin. Her katta bir bulmaca, farklı bir düşman ve
 gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 - **Track:** 3D (CSE 4213 Final Project)
@@ -12,7 +12,7 @@ gerçeğin bir parçası var. Kat 1'de son kararı verirsin. İki son var.
 
 ## Çalıştırma
 
-Hazır build: `Builds/Windows/TheDescent_20261227_1858/TheDescent.exe`
+Hazır build: `Builds/Windows/TheDescent_20261227_2049/TheDescent.exe`
 (Build klasörü git'e eklenmiyor. Başka bilgisayara götürmek için bu klasörün tamamı kopyalanmalı.)
 
 Editörden: `Assets/_Project/Scenes/Game/Game.unity` sahnesini aç ve Play'e bas.
@@ -25,7 +25,7 @@ Sahne bir editör betiğiyle üretiliyor: **The Descent → Build Game Scene**.
 | WASD | yürü |
 | Shift | koş (gürültülü) |
 | Space | zıpla |
-| C / Sol Ctrl | eğil (sessiz, gardiyanlar daha zor görür) |
+| C / Sol Ctrl | eğil (sessiz, toprağı daha az titretir) |
 | E | etkileşim / konuş |
 | Tab | defter: ipuçlarını oku, iki kanıtı bağlayıp çıkarım yap |
 | H | ipucu; her basışta biraz daha açık (ipucu → yol tarifi → çözüm) |
@@ -39,14 +39,14 @@ Gamepad için de giriş eşlemeleri var (gamepad ile elle test edilmedi). Diyalo
 
 > Aşağıdaki bilgiler oyunu bitirmek için gerekenleri verir. Oyuncu bunları oyun içinde, ipuçlarından bulur.
 
-| Kat | Mekân | Bekçi | Bulmaca ve çözüm | Açığa çıkan |
+| Kat | Mekân | Düşman | Bulmaca ve çözüm | Açığa çıkan |
 |---|---|---|---|---|
 | 7 | Kayıt Katı | **Kayıt Memuru** (yanlış cevapta masadan kalkıp seni hücrene götürür; 3 yanlış oyunu bitirir) | Formu oku, Mara'yla konuş. Kayıt Memuru'na **"Ben Denek 41'im."** de. Sonra asansör kilidini aç. | Bu ilk iniş değil: 40 çentik var. |
-| 6 | Gözetim | **Gözcü** (kör, sesle avlanır) | Kamera direklerindeki kodları topla. Terminale **K2 952, K3 207, K4 663** gir. K1 (418) bozuk ve alarm çaldırır. | Kameralar seni yıllardır izliyor. |
-| 5 | Bahçe (revir, sera) | **Budayıcı** (bitkilerin arasında pusu kurar, buhardan kaçar) | Basınç vanaları: **A, C, D açık, B kapalı**, sonra pompa. Yanlış hatta boru patlar. Hapı almak isteğe bağlı. | Anılar "budanıyor". |
-| 4 | Makine | **Kazancı** (uğultuda sağır; kapatılan ışıkları gidip onarır) | Ana şalteri indir, 30 sn içinde kazan dairesinde G3 kolunu çevir. Sonra ışıkları kapat, asansöre güç ver (6 birim). | Asansör döngüyle çalışıyor. |
-| 3 | Koğuş | **Nöbetçi** (ihbarla gelir, seni bulamazsa Muhbir'e sorar) | Dört kanıtla muhbirin **Kaan** olduğunu bul. Sonra karar ver: teslim et ya da kurtar (tünelden kaç). | Mara seni tanıyor; tarih **14 Mart**. |
-| 2 | Arşiv ve Güvenlik | iki **Avcı** (biri kovalar, diğeri çıkışı tutar) | Erişim terminalinde üç aşama: **952** (kamera), **3142** (Kat 4 kapatma sırası), **1403** (14 Mart). Yanlış kod alarmı çaldırır ve kodu sıfırlar. | Program belgelerindeki el yazısı senin. |
+| 6 | Gözetim | **Göz** (tavandaki rayda gezen kamera robotu; sağır, yalnız ışık konisinde görür; yakalayınca avlu kapısını kilitler) | Kamera direklerindeki kodları topla. Terminale **K2 952, K3 207, K4 663** gir. K1 (418) bozuk ve alarm çaldırır. | Kameralar seni yıllardır izliyor. |
+| 5 | Bahçe (revir, sera) | **Sarmaşık** (yerinden ayrılmayan bitki; topraktaki adımı hisseder, bacağa dolanır, buhardan çekilir) | Basınç vanaları: **A, C, D açık, B kapalı**, sonra pompa. Yanlış hatta boru patlar. Hapı almak isteğe bağlı. | Anılar "budanıyor". |
+| 4 | Makine | **Akım** (metal zeminde ritimle yürüyen elektrik; çarpar ve geri atar; ana şalter inince kesilir) | Ana şalteri indir, 30 sn içinde kazan dairesinde G3 kolunu çevir. Sonra ışıkları kapat, asansöre güç ver (6 birim). | Asansör döngüyle çalışıyor. |
+| 3 | Koğuş | **Muhbir** (kovalamaz; şüpheli hareketi görünce ihbar eder, sayım başlar; süre dolmadan 41 numaralı ranzana dön) | Dört kanıtla muhbirin **Kaan** olduğunu bul. Sonra karar ver: teslim et ya da kurtar (tünelden kaç). | Mara seni tanıyor; tarih **14 Mart**. |
+| 2 | Arşiv ve Güvenlik | **Arşivci** (raflar arasında gezen kör yaratık; her sesi duyar, yakalarsa son belgeyi yerine geri koyar) | Erişim terminalinde üç aşama: **952** (kamera), **3142** (Kat 4 kapatma sırası), **1403** (14 Mart). Yanlış kod alarmı çaldırır ve kodu sıfırlar. | Program belgelerindeki el yazısı senin. |
 | 1 | Temel | **Gölge** (ona dönükken durur, arkandan yaklaşır, ışığa giremez) | Kayıtları gözlem terminaline işle. Vanalar **A, C, D açık, B kapalı**, sonra şalterler **3-1-4-2** sırasıyla. Sonuç odasında Müdür'le yüzleş, son kararını ver. | Müdür sensin (Dr. Ilgaz Eren). |
 
 ### Sonlar
@@ -62,7 +62,7 @@ Oyunu bitirmek için gerekmezler, hikâyeyi derinleştirirler. Son ekranında ka
   Kodlar: Kat 7 **4140**, Kat 6 **814**, Kat 5 **4075**, Kat 4 **6331**, Kat 3 **173**, Kat 2 **3842**, Kat 1 **4117**.
 - **Çıkarımlar:** Defterde birbirini tamamlayan iki ipucunu bağla (9 tane). Biri, *39. inişin bandı* ile *Kayıt 42 taslağı*,
   Müdür'ün teklifine fazladan bir cevap açar.
-- **Bekçiyi oyalama:** Kat 6 kontrol odasındaki avlu hoparlörü Gözcü'yü, Kat 2 arşivindeki radyo yakındaki Avcı'yı kendine çeker.
+- **Düşmanı oyalama:** Kat 6 kontrol odasındaki işaret lambası Göz'ü uzak köşeye baktırır, Kat 2 arşivindeki radyo Arşivci'yi kendine çeker.
 
 ## Sunumda hızlı atlama: hazır kayıtlar
 
@@ -79,7 +79,7 @@ görmek için). Aynı klasör build klasörünün içinde de var (`SunumKayitlar
 
 | Rubrik maddesi | Oyunda | Nerede | Eksik / sınır |
 |---|---|---|---|
-| NPC and enemy AI (25) | Her katta farklı davranan bir düşman (yedi tür) ve mahkûm Mara, hepsi NavMesh üzerinde. Ortak beyin 7 durumlu: bekle, devriye, araştır, ara, kovala, yakala, dön. Kat 6 dışındaki her düşmanın kendi ek durumları var: masa başı, pusu, onarım, sorgu, yol kesme, donma, kaçış. Görüş konisi, Raycast ile görüş hattı, duyma, haberleşme. | `AI/GuardAI.cs`, `AI/Behaviours/`, `AI/GuardConfig.cs`, `AI/NoiseSystem.cs`, `NPC/PrisonerBehaviour.cs` | Gözcü (Kat 6) ortak beyni kendi ayarlarıyla kullanıyor, ek durumu yok. |
+| NPC and enemy AI (25) | Her katta başka bir şeyi algılayan yedi düşman: bilgi, görüş, dokunma, zamanlama, güven, ses, bakış. Yürüyenler (Memur, Arşivci, Gölge) ve mahkûm Mara NavMesh üzerinde; ortak beyin 7 durumlu: bekle, devriye, araştır, ara, kovala, yakala, dön. Göz kendi durum makinesiyle (devriye, oyalanma, kilitleme, kör) rayda gezer: ışık konisi, mesafe ve Raycast ile görür. Muhbir görüş kontrolüyle ihbar eder. | `AI/GuardAI.cs`, `AI/Behaviours/`, `AI/FloorThreat.cs`, `AI/Threats/`, `AI/NoiseSystem.cs`, `Puzzles/WardWatch.cs` | Sarmaşık, Akım ve Sayım yürüyen karakter değil; NavMesh kullanmazlar. |
 | Player control and camera (15) | Input System, CharacterController, hızlanma/frenleme, koşma, eğilme, zıplama; engelden kaçan Cinemachine kamera | `Player/PlayerController.cs`, `Camera/PlayerCameraRig.cs` | Gamepad elle denenmedi. |
 | Core loop and game state (10) | Ana menü, duraklatma, oyun sonu, yeniden başlama, iki son, kayıt sistemi | `Core/GameStateManager.cs`, `UI/MainMenu.cs`, `UI/PauseMenu.cs` | İki son editörde betikle oynatıldı, elle oynanmadı. |
 | Level and environment design (10) | Modüler parçalarla kurulmuş yedi farklı kat, yönlendiren ışıklar, kat başına NavMesh | `Editor/GameSceneBuilder.cs` | |

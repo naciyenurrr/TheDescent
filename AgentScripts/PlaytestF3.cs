@@ -23,7 +23,7 @@ public static class PlaytestF3
     static PlayerInteractor Interactor => Object.FindFirstObjectByType<PlayerInteractor>();
     static ProgressionManager P => ProgressionManager.Instance;
     static WardWatch Watch => WardWatch.Instance;
-    static GuardAI Guard => GuardAI.All.FirstOrDefault(g => g.Config.displayName == "Nöbetçi");
+    static RollCall Count => Watch.Count;
     static NPCDialogue Npc(string name) => Object.FindObjectsByType<NPCDialogue>(FindObjectsInactive.Include, FindObjectsSortMode.None)
         .First(n => n.DisplayName == name && n.transform.position.y < -50f);
     static WardWitness Witness(string id) => Object.FindObjectsByType<WardWitness>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(w => w.Id == id);
@@ -109,12 +109,12 @@ public static class PlaytestF3
                 var search = Named<SuspiciousSearch>("Locker_KAAN");
                 sb.AppendLine($"prompt='{search.Prompt}' kaanSees={k.SeesPlayer()}");
                 search.Interact(Interactor); ForceClose();
-                sb.AppendLine($"reports={P.GetCounter("F3_REPORTS")} guardAlert={Watch.GuardAlert} guard={Guard.State} letter={Has("F3_KAAN_LETTER")}");
+                sb.AppendLine($"reports={P.GetCounter("F3_REPORTS")} rollCall={Count.Running} left={Count.SecondsLeft:F0}s letter={Has("F3_KAAN_LETTER")}");
                 Player.Teleport(new Vector3(9.5f, Y, -14.4f), Quaternion.Euler(0, 180, 0));   // walk away to the dining hall
                 break;
             }
             case "guard":
-                sb.AppendLine($"guard={Guard.State} susp={Guard.Suspicion:F2} sightScale={Guard.SightScale:F2} pos={Guard.transform.position}");
+                sb.AppendLine($"rollCall={Count.Running} left={Count.SecondsLeft:F0}s captures={CaptureManager.Instance.CaptureCount}");
                 break;
             case "unseen":
             {
@@ -159,7 +159,7 @@ public static class PlaytestF3
                 break;
             case "handover":
                 Player.Teleport(new Vector3(-6.6f, Y, -14.8f), Quaternion.Euler(0, 180, 0));
-                Talk("Kaan", "Anahtar", "Seni nöbetçiye");
+                Talk("Kaan", "Anahtar", "Seni yönetime");
                 break;
             case "world":
             {
@@ -232,9 +232,9 @@ public static class PlaytestF3
             }
         }
 
-        GuardAI gd = Guard;
+        RollCall gd = Count;
         sb.AppendLine($"[{stage}] t={Time.time:F1} game={GameStateManager.Instance.State} floor={FloorManager.Instance.Current.data.floorNumber} player={Player.transform.position} " +
-                      (gd != null ? $"guard={gd.State} dist={gd.DistanceToPlayer:F1} captures={CaptureManager.Instance.CaptureCount}" : "no guard"));
+                      (gd != null ? $"rollCall={gd.Running} captures={CaptureManager.Instance.CaptureCount}" : "no roll call"));
         return sb.ToString();
     }
 

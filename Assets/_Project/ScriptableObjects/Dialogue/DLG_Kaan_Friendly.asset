@@ -16,8 +16,9 @@ MonoBehaviour:
   nodes:
   - id: start
     speaker: 
-    text: "Ho\u015F geldin, kom\u015Fu. Alt ranza bo\u015F, istersen senin olsun.
-      Burada kimse kimseye g\xFCvenmez ama ben denerim."
+    text: "Ho\u015F geldin, kom\u015Fu. G\xFCney duvar\u0131ndaki 41 numaral\u0131
+      ranza senin. Say\u0131m ba\u015Flarsa oraya ko\u015F. Burada kimse kimseye
+      g\xFCvenmez ama ben denerim."
     choices:
     - text: "Sal\u0131 ak\u015Fam\u0131 neredeydin?"
       nextNodeId: tuesday

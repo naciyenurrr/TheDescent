@@ -27,7 +27,8 @@ MonoBehaviour:
       oturma d\xFCzeni</b>, <b>\xE7ama\u015F\u0131rhane defteri</b> ve kay\u0131p
       <b>anahtar</b>. Hepsine uyan tek bir ki\u015Fi var. Bulunca Mara'ya s\xF6yle.
       Birinin e\u015Fyalar\u0131n\u0131 kar\u0131\u015Ft\u0131r\u0131rken kimin bakt\u0131\u011F\u0131na
-      dikkat et: muhbir g\xF6r\xFCrse n\xF6bet\xE7iye haber verir."
+      dikkat et: <b>muhbir</b> g\xF6r\xFCrse ihbar eder, <b>say\u0131m</b> ba\u015Flar.
+      S\xFCre dolmadan 41 numaral\u0131 ranzana d\xF6n."
     softHint: "Kim neredeydi, kim nereye uzanabilirdi, kim hi\xE7 burada de\u011Fildi?
       Yalan s\xF6yleyen, defterin yazd\u0131\u011F\u0131n\u0131 bilmiyor."
     solution: "Yusuf ve Ece revirdeydi, Mara \xC7ar\u015Famba geldi. Masa 3'te oturan
@@ -40,7 +41,7 @@ MonoBehaviour:
     softHint: "Bir insan\u0131 ele veren de insand\u0131r. Ne yapaca\u011F\u0131n
       sana kalm\u0131\u015F."
     solution: "Ko\u011Fu\u015Fta Kaan'la konu\u015F: onu korursan t\xFCnel a\xE7\u0131l\u0131r,
-      n\xF6bet\xE7iye verirsen kap\u0131 a\xE7\u0131l\u0131r. Karar sonda kar\u015F\u0131na
+      y\xF6netime verirsen kap\u0131 a\xE7\u0131l\u0131r. Karar sonda kar\u015F\u0131na
       \xE7\u0131kar."
   - text: "Asans\xF6r\xFCn kilidini a\xE7."
     completeFlag: F3_ELEVATOR_OPEN

@@ -18,7 +18,7 @@ MonoBehaviour:
     speaker: 
     text: "G3 d\xF6n\xFCyor! Otuz y\u0131l sonra ilk kez kendi sesiyle. \u015Eimdi
       asans\xF6re alt\u0131 birim ver. Bu, \u0131\u015F\u0131klar\u0131 da kapatmak
-      demek. Karanl\u0131kta Kazanc\u0131'n\u0131n lambas\u0131ndan uzak dur."
+      demek. Karanl\u0131kta zemine bak: sar\u0131 yanan \u015Ferit birazdan \xE7arpar."
     choices:
     - text: "Kazan dairesindeki \u015Fema: \"Bir denek iner, bir denek uyan\u0131r.\"
         Bu ne demek?"

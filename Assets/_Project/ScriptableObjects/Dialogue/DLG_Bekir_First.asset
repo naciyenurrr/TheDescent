@@ -32,8 +32,8 @@ MonoBehaviour:
       - type: 0
         value: F4_MET_BEKIR
         clue: {fileID: 0}
-    - text: "Salonda dola\u015Fan o \u015Fey ne?"
-      nextNodeId: kazanci
+    - text: "Salonun zemini neden parl\u0131yor?"
+      nextNodeId: akim
       condition:
         requiredFlags: []
         forbiddenFlags: []
@@ -53,11 +53,12 @@ MonoBehaviour:
     choices: []
     nextNodeId: plan
     onEnter: []
-  - id: kazanci
+  - id: akim
     speaker: 
-    text: "Kazanc\u0131. Bu kat\u0131n bek\xE7isi. G\xF6z\xFC var ama as\u0131l kula\u011F\u0131
-      keskin. Makineler d\xF6nerken u\u011Fultudan bir \u015Fey duymaz. Sustuklar\u0131nda
-      nefesini bile duyar."
+    text: "Ak\u0131m ka\xE7\u0131yor. Jenerat\xF6rler d\xF6nerken zemin canl\u0131:
+      elektrik kuzeyden g\xFCneye dalga dalga y\xFCr\xFCr. \u015Eerit \xF6nce sar\u0131
+      yanar, sonra \xE7arpar. Dalgan\u0131n arkas\u0131ndan y\xFCr\xFC, siyah paspaslarda
+      dinlen. \xDCst \xFCste \xFC\xE7 kez \xE7arp\u0131lan bir daha kalkmaz."
     choices: []
     nextNodeId: plan
     onEnter: []
@@ -89,9 +90,8 @@ MonoBehaviour:
   - id: thirty
     speaker: 
     text: "Ana \u015Falter kendini yeniden kurar; eski bir emniyet. \u015Ealterden
-      kazana y\xFCr\xFCyerek yeti\u015Firsin. \u015Ealterin sesi onu buraya \xE7eker,
-      sen servis kap\u0131s\u0131ndan \xE7\u0131k. Ko\u015Farsan duyar. E\u011Filirsen
-      ge\xE7 kal\u0131rs\u0131n. Y\xFCr\xFC."
+      kazana yeti\u015Firsin. O otuz saniye zemin de \xF6l\xFCd\xFCr. Servis kap\u0131s\u0131ndan
+      \xE7\u0131k, oyalanma."
     choices: []
     nextNodeId: end
     onEnter: []

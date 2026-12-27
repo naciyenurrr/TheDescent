@@ -9,7 +9,7 @@
 | Kod | 112 C# dosyası, yaklaşık 14.700 satır (`Assets/_Project/Scripts`) |
 | İçerik | 7 kat, 9 konuşan karakter (Müdür dahil), 7 düşman türü (her katta farklı), 7 bulmaca, 51 ipucu (7 gizli kayıt dahil), 9 çıkarım, 37 diyalog, 2 son |
 | Varlıklar | 15 insan karakteri (MakeHuman CC0 tabanlı), 13 hareket klibi (çoğu CMU mocap), 24 eşya/bitki modeli + 101 yeni eşya ve 11 PBR yüzey dokusu (özgün, betikle), 33 ses (Python/numpy) |
-| Son build | `Builds/Windows/TheDescent_20261227_1858` (370 MB) |
+| Son build | `Builds/Windows/TheDescent_20261227_2049` (329 MB) |
 
 ## 2. Mimari
 
@@ -38,22 +38,24 @@
   eylemler (bayrak koy, ipucu ver, olay yayınla).
 - `NPCDialogue`: koşullu diyalog listesi; koşulu sağlanan ilk diyalog oynatılıyor. Örnek: Müdür'ün 6 sürümü.
 
-### 2.5 Gardiyan yapay zekâsı (`AI/GuardAI.cs`, `GuardConfig`)
+### 2.5 Düşmanlar (`AI/GuardAI.cs`, `AI/FloorThreat.cs`)
+İki aile var: NavMesh üzerinde yürüyenler (`GuardAI` + `GuardBehaviour`) ve yürümeyen tehlikeler (`FloorThreat`). HUD, müzik ve yakalanma ikisini `CaptureManager` üzerinden aynı biçimde görür.
+
 - Durum makinesi: Devriye → Bekleme → Araştırma → Arama → Kovalama → Yakalama → Dönüş.
 - Görüş: mesafe, açı ve iki ışınla görüş hattı. Eğilmek görüş mesafesini azaltıyor.
 - Duyma: `NoiseSystem`. Adım, koşu, iniş, alarm gibi olaylar yarıçaplı ses yayıyor.
-- Telsiz: kovalamaya başlayan gardiyan, çevresindeki gardiyanları çağırıyor (`ReceiveAlert`).
-- Her düşman türünün ayarları bir asset (`GuardConfig`), kendine özgü davranışı ayrı bir bileşen (`AI/Behaviours/`).
+- Alarm: yanlış terminal kodu Arşivci'yi terminale çağırıyor (`ReceiveAlert`).
+- Yürüyen her düşmanın ayarları bir asset (`GuardConfig`), kendine özgü davranışı ayrı bir bileşen (`AI/Behaviours/`).
   `GuardAI` her düşünmede önce bu bileşene soruyor: `Think` true dönerse karar onundur, false dönerse ortak mantık sürer.
 
   | Kat | Düşman | Bileşen | Kendine özgü durumlar |
   |---|---|---|---|
   | 7 | Kayıt Memuru | `RegistrarBehaviour` | Post (masa başı); yanlış cevapta Chase |
-  | 6 | Gözcü | yok (yalnızca ayar) | kör, sesle avlanır |
-  | 5 | Budayıcı | `AmbushBehaviour` | Ambush, Flee (buhardan) |
-  | 4 | Kazancı | `MechanicBehaviour` | Repair |
-  | 3 | Nöbetçi | `InformedGuard` | Question |
-  | 2 | Avcılar | `HunterTeam` | CutOff |
+  | 6 | Göz | `WatchingEye` | Patrol, Decoyed, Lockdown, Blind; ışık konisi + Raycast |
+  | 5 | Sarmaşık | `CreepingVine` | topraktaki adımı toplar; dolanma ve kurtulma |
+  | 4 | Akım | `LiveFloor` | şerit başına Dead, Warning, Live; güç şebekesine bağlı |
+  | 3 | Muhbir | `WardWatch` + `RollCall` | ihbar, geri sayım |
+  | 2 | Arşivci | `ArchivistBehaviour` | ortak beyin, yalnız işitme; belgeyi geri koyar; IK bacaklar |
   | 1 | Gölge | `StalkerBehaviour` | Stalk, Frozen, Flee |
 - Düşünme sıklığı mesafeye göre değişiyor (saniyede 10/4/2) ve bellek ayırmıyor.
 - Yakalanmak oyunu bitirmiyor: `CaptureManager` oyuncuyu son kontrol noktasına döndürüyor, ilerleme korunuyor.
@@ -105,6 +107,7 @@
 | GC ayırma | **0 KB** (hiçbir karede ayırma yok) |
 | GPU süresi / kare (60 FPS'te) | 5,7 ms |
 | Sınırsız benchmark, 8 görüş, 3 tur | 140–234 FPS |
+| Yeni düşmanlarla (build 2049), aynı ölçüm, tek tur | 144–229 FPS |
 | Sürüm 1.3 (build 1730), aynı ölçüm, tek tur | 138–207 FPS |
 | Yönetilen bellek | 7 MB |
 | Player.log | hata yok |

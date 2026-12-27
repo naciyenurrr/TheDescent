@@ -201,7 +201,7 @@ namespace TheDescent.Puzzles
                 ProgressionManager.Instance.IncrementCounter(blackoutCounter);
                 // The lever's bang carries across the whole floor: the guard comes to look.
                 if (breakerPoint != null) NoiseSystem.Emit(breakerPoint.position, 45f, NoiseKind.Object);
-                HUDController.Notify($"Ana şalter indi. Makineler sustu: {mainOffSeconds:0} saniye. Artık her adımın duyuluyor.");
+                HUDController.Notify($"Ana şalter indi. Makineler sustu: {mainOffSeconds:0} saniye. Zeminde akım kalmadı: şimdi geç.");
                 Apply();
             }
             else if (Bus == BusState.MainOff) Restore();

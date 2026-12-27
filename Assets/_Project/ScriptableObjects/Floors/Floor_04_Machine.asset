@@ -36,20 +36,20 @@ MonoBehaviour:
     completeFlag: F4_G3_ONLINE
     hint: "G3, jenerat\xF6r salonunun bat\u0131s\u0131ndaki <b>kazan dairesinde</b>.
       Dolu hatta senkron olmaz: \xF6nce \u015Falter odas\u0131ndaki <b>ana \u015Falteri</b>
-      indir, sonra 30 saniye i\xE7inde kazan dairesine y\xFCr\xFC ve G3'\xFCn kolunu
-      \xE7evir. \u015Ealterin sesi Kazanc\u0131'y\u0131 odaya \xE7eker: <b>servis
-      kap\u0131s\u0131ndan</b> \xE7\u0131k. Makineler susunca her ad\u0131m\u0131
-      duyar, <b>ko\u015Fma</b>."
+      indir, sonra 30 saniye i\xE7inde kazan dairesine git ve G3'\xFCn kolunu \xE7evir.
+      Hat bo\u015Fken zeminde <b>ak\u0131m</b> da yoktur: <b>servis kap\u0131s\u0131ndan</b>
+      \xE7\u0131k, salonu d\xFCmd\xFCz ge\xE7."
     softHint: "\xDC\xE7\xFCnc\xFC makine, \xF6tekiler susmadan sesini uyduramaz.
       Yerdeki sar\u0131 \xE7izgi nereye gidiyor?"
-    solution: "Ana \u015Falteri indir, servis kap\u0131s\u0131ndan \xE7\u0131k, ko\u015Fmadan
-      bat\u0131daki kazan dairesine git ve sar\u0131 \xE7izginin ucundaki <b>krank
-      kolunu</b> 30 saniye dolmadan \xE7evir."
+    solution: "Ana \u015Falteri indir (zemindeki ak\u0131m da kesilir), servis kap\u0131s\u0131ndan
+      \xE7\u0131k, bat\u0131daki kazan dairesine git ve sar\u0131 \xE7izginin ucundaki
+      <b>krank kolunu</b> 30 saniye dolmadan \xE7evir."
   - text: "Asans\xF6re g\xFC\xE7 ver."
     completeFlag: F4_LIFT_POWERED
     hint: "Asans\xF6r motoru 6 birim ister; \xFC\xE7 jenerat\xF6r\xFCn toplam\u0131
       da 6. Panoda di\u011Fer her \u015Feyi kapat, sonra <b>Asans\xF6r</b>\xFC a\xE7.
-      I\u015F\u0131klar s\xF6necek; Kazanc\u0131'n\u0131n lambas\u0131ndan uzak dur."
+      I\u015F\u0131klar s\xF6necek; zemindeki <b>ak\u0131m</b> s\xFCrecek. Sar\u0131
+      yanan \u015Feride basma."
     softHint: "Asans\xF6r her \u015Feyi ister. Ger\xE7ekten her \u015Feyi."
     solution: "Panoda I\u015F\u0131klar, Kap\u0131 ve Havaland\u0131rma'y\u0131 kapat,
       Asans\xF6r'\xFC a\xE7: 6 / 6."

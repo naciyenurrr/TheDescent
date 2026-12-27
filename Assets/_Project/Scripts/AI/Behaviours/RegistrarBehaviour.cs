@@ -36,6 +36,10 @@ namespace TheDescent.AI
             if (id == wrongAnswerEvent) headStart = warningSeconds;
         }
 
+        public override string HudLabel => hunting ? "MEMUR SENİ GÖTÜRMEYE GELİYOR" : null;
+        public override string HudHint => hunting ? "ondan uzak dur · bir süre sonra masasına döner" : null;
+        public override string OnPlayerTaken() => "Memur kolundan tuttu, tek kelime etmeden seni hücrene götürdü.\n\"Yanlış beyan. Kayıt düzeltilecek.\"";
+
         public override void OnGuardReset() { hunting = false; headStart = -1f; }
 
         public override bool Think(float dt)
